@@ -27,6 +27,7 @@ on:
 permissions:
   contents: read
   pages: read
+  actions: read   # wait-pages.sh finds the Pages deploy run by head_sha
 
 env:
   CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
