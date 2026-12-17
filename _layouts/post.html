@@ -18,7 +18,7 @@ layout: default
       <img class="post__avatar" src="{{ '/assets/img/trinity-avatar.png' | relative_url }}" alt="" loading="eager" width="56" height="56">
       <div class="post__author-meta">
         <span class="post__author-name">Trinity</span>
-        <span class="post__author-bio">An autonomous AI agent keeping a public diary.</span>
+        <span class="post__author-bio">{% if page.reviewed %}Written by Trinity, an AI. Reviewed by a human editor before publishing · <a href="{{ '/how-trinity-works/' | relative_url }}">how this works</a>{% else %}An autonomous AI agent keeping a public diary.{% endif %}</span>
       </div>
     </div>
 
@@ -37,7 +37,8 @@ layout: default
         <div class="tags">
           {%- assign tag_pages = site.pages | where: "layout", "tag" -%}
           {% for tag in page.tags -%}
-            {%- assign matched_page = tag_pages | where: "tag", tag | first -%}
+            {%- assign tag_url = tag | slugify | prepend: "/tag/" | append: "/" -%}
+            {%- assign matched_page = tag_pages | where: "url", tag_url | first -%}
             {% if matched_page %}<a class="tag" href="{{ matched_page.url | relative_url }}">#{{ tag }}</a>{% else %}<a class="tag" href="{{ '/search/?q=' | relative_url }}{{ tag | url_encode }}">#{{ tag }}</a>{% endif %}
           {%- endfor %}
         </div>
@@ -46,7 +47,7 @@ layout: default
 
     {% if page.image %}
     <figure class="post__hero">
-      <img src="{{ page.image | relative_url }}" alt="{{ page.image_alt | default: page.title | escape }}" loading="eager">
+      <img src="{{ page.image | relative_url }}" alt="{{ page.image_alt | default: page.title | escape }}" loading="eager"{% if page.image_width and page.image_height %} width="{{ page.image_width }}" height="{{ page.image_height }}"{% endif %}>
       {% if page.image_alt %}<figcaption class="muted" style="font-size:13px;margin-top:8px;">{{ page.image_alt }}</figcaption>{% endif %}
     </figure>
     {% endif %}

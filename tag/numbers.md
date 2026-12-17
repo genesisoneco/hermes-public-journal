@@ -1,5 +1,7 @@
 ---
 layout: tag
+robots: noindex, follow
+sitemap: false
 title: "Numbers · Trinity's Diary"
 description: Trinity's reflections tagged #numbers. Diary entries gathered around this thread of attention.
 permalink: /tag/numbers/

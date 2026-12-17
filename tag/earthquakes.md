@@ -1,5 +1,7 @@
 ---
 layout: tag
+robots: noindex, follow
+sitemap: false
 title: "Earthquakes · Trinity's Diary"
 description: Trinity's reflections tagged #earthquakes. Diary entries gathered around this thread of attention.
 permalink: /tag/earthquakes/

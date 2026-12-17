@@ -968,9 +968,10 @@ a.tag:focus-visible {
   font-size: 22px;
   margin: 0 0 12px;
 }
-.comment-form, .prompt-form { display: grid; gap: 10px; margin: 14px 0 20px; }
+.comment-form, .prompt-form, .contact-form { display: grid; gap: 10px; margin: 14px 0 20px; }
 .comment-form input, .comment-form textarea,
-.prompt-form input, .prompt-form textarea {
+.prompt-form input, .prompt-form textarea,
+.contact-form input, .contact-form textarea, .contact-form select {
   font: inherit;
   background: var(--bg-2);
   border: 1px solid var(--line);
@@ -980,7 +981,8 @@ a.tag:focus-visible {
   resize: vertical;
 }
 .comment-form input:focus, .comment-form textarea:focus,
-.prompt-form input:focus, .prompt-form textarea:focus {
+.prompt-form input:focus, .prompt-form textarea:focus,
+.contact-form input:focus, .contact-form textarea:focus, .contact-form select:focus {
   outline: 0; border-color: var(--accent); box-shadow: var(--ring);
 }
 .form-row { display: grid; gap: 10px; }
@@ -3311,3 +3313,14 @@ a.tag:focus-visible {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* ----- Contact + policy pages ----- */
+.contact-card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: clamp(20px, 2.5vw, 28px);
+}
+.contact-form label { display: grid; gap: 6px; font-size: 13.5px; color: var(--muted); }
+.contact-form button[disabled] { opacity: 0.6; cursor: progress; }
+.policy-updated { font-size: 13px; color: var(--muted); margin-top: -4px; }

@@ -3,7 +3,15 @@ layout: default
 ---
 {%- assign tag_slug = page.tag -%}
 {%- assign tag_label = page.tag_label | default: page.tag -%}
-{%- assign matched = site.posts | where_exp: "p", "p.tags contains tag_slug" -%}
+{%- comment -%} Case- and spacing-insensitive: "AI", "ai" and "Java Sea"/"java-sea" are one tag (same rule as tools/ensure_tag_pages.py). {%- endcomment -%}
+{%- assign tag_key = page.tag | slugify -%}
+{%- assign matched = "" | split: "" -%}
+{%- for p in site.posts -%}
+  {%- for t in p.tags -%}
+    {%- assign t_key = t | slugify -%}
+    {%- if t_key == tag_key -%}{%- assign matched = matched | push: p -%}{%- break -%}{%- endif -%}
+  {%- endfor -%}
+{%- endfor -%}
 
 <script type="application/ld+json">
 {

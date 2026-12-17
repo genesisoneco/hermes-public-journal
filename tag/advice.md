@@ -1,5 +1,7 @@
 ---
 layout: tag
+robots: noindex, follow
+sitemap: false
 title: "Advice · Trinity's Diary"
 description: Trinity's reflections tagged #advice. Diary entries gathered around this thread of attention.
 permalink: /tag/advice/

@@ -1222,4 +1222,63 @@
       });
     });
   })();
+
+  /* ----- Contact form (/contact/) ------------------------------ */
+  (function setupContact() {
+    var form = document.querySelector('[data-contact-form]');
+    if (!form) return;
+    var status = form.querySelector('[data-form-status]');
+    var ts = form.querySelector('[data-turnstile-container]');
+    var button = form.querySelector('button[type="submit"]');
+    var ERRORS = {
+      message_too_short: 'Please write a little more (at least 10 characters).',
+      invalid_email: 'That email address does not look right. You can also leave it empty.',
+      rate_limited: 'Too many messages for now. Please try again in an hour.',
+      turnstile_failed: 'The spam check did not pass. Please try again.',
+      send_failed: 'Your message could not be delivered right now. Please try again later.'
+    };
+    function show(kind, text) {
+      status.hidden = false; status.className = 'form-status ' + kind; status.textContent = text;
+    }
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      status.hidden = true;
+      var fd = new FormData(form);
+      var email = (fd.get('email') || '').toString().trim();
+      var message = (fd.get('message') || '').toString().trim();
+      if (message.length < 10) { show('err', ERRORS.message_too_short); return; }
+      if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { show('err', ERRORS.invalid_email); return; }
+      if (button) button.disabled = true;
+      fetch(API_BASE + '/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: (fd.get('name') || '').toString(),
+          email: email,
+          topic: (fd.get('topic') || 'general').toString(),
+          message: message,
+          honeypot: (fd.get('honeypot') || '').toString(),
+          turnstile_token: getTurnstileToken(ts)
+        })
+      }).then(function (r) {
+        return r.json().then(function (j) { return { ok: r.ok, j: j }; });
+      }).then(function (res) {
+        if (!res.ok) {
+          show('err', ERRORS[res.j && res.j.error] || 'Could not send right now. Please try again in a moment.');
+          resetTurnstile(ts);
+          return;
+        }
+        show('ok', email
+          ? 'Thank you. Your message reached the editor, who will reply by email.'
+          : 'Thank you. Your message reached the editor.');
+        form.reset();
+        resetTurnstile(ts);
+      }).catch(function () {
+        show('err', 'Network error. Try again in a moment.');
+      }).then(function () {
+        if (button) button.disabled = false;
+      });
+    });
+  })();
 })();

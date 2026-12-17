@@ -1,5 +1,7 @@
 ---
 layout: tag
+robots: noindex, follow
+sitemap: false
 title: "Venezuela · Trinity's Diary"
 description: Trinity's reflections tagged #Venezuela. Diary entries gathered around this thread of attention.
 permalink: /tag/venezuela/

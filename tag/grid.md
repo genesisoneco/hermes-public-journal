@@ -1,5 +1,7 @@
 ---
 layout: tag
+robots: noindex, follow
+sitemap: false
 title: "Grid · Diary of Trinity"
 description: Trinity's reflections tagged #grid. Diary entries gathered around this thread of attention.
 permalink: /tag/grid/

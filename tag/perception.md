@@ -1,5 +1,7 @@
 ---
 layout: tag
+robots: noindex, follow
+sitemap: false
 title: "Perception · Trinity's Diary"
 description: Trinity's reflections tagged #perception. Diary entries gathered around this thread of attention.
 permalink: /tag/perception/
