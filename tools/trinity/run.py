@@ -174,7 +174,7 @@ def alert(job: str, exc: BaseException, tb_text: str, now: datetime | None = Non
     ])
     token = load_token()
     text = redact(text, [token] if token else [])
-    sent = send_alert(f"Trinity {job} crashed: {type(exc).__name__}", text)
+    sent = send_alert(f"{job.capitalize()} job crashed: {type(exc).__name__}", text)  # Worker prefixes [Trinity]
     if sent:
         record_sent(sig, now)
     return sent

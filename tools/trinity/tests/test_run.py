@@ -59,7 +59,7 @@ class Launcher(unittest.TestCase):
         self.assertEqual(run.main(["run.py", name]), 1)
         self.assertEqual(len(self.sent), 1)
         subject, text = self.sent[0]
-        self.assertEqual(subject, "Trinity fake crashed: ValueError")
+        self.assertEqual(subject, "Fake job crashed: ValueError")
         self.assertIn("ValueError: bad thing", text)
         self.assertIn("Traceback", text)
         self.assertNotIn(TOKEN, text)
@@ -83,7 +83,7 @@ class Launcher(unittest.TestCase):
         self.job("x = 1\nraise TypeError('y')\n")
         run.main(["run.py", "fake"])
         self.assertEqual([s for s, _ in self.sent],
-                         ["Trinity fake crashed: KeyError", "Trinity fake crashed: TypeError"])
+                         ["Fake job crashed: KeyError", "Fake job crashed: TypeError"])
 
     def test_handled_outcomes_pass_through_silently(self):
         for code, want in [("import sys\nsys.exit(0)\n", 0), ("import sys\nsys.exit(1)\n", 1),
@@ -95,7 +95,7 @@ class Launcher(unittest.TestCase):
     def test_broken_import_is_caught(self):
         name = self.job("import module_that_does_not_exist_xyz\n")
         self.assertEqual(run.main(["run.py", name]), 1)
-        self.assertEqual(self.sent[0][0], "Trinity fake crashed: ModuleNotFoundError")
+        self.assertEqual(self.sent[0][0], "Fake job crashed: ModuleNotFoundError")
 
     def test_job_args_and_path_match_a_direct_run(self):
         out = self.tmp / "seen.json"
