@@ -1,0 +1,20 @@
+{
+  "_doc": "Habitat toolbar icons. generate.py turns this into Codex image prompts; process.py uses order/cols/rows/size to slice and export. See README.md.",
+  "cols": 5,
+  "rows": 2,
+  "order": ["wave", "poke", "pet", "tickle", "push", "carrot", "battery", "ball", "box", "donate"],
+  "key": "#0000FF",
+  "style": "Glossy soft-plastic 3D game icons in exactly the same render style as the reference picture: chunky rounded shapes, smooth toy-like material, soft key light from the top-left, one gentle specular highlight, soft ambient occlusion, rich but friendly pastel colours (pink #ff8fc8, lavender #b793ff, gold #f5d489, mint #7ee0a8, warm orange, cardboard brown). Each icon is ONE simple object with a bold, instantly readable silhouette that still reads at 24 pixels. No outline, no drop shadow, no glow halo, no floor, no text, no letters, no numbers, no frame, no badge background behind the object.",
+  "icons": {
+    "wave":    { "size": 96,  "subject": "a cute pink cartoon bunny paw (rounded mitten hand with soft paw pads) raised and waving, with two small lavender motion arcs beside it" },
+    "poke":    { "size": 96,  "subject": "a cute pink cartoon bunny paw with one finger pointing forward to the upper right, a tiny gold four-point impact star at the fingertip" },
+    "pet":     { "size": 96,  "subject": "a plump glossy lavender heart with a small white four-point sparkle on its upper left" },
+    "tickle":  { "size": 96,  "subject": "a soft fluffy feather, pink fading to white at the tip, gently curved, lying diagonally" },
+    "push":    { "size": 96,  "subject": "a puffy cartoon gust of wind: three rounded lavender-and-white swirl lines curling to the right, like a little breeze" },
+    "carrot":  { "size": 128, "subject": "a chunky orange carrot with three bright green leaf sprouts, tilted diagonally" },
+    "battery": { "size": 128, "subject": "an upright pink cylindrical battery with a silver top cap, a white bunny-head emblem on its side and a mint green charge window" },
+    "ball":    { "size": 128, "subject": "a round bouncy toy ball, pink with one white band around it and a small gold star on the band" },
+    "box":     { "size": 128, "subject": "a small closed cardboard box seen from a three-quarter angle, with a cute bunny-head print on its front face" },
+    "donate":  { "size": 96,  "subject": "a plump glossy rose-pink heart with a small gold ribbon bow tied at its top, like a gift" }
+  }
+}

@@ -1668,6 +1668,37 @@ a.tag:focus-visible {
   -webkit-user-select: none;
 }
 .habitat--full .habitat__stage { aspect-ratio: 16 / 10; }
+/* Backdrop behind the diorama follows her time of day (main.js sets data-tod). */
+.habitat[data-tod="morning"] .habitat__stage {
+  background:
+    radial-gradient(62% 78% at 50% 58%, rgba(255, 176, 150, 0.20), transparent 70%),
+    radial-gradient(90% 70% at 50% 12%, rgba(127, 140, 255, 0.16), transparent 60%),
+    linear-gradient(180deg, #170f2c 0%, #0b0717 100%);
+}
+.habitat[data-tod="afternoon"] .habitat__stage {
+  background:
+    radial-gradient(62% 78% at 50% 58%, rgba(169, 196, 255, 0.18), transparent 70%),
+    radial-gradient(90% 70% at 50% 12%, rgba(183, 147, 255, 0.18), transparent 60%),
+    linear-gradient(180deg, #140d2c 0%, #0a0716 100%);
+}
+.habitat[data-tod="evening"] .habitat__stage {
+  background:
+    radial-gradient(62% 78% at 50% 58%, rgba(255, 110, 150, 0.20), transparent 70%),
+    radial-gradient(90% 70% at 50% 12%, rgba(177, 64, 127, 0.18), transparent 60%),
+    linear-gradient(180deg, #170b28 0%, #0a0614 100%);
+}
+.habitat[data-tod="night"] .habitat__stage {
+  background:
+    radial-gradient(62% 78% at 50% 58%, rgba(92, 104, 230, 0.20), transparent 70%),
+    radial-gradient(90% 70% at 50% 12%, rgba(183, 147, 255, 0.10), transparent 60%),
+    linear-gradient(180deg, #0d0b26 0%, #06050f 100%);
+}
+.habitat[data-tod="sleep"] .habitat__stage {
+  background:
+    radial-gradient(62% 78% at 50% 58%, rgba(70, 70, 180, 0.14), transparent 70%),
+    radial-gradient(90% 70% at 50% 12%, rgba(120, 100, 200, 0.06), transparent 60%),
+    linear-gradient(180deg, #09081c 0%, #04030b 100%);
+}
 @media (max-width: 640px) {
   .habitat__stage { aspect-ratio: 4 / 3; border-radius: var(--radius-md); }
   .habitat--full .habitat__stage { aspect-ratio: 1 / 1; }
@@ -1677,6 +1708,36 @@ a.tag:focus-visible {
     radial-gradient(90% 70% at 50% 18%, rgba(183, 147, 255, 0.35), transparent 60%),
     linear-gradient(180deg, #ece6ff 0%, #ddd3fb 100%);
   border-color: var(--line-strong);
+}
+:root[data-theme="light"] .habitat[data-tod="morning"] .habitat__stage {
+  background:
+    radial-gradient(62% 78% at 50% 58%, rgba(255, 176, 150, 0.30), transparent 70%),
+    radial-gradient(90% 70% at 50% 18%, rgba(183, 147, 255, 0.35), transparent 60%),
+    linear-gradient(180deg, #ece6ff 0%, #ddd3fb 100%);
+}
+:root[data-theme="light"] .habitat[data-tod="afternoon"] .habitat__stage {
+  background:
+    radial-gradient(62% 78% at 50% 58%, rgba(169, 196, 255, 0.30), transparent 70%),
+    radial-gradient(90% 70% at 50% 18%, rgba(183, 147, 255, 0.35), transparent 60%),
+    linear-gradient(180deg, #ece6ff 0%, #ddd3fb 100%);
+}
+:root[data-theme="light"] .habitat[data-tod="evening"] .habitat__stage {
+  background:
+    radial-gradient(62% 78% at 50% 58%, rgba(255, 120, 170, 0.28), transparent 70%),
+    radial-gradient(90% 70% at 50% 18%, rgba(183, 147, 255, 0.35), transparent 60%),
+    linear-gradient(180deg, #ece6ff 0%, #ddd3fb 100%);
+}
+:root[data-theme="light"] .habitat[data-tod="night"] .habitat__stage {
+  background:
+    radial-gradient(62% 78% at 50% 58%, rgba(110, 110, 230, 0.28), transparent 70%),
+    radial-gradient(90% 70% at 50% 18%, rgba(183, 147, 255, 0.35), transparent 60%),
+    linear-gradient(180deg, #ece6ff 0%, #ddd3fb 100%);
+}
+:root[data-theme="light"] .habitat[data-tod="sleep"] .habitat__stage {
+  background:
+    radial-gradient(62% 78% at 50% 58%, rgba(90, 90, 200, 0.24), transparent 70%),
+    radial-gradient(90% 70% at 50% 18%, rgba(183, 147, 255, 0.35), transparent 60%),
+    linear-gradient(180deg, #ece6ff 0%, #ddd3fb 100%);
 }
 .habitat__stage:focus-visible { box-shadow: var(--ring), var(--shadow-soft); border-color: var(--accent); }
 .habitat__stage.is-drop-target { box-shadow: 0 0 0 2px var(--accent-2), var(--shadow-soft); }
@@ -1857,6 +1918,15 @@ a.tag:focus-visible {
 }
 .habitat-btn:hover:not(:disabled) { background: var(--panel-2); border-color: color-mix(in oklab, var(--accent-2) 50%, var(--line)); }
 .habitat-btn:active:not(:disabled) { transform: translateY(1px) scale(.98); }
+/* Toolbar art (assets/habitat/icons, drawn by tools/icons). */
+.habitat-btn__icon {
+  flex: none; display: block;
+  width: 22px; height: 22px;
+  filter: drop-shadow(0 1px 1.5px rgba(6, 2, 20, 0.35));
+  pointer-events: none; user-select: none; -webkit-user-drag: none;
+  transition: transform .18s cubic-bezier(.3, 1.6, .5, 1);
+}
+.habitat-btn:hover:not(:disabled) .habitat-btn__icon { transform: translateY(-1px) rotate(-8deg) scale(1.1); }
 .habitat-btn:focus-visible,
 .habitat-item:focus-visible,
 .habitat__open:focus-visible { outline: none; box-shadow: var(--ring); border-color: var(--accent); }
@@ -1873,21 +1943,29 @@ a.tag:focus-visible {
   border-radius: 14px;
   border: 1px dashed color-mix(in oklab, var(--accent-2) 45%, var(--line));
   background: color-mix(in oklab, var(--accent-2) 8%, var(--panel));
-  font-size: 20px; line-height: 1;
   cursor: grab;
   touch-action: none;
   transition: transform .15s ease, border-color .15s ease;
 }
 .habitat-item:hover:not(:disabled) { transform: translateY(-2px) rotate(-4deg); border-color: var(--accent-2); }
 .habitat-item.is-dragging { opacity: .4; }
-.habitat-item__icon { display: block; width: 30px; height: 30px; line-height: 30px; text-align: center; }
+.habitat-item__icon {
+  display: block; width: 32px; height: 32px;
+  filter: drop-shadow(0 1.5px 2px rgba(6, 2, 20, 0.35));
+  pointer-events: none; user-select: none; -webkit-user-drag: none;
+}
 .habitat-ghost {
   position: fixed; left: 0; top: 0; z-index: 1000;
   width: 44px; height: 44px; display: grid; place-items: center;
-  font-size: 28px; pointer-events: none;
+  pointer-events: none;
   filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.35));
 }
-.habitat-ghost .habitat-item__icon { width: 40px; height: 40px; }
+.habitat-ghost .habitat-item__icon { width: 44px; height: 44px; }
+@media (prefers-reduced-motion: reduce) {
+  .habitat-btn__icon { transition: none; }
+  .habitat-btn:hover:not(:disabled) .habitat-btn__icon,
+  .habitat-item:hover:not(:disabled) { transform: none; }
+}
 .habitat-btn.habitat__donate {
   font-weight: 600;
   border-color: color-mix(in oklab, var(--heart) 45%, var(--line));
@@ -1927,7 +2005,8 @@ a.tag:focus-visible {
   .habitat--embed .habitat-hud__ticker { display: none; }
   /* All five gestures visible at phone width (a hidden-scrollbar scroller clipped Push). */
   .habitat__controls { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); width: 100%; }
-  .habitat__controls .habitat-btn { flex-direction: column; justify-content: center; gap: 0; min-width: 0; padding: 4px 2px; font-size: 12px; line-height: 1.15; }
+  .habitat__controls .habitat-btn { flex-direction: column; justify-content: center; gap: 2px; min-width: 0; padding: 4px 2px; font-size: 12px; line-height: 1.15; }
+  .habitat__controls .habitat-btn__icon { width: 24px; height: 24px; }
   .habitat__tray { padding-left: 0; border-left: 0; }
   /* Tray + share/open share a row; Donate gets its own full-width row below. */
   .habitat-btn.habitat__donate { order: 1; width: 100%; justify-content: center; }

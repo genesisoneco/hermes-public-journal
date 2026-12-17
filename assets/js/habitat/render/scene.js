@@ -10,6 +10,12 @@ const T_SCALE_ATLAS = 0.8, T_SCALE_PH = 0.86, HEAD = 104; // design px feet→he
 // Ground speed (tiles/s) each locomotion cycle was drawn for: playback rate
 // follows the actual speed so the feet don't slide (clamped 0.6–1.6×).
 const CYCLE_SPEED = { walk: 1.6, run: 2.6, carry: 1.6 }, STEP_BOB = 2.5, STEP_BOB_SEC = 0.22;
+// Reduced motion keeps her moving but holds the camera still, so the embed is
+// framed on the floor plus head room instead of the whole diorama (design px).
+const CALM_BOUNDS = { x0: 220, y0: 100, x1: 1380, y1: 850 };
+// Dropped-item art (assets/habitat/icons/<item>.webp): square side in design px,
+// and where the object's base sits as a fraction of the square (anchor on the floor).
+const ITEM_ART = { carrot: { s: 40, foot: 0.94 }, battery: { s: 40, foot: 0.94 }, ball: { s: 28, foot: 0.94 }, box: { s: 40, foot: 0.9 } };
 const AMBIENT = { sleep: ["z", 1.3], charging: ["spark", 0.45], dance: ["note", 0.7], listen: ["note", 1.1], victory: ["fx_sparkle_small", 0.9], love: ["fx_heart_small", 0.8], low_battery: ["fx_smoke_small", 2.5] };
 
 export class Scene {
@@ -18,7 +24,13 @@ export class Scene {
     this.mode = opts.mode; this.reduced = !!opts.reduced;
     this.dprCap = 2; this.degraded = 0;
     this.atlas = null; this.anim = new Animator(null); this.face = new Facing("F");
-    this.anim.xfade = this.anim.smoothOK = !this.reduced;
+    // Crossfades and in-betweens only add frames, so reduced motion keeps them.
+    this.anim.xfade = this.anim.smoothOK = true;
+    this.itemArt = {};
+    if (opts.icon && typeof Image !== "undefined") for (const k in ITEM_ART) {
+      const im = new Image(); im.decoding = "async"; im.src = opts.icon(k);
+      im.onload = () => { this.itemArt[k] = im; };
+    }
     this.gspd = 0; this.stepT = 1; this.rate = 1; this.smoothArmed = false;
     this.sq = new Spring(1, 260, 16); this.lean = new Spring(0, 120, 16);
     this.parts = new Particles(); this.parts.enabled = !this.reduced;
@@ -41,7 +53,10 @@ export class Scene {
     this.cv.width = Math.round(w * dpr); this.cv.height = Math.round(h * dpr);
     const B = ROOM_BOUNDS, bw = B.x1 - B.x0, bh = B.y1 - B.y0, asp = w / h;
     let vw;
-    if (this.mode === "full" || this.reduced) vw = Math.max(bw, bh * asp) * 1.0; // contain the whole room
+    // Calm (reduced-motion) embed: a still camera on the floor + head room.
+    const F = this.reduced && this.mode !== "full" ? CALM_BOUNDS : B;
+    this.frameB = F;
+    if (this.mode === "full" || this.reduced) vw = Math.max(F.x1 - F.x0, (F.y1 - F.y0) * asp); // contain the room (or calm frame)
     else vw = asp >= 1.6 ? 1450 : Math.min(bw, 820 * Math.max(1, asp)); // cover-crop, follow Trinity
     if (this.mode === "full" && asp < 1.2 && !this.reduced) vw = 900 * Math.max(0.9, asp); // portrait: follow like the embed
     this.follows = !this.reduced && (this.mode !== "full" || asp < 1.2);
@@ -61,7 +76,9 @@ export class Scene {
     const key = tod + "|" + items.join(",") + "|" + (arc ? arc.length : 0) + "|" + fkey + "|" + (this.season || "-") + "|" + (this.weather || "-") + "|" + this.cam.zoom.toFixed(4) + "|" + this.dpr;
     if (key === this.roomKey) return false;
     this.roomKey = key;
+    const tb = performance.now();
     this.room = bakeRoom({ scale: this.cam.zoom * this.dpr, tod, items, archive: arc, feed: fd, season: this.season, weather: this.weather });
+    this.bakeMs = performance.now() - tb; this.bakes = (this.bakes || 0) + 1; // debug: motion().bake
     return true;
   }
 
@@ -100,7 +117,7 @@ export class Scene {
   follow(dt, snap) {
     const cam = this.cam, B = ROOM_BOUNDS;
     let tx = cam.x, ty = cam.y;
-    if (!this.follows) { tx = (B.x0 + B.x1) / 2; ty = (B.y0 + B.y1) / 2 + 10; }
+    if (!this.follows) { const F = this.frameB || B; tx = (F.x0 + F.x1) / 2; ty = (F.y0 + F.y1) / 2 + (F === B ? 10 : 0); }
     else {
       // Prefer a fixed framing of the floor; only slide when Trinity (feet +
       // ~15% margin, head + bubble room) would leave it.
@@ -192,6 +209,7 @@ export class Scene {
   updateItems(dt) {
     for (const it of this.items) {
       it.t += dt; it.vz -= 900 * dt; it.z += it.vz * dt;
+      if (it.item === "ball" && !this.reduced) it.rot = (it.rot || 0) + dt * 7 * Math.exp(-it.t * 0.9); // rolls, then settles
       if (it.z <= 0) { it.z = 0; if (Math.abs(it.vz) > 120) { it.vz = -it.vz * 0.4; this.parts.emit("fx_dust", ...P(it.i, it.j, 0)); } else it.vz = 0; }
       if (it.to && it.t > 0.5) { const k = Math.min(1, (it.t - 0.5) * 3); it.i += (it.to.i - it.i) * k; it.j += (it.to.j - it.j) * k; if (k >= 1) it.life = 0; }
     }
@@ -217,7 +235,7 @@ export class Scene {
     blit(this.room.back);
     c.setTransform(s, 0, 0, s, -ox, -oy);
     this.updateAgents(dt, (live && live.agents) || 0);
-    drawLive(c, this.t, this.room, live || {}, this.agents);
+    drawLive(c, this.t, this.room, live || {}, this.agents, this.reduced);
 
     // Depth-sorted props + entities.
     const list = this.room.props.map((p) => ({ p, key: (p.rect[0] + p.rect[2] + p.rect[1] + p.rect[3]) / 2 }));
@@ -258,11 +276,12 @@ export class Scene {
   drawTrinity(c) {
     const a = this.actor; if (a.alpha <= 0.01) return;
     const moving = /^(walk|run|carry)/.test(a.anim), breathe = moving || a.air ? 0 : Math.sin(this.t * 2.4) * 0.018;
-    const sq = this.sq.x + breathe;
+    // Reduced motion: no squash/stretch or lean (the gentle breathing stays).
+    const sq = (this.reduced ? 1 : this.sq.x) + breathe;
     // Step bob: a small eased dip after each footfall (design px, + = down).
     const bob = moving && !this.reduced && this.stepT < STEP_BOB_SEC ? STEP_BOB * Math.min(1, this.rate) * Math.sin(Math.PI * this.stepT / STEP_BOB_SEC) : 0;
     c.save(); c.globalAlpha = a.alpha; c.translate(a.x, a.y + bob);
-    c.rotate(this.lean.x); c.scale(1 / Math.sqrt(Math.max(0.6, sq)), sq);
+    c.rotate(this.reduced ? 0 : this.lean.x); c.scale(1 / Math.sqrt(Math.max(0.6, sq)), sq);
     const fs = this.anim.frames();
     let fr = fs && fs.a, pg = fr && this.pages[fr.fr.p], fb = fs && fs.b, pb = fb && this.pages[fb.fr.p];
     if (fs && fs.trans && !pg && pb) { fr = fb; pg = pb; fb = null; } // outgoing frame's page is gone: just show the new one
@@ -285,8 +304,14 @@ export class Scene {
     const [x, y] = P(it.i, it.j, it.z), key = { carrot: "obj_carrot", battery: "obj_battery", box: "obj_box" }[it.item];
     const fade = Math.min(1, (it.life - it.t) * 2);
     c.save(); c.globalAlpha = fade; c.translate(x, y);
+    const art = this.itemArt[it.item], A = ITEM_ART[it.item];
     const an = key && this.atlas && this.atlas.anims[key], fr = an && this.atlas.frames[an.f[0]], pg = fr && this.pages[fr.p];
-    if (pg) { c.scale(0.5, 0.5); drawFrame(c, pg.img, fr, pg.res, false); }
+    if (art && A) {
+      c.translate(0, -A.s * (A.foot - 0.5)); // square centre
+      if (it.rot) c.rotate(it.rot);
+      c.drawImage(art, -A.s / 2, -A.s / 2, A.s, A.s);
+    }
+    else if (pg) { c.scale(0.5, 0.5); drawFrame(c, pg.img, fr, pg.res, false); }
     else drawItemShape(c, it.item, this.t);
     c.restore();
   }

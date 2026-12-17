@@ -1,8 +1,9 @@
 // Atlas loader (CONTRACT §4): @1x/@2x by DPR, WebP with PNG fallback,
 // createImageBitmap decode. trinity-ext is loaded on demand: atlas.need(page)
 // is called the first time a frame from it is drawn (or on idle after ready).
-// The in-between pages (trinity-smooth-*) are optional polish: lazy, never
-// in reduced motion, and @1x on low DPR / Save-Data / slow connections.
+// The in-between pages (trinity-smooth-*) are optional polish: lazy,
+// and @1x on low DPR / Save-Data / slow connections. Reduced motion loads them
+// too: in-betweens add frames, not motion.
 
 let webp;
 function probeWebp() {
@@ -58,7 +59,6 @@ export async function loadAtlas(base, dpr, onPage, opts = {}) {
   };
   const LAZY = new Set(["trinity-ext", ...SMOOTH_PAGES]), pending = {};
   atlas.need = (name) => {
-    if (opts.reduced && SMOOTH_PAGES.includes(name)) return Promise.resolve();
     return json.pages[name] && !atlas.pages[name] ? (pending[name] ||= load(name)) : Promise.resolve();
   };
   atlas.has = (name) => !!json.pages[name];
