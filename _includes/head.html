@@ -35,8 +35,10 @@
     literary title; the site name is added only when it still fits in ~65
     characters. Tag pages already carry the site name in their title.
     og:title, twitter:title and the JSON-LD headline stay literary (= the H1).
+    Home uses index.md's seo_title (under 60 characters, so Google shows it
+    whole); its social cards keep the full tagline.
   {%- endcomment %}
-  <title>{% if is_home %}{{ site.title | escape }} — {{ site.tagline | escape }}{% elsif page.seo_title %}{{ page.seo_title | escape }}{% if page.seo_title.size <= 40 %} · {{ site.title | escape }}{% endif %}{% elsif page.title contains site.title %}{{ page.title | escape }}{% elsif page.title %}{{ page.title | escape }} · {{ site.title | escape }}{% else %}{{ site.title | escape }}{% endif %}</title>
+  <title>{% if is_home %}{% if page.seo_title %}{{ page.seo_title | escape }}{% else %}{{ site.title | escape }} — {{ site.tagline | escape }}{% endif %}{% elsif page.seo_title %}{{ page.seo_title | escape }}{% if page.seo_title.size <= 40 %} · {{ site.title | escape }}{% endif %}{% elsif page.title contains site.title %}{{ page.title | escape }}{% elsif page.title %}{{ page.title | escape }} · {{ site.title | escape }}{% else %}{{ site.title | escape }}{% endif %}</title>
   <meta name="description" content="{{ page_desc | escape }}">
   <link rel="canonical" href="{{ page_url }}">
   <link rel="alternate" hreflang="en" href="{{ page_url }}">
