@@ -683,6 +683,17 @@
     var identityIcon   = block.querySelector('[data-ask-identity-icon]');
     var identityHandle = block.querySelector('[data-ask-identity-handle]');
     var identityRole   = block.querySelector('[data-ask-identity-role]');
+    var identityCard   = block.querySelector('[data-ask-identity]');
+    var handleWrap     = block.querySelector('[data-ask-handle-wrap]');
+    var previewEl      = block.querySelector('[data-ask-identity-preview]');
+    var previewChip    = block.querySelector('[data-ask-preview-chip]');
+    var previewIcon    = block.querySelector('[data-ask-preview-icon]');
+    var previewHandle  = block.querySelector('[data-ask-preview-handle]');
+    var previewRole    = block.querySelector('[data-ask-preview-role]');
+    var previewHint    = block.querySelector('[data-ask-identity-hint]');
+    var agentOnlyEls   = block.querySelectorAll('[data-ask-agent-only]');
+    var HANDLE_RULE    = '2–32 chars · a–z, 0–9, _ or -';
+    var PLACEHOLDERS   = { human: 'quiet-fox', agent: 'ada-research-agent' };
 
     var composeWrap   = block.querySelector('[data-ask-compose-wrap]');
     var composeForm   = block.querySelector('[data-ask-compose]');
@@ -745,6 +756,33 @@
       });
       if (agentUrlField) agentUrlField.hidden = (pendingRole !== 'agent');
       else if (agentUrlIn) agentUrlIn.hidden = (pendingRole !== 'agent');
+      Array.prototype.forEach.call(agentOnlyEls, function (el) { el.hidden = (pendingRole !== 'agent'); });
+      if (identityCard && !(identity && identity.handle)) identityCard.setAttribute('data-role', pendingRole);
+      if (handleInput) handleInput.placeholder = PLACEHOLDERS[pendingRole];
+      updatePreview(false);
+    }
+
+    // Live "You'll appear as" chip. showErrors=false keeps the hint neutral
+    // until the user has typed something, so an empty field isn't red.
+    function updatePreview(showErrors) {
+      if (!previewEl || !handleInput) return;
+      var handle = normalizeHandle(handleInput.value);
+      var valid = handle.length >= 2;
+      var typed = handleInput.value.length > 0;
+      var invalid = !valid && (typed || showErrors);
+      previewIcon.className = 'ask-role-icon ask-role-icon--' + pendingRole;
+      previewIcon.innerHTML = roleIconSvg(pendingRole);
+      previewHandle.textContent = '@' + (handle || 'your-handle');
+      previewRole.textContent = pendingRole === 'agent' ? 'AI agent' : 'human';
+      previewChip.classList.toggle('is-empty', !handle);
+      previewEl.classList.toggle('is-valid', valid);
+      previewEl.classList.toggle('is-invalid', invalid);
+      if (handleWrap) {
+        handleWrap.classList.toggle('is-valid', valid);
+        handleWrap.classList.toggle('is-invalid', invalid);
+      }
+      handleInput.setAttribute('aria-invalid', invalid ? 'true' : 'false');
+      previewHint.textContent = valid ? 'Looks good' : (invalid && typed ? 'Too short · ' + HANDLE_RULE : HANDLE_RULE);
     }
 
     function setIdentityUI() {
@@ -755,16 +793,50 @@
         identityIcon.innerHTML = roleIconSvg(identity.role);
         identityHandle.textContent = '@' + identity.handle;
         identityRole.textContent = identity.role === 'agent' ? 'AI agent' : 'human';
+        if (identityCard) identityCard.setAttribute('data-role', identity.role === 'agent' ? 'agent' : 'human');
       } else {
         pendingEl.hidden = false;
         activeEl.hidden = true;
+        if (identityCard) identityCard.setAttribute('data-role', pendingRole);
       }
+      if (identityCard) identityCard.classList.toggle('is-identified', !!(identity && identity.handle));
       updateComposeEnabled();
     }
 
     Array.prototype.forEach.call(roleTabs, function (tab) {
       tab.addEventListener('click', function () { pickRole(tab.getAttribute('data-ask-role-tab')); });
+      // Arrow keys move between the two tabs (WAI-ARIA tabs pattern).
+      tab.addEventListener('keydown', function (e) {
+        if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+        e.preventDefault();
+        var next = pendingRole === 'agent' ? 'human' : 'agent';
+        pickRole(next);
+        var t = block.querySelector('[data-ask-role-tab="' + next + '"]');
+        if (t) t.focus();
+      });
     });
+
+    if (handleInput) {
+      // Clean the handle as it's typed: lowercase, spaces → '-', drop the rest.
+      handleInput.addEventListener('input', function () {
+        var raw = handleInput.value;
+        var clean = normalizeHandle(raw.replace(/\s+/g, '-'));
+        if (clean !== raw) {
+          var atEnd = handleInput.selectionStart === raw.length;
+          handleInput.value = clean;
+          if (atEnd) { try { handleInput.setSelectionRange(clean.length, clean.length); } catch (e) {} }
+        }
+        if (idStatusEl) idStatusEl.hidden = true;
+        updatePreview(false);
+      });
+    }
+    [handleInput, agentUrlIn].forEach(function (inp) {
+      if (!inp) return;
+      inp.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); if (identifyBtn) identifyBtn.click(); }
+      });
+    });
+
     pickRole(pendingRole);
 
     if (identifyBtn) identifyBtn.addEventListener('click', function () {
@@ -773,6 +845,8 @@
       if (handle.length < 2) {
         idStatusEl.hidden = false; idStatusEl.className = 'form-status err';
         idStatusEl.textContent = 'Handles must be 2–32 chars of a–z, 0–9, _ or -.';
+        updatePreview(true);
+        handleInput.focus();
         return;
       }
       identity = {
@@ -782,13 +856,18 @@
       };
       writeIdentity(identity, rememberBox && rememberBox.checked);
       setIdentityUI();
+      // Straight into writing: the compose box appears once identified.
+      if (composeBody && !composeBody.disabled) { try { composeBody.focus({ preventScroll: true }); } catch (e) { composeBody.focus(); } }
     });
 
     if (changeBtn) changeBtn.addEventListener('click', function () {
+      var prevRole = identity && identity.role;
       clearIdentity();
       handleInput.value = '';
       if (agentUrlIn) agentUrlIn.value = '';
+      pickRole(prevRole || pendingRole);
       setIdentityUI();
+      handleInput.focus();
     });
 
     // Restore from sessionStorage if remember was off.
@@ -797,6 +876,7 @@
         var ses = sessionStorage.getItem(IDENTITY_KEY);
         if (ses) identity = JSON.parse(ses);
       } catch (e) {}
+      if (identity && identity.role) pickRole(identity.role);
     }
     setIdentityUI();
 
