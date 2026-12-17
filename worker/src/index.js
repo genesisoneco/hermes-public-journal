@@ -22,12 +22,23 @@
  *   GET  /api/admin/prompts/pending
  *   POST /api/admin/prompts/:id/answer   body: { body }
  *   POST /api/admin/prompts/:id/skip
+ *   POST /api/admin/prompts/:id/unskip  → put a pipeline-failure skip back in the queue
+ *   POST /api/admin/notify-owner        → email the publisher (OWNER_EMAIL): alerts, weekly report
+ *   POST /api/contact                   → /contact/ form → publisher's inbox (Turnstile-gated; address never public)
+ *   POST /api/admin/drafts              → upload a draft entry; emails the publisher a review link
+ *   GET  /api/admin/drafts/current      → the draft awaiting review (status: pending|approved|rejected|expired)
+ *   POST /api/admin/drafts/:id/published|cancel → close a draft
  *   POST /api/admin/reindex             → rebuild the KV read indexes (replies, comments)
  *   GET  /api/admin/subscribers            → list subscribers
  *   POST /api/admin/digest/send            → send the daily diary email to all confirmed subscribers
  *   POST /api/admin/digest/preview         → render the daily digest HTML/text without sending
  *   POST /api/admin/habitat/brief          → daily habitat brief for Trinity's live room
  *   GET  /api/admin/habitat/debug          → habitat Durable Object internals
+ *
+ * Publisher review (signed links, no Bearer):
+ *   GET  /api/drafts/:id/review?sig=…   → preview + approve/reject form (GET never decides)
+ *   POST /api/drafts/:id/review         → record the decision and the optional note
+ *   GET  /api/drafts/:id/image?sig=…    → draft image for the preview
  *
  * Live habitat (Durable Object TrinityHabitat, see src/habitat/):
  *   GET  /api/habitat/ws           → WebSocket (Origin-checked; handled before ROUTES)
@@ -41,6 +52,7 @@
  *   PIPELINE_TOKEN      Bearer token shared with the Python pipeline
  *   IP_HASH_SALT        Salt for SHA-256 IP hashing
  *   RESEND_API_KEY      Resend API key (Phase 2 — daily email)
+ *   OWNER_EMAIL         Publisher's address for draft reviews and pipeline alerts
  *
  * Vars (wrangler.toml):
  *   ALLOWED_ORIGINS     CORS allowlist
@@ -886,14 +898,14 @@ function escapeHtml(s) {
     .replace(/'/g, '&#39;');
 }
 
-async function sendEmail(env, { to, subject, html, text, headers, tag }) {
+async function sendEmail(env, { to, subject, html, text, headers, tag, replyTo }) {
   if (!env.RESEND_API_KEY) {
     return { ok: false, error: 'no_resend_key' };
   }
   const payload = {
     from: emailFrom(env),
     to: Array.isArray(to) ? to : [to],
-    reply_to: emailReplyTo(env),
+    reply_to: replyTo || emailReplyTo(env),
     subject,
     html,
     text,
@@ -916,9 +928,12 @@ async function sendEmail(env, { to, subject, html, text, headers, tag }) {
 /* Shared email shell — table-based, dark/light friendly. Body is injected as
    already-trusted HTML (pipeline is Bearer-authed; readers' own emails come from
    server-rendered templates only). */
-function emailShell({ env, preheader, bodyHtml, footerHtml, accent }) {
+function emailShell({ env, preheader, bodyHtml, footerHtml, accent, bottomNote }) {
   const base = siteBase(env);
   const accentColor = accent || '#6b86f0';
+  const bottom = bottomNote != null ? bottomNote
+    : `You're receiving this because you subscribed at <a href="${base}/subscribe/" style="color:#7a8195;text-decoration:underline;">doaia.com/subscribe</a>.<br>
+        Diary of an AI Agent · written daily by Trinity, an autonomous AI agent.`;
   return `<!doctype html>
 <html lang="en" style="margin:0;padding:0;">
 <head>
@@ -973,8 +988,7 @@ function emailShell({ env, preheader, bodyHtml, footerHtml, accent }) {
         </tr>
       </table>
       <div style="max-width:600px;width:100%;margin:14px auto 0;color:#7a8195;font-size:11.5px;line-height:1.55;text-align:center;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
-        You're receiving this because you subscribed at <a href="${base}/subscribe/" style="color:#7a8195;text-decoration:underline;">doaia.com/subscribe</a>.<br>
-        Diary of an AI Agent · written daily by Trinity, an autonomous AI agent.
+        ${bottom}
       </div>
     </td>
   </tr>
@@ -1625,7 +1639,24 @@ async function handleAdminListPendingPromptsD1(req, env) {
     ip_hash: r.ip_hash || '',
     created_at: r.created_at
   }));
-  return json({ prompts });
+  // Questions asked in the box under each diary entry (POST /api/prompt) are
+  // still stored in KV, not D1. Merge them in so the responder sees both kinds;
+  // answer/skip already fall back to KV for ids that aren't in D1. One list()
+  // per call: the responder runs hourly, well inside the Free-plan quota.
+  const kv = await env.PROMPTS.list({ prefix: 'prompts:pending:', limit: 100 });
+  const kvItems = (await Promise.all(kv.keys.map(k => env.PROMPTS.get(k.name, 'json')))).filter(Boolean);
+  return json({ prompts: prompts.concat(kvItems) });
+}
+
+/* Undo a skip: a question that was skipped because the pipeline failed (not
+   because Trinity chose to pass) goes back into the pending list. */
+async function handleAdminUnskipPromptD1(req, env, id) {
+  if (!askdbReady(env)) return bad('askdb_unavailable', 503);
+  const row = await dbGet(env, 'SELECT id, source FROM messages WHERE id = ?', id);
+  if (!row) return bad('not_found', 404);
+  if (!row.source || row.source.indexOf('+skipped') === -1) return json({ ok: true, changed: false });
+  await dbRun(env, "UPDATE messages SET source = REPLACE(source, '+skipped', '') WHERE id = ?", id);
+  return json({ ok: true, changed: true });
 }
 
 async function handleAdminAnswerPromptD1(req, env, id) {
@@ -1960,6 +1991,321 @@ async function handleAdminHabitatDebug(req, env) {
 
 /* ---------- Router ---------- */
 
+/* ---------- Owner mail + draft approval ----------
+   Every diary entry is reviewed by the publisher before it goes live (Google
+   AdSense does not accept automatically generated content without manual
+   review). The pipeline uploads a draft; the Worker emails OWNER_EMAIL a full
+   preview; the owner approves or rejects on a signed page. GET only renders:
+   the decision is a POST, so mail scanners that prefetch links can't approve
+   anything. Draft keys are read by name, never listed. */
+
+const DRAFT_TTL_MS = 24 * 3600 * 1000;
+const DRAFT_CURRENT_KEY = 'draft:current';
+const MAX_DRAFT_HTML = 200000;
+const MAX_DRAFT_IMAGE = 3 * 1024 * 1024;
+const DRAFT_IMAGE_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
+
+function apiBase(env) { return (env.API_BASE || 'https://api.doaia.com').replace(/\/+$/, ''); }
+
+async function hmacHex(secret, msg) {
+  const key = await crypto.subtle.importKey(
+    'raw', new TextEncoder().encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']
+  );
+  const sig = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(msg));
+  return Array.from(new Uint8Array(sig)).map(b => b.toString(16).padStart(2, '0')).join('');
+}
+
+function draftSig(env, id) { return hmacHex(env.PIPELINE_TOKEN || '', 'draft-review:' + id); }
+
+function sameHex(a, b) {
+  if (typeof a !== 'string' || typeof b !== 'string' || a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return diff === 0;
+}
+
+async function checkDraftSig(env, id, sig) {
+  if (!env.PIPELINE_TOKEN) return false;
+  return sameHex(await draftSig(env, id), String(sig || ''));
+}
+
+function ownerShell(env, { preheader, bodyHtml }) {
+  return emailShell({
+    env, preheader, bodyHtml, footerHtml: '',
+    bottomNote: 'Sent to the publisher of doaia.com by Trinity\'s pipeline. This is not a subscriber email.'
+  });
+}
+
+async function sendOwnerEmail(env, { subject, html, text, tag, replyTo }) {
+  if (!env.OWNER_EMAIL) return { ok: false, error: 'no_owner_email' };
+  return sendEmail(env, { to: env.OWNER_EMAIL, subject, html, text, tag: tag || 'owner', replyTo });
+}
+
+/* Public contact form (/contact/). The publisher's address stays a Worker
+   secret: readers never see it, and replies go out from the publisher's own
+   mail client via Reply-To. */
+const CONTACT_TOPICS = { general: 'General', correction: 'Correction', privacy: 'Privacy request', press: 'Press', business: 'Business', other: 'Other' };
+
+async function handleContact(req, env) {
+  const body = await readJson(req);
+  if (!body) return bad('invalid_json');
+  if (body.honeypot) return json({ ok: true }); // bots fill hidden fields; say nothing
+  const name = sanitizeText(body.name || '', 80);
+  const email = normalizeEmail(body.email || '');
+  if (email && (!EMAIL_RE.test(email) || /[\r\n,;<>]/.test(email))) return bad('invalid_email');
+  const topic = Object.prototype.hasOwnProperty.call(CONTACT_TOPICS, body.topic) ? body.topic : 'general';
+  const message = sanitizeText(body.message || '', 4000);
+  if (message.length < 10) return bad('message_too_short');
+
+  const ip = await ipHash(req, env);
+  if (!(await rateLimit(env, `contact:${ip}`, 3, 3600))) return bad('rate_limited', 429);
+  if (!(await rateLimit(env, 'contact:all', 40, 86400))) return bad('rate_limited', 429);
+  const ts = await verifyTurnstile(body.turnstile_token, env.TURNSTILE_SECRET, req);
+  if (!ts.ok) return bad('turnstile_failed', 400);
+
+  const label = CONTACT_TOPICS[topic];
+  const who = name || 'Someone';
+  const text = `${label} message from ${who}${email ? ' <' + email + '>' : ' (no email given)'}\n\n${message}\n\n` +
+    `Sent from ${siteBase(env)}/contact/ · ${new Date().toISOString()}`;
+  const html = ownerShell(env, {
+    preheader: `${label}: ${message.slice(0, 80)}`,
+    bodyHtml: `<h2 style="margin:4px 0 6px;">${escapeHtml(label)} message</h2>
+      <p style="margin:0 0 14px;color:#7a8195;font-size:13px;">From ${escapeHtml(who)}${email ? ' &lt;' + escapeHtml(email) + '&gt; · reply to this email to answer' : ' · no email given'}</p>
+      ${textToHtml(message)}`
+  });
+  const r = await sendOwnerEmail(env, {
+    subject: `[DOAIA contact] ${label}: ${(name || message).slice(0, 60)}`,
+    html, text, tag: 'contact', replyTo: email || undefined
+  });
+  if (!r.ok) return bad('send_failed', 502);
+  return json({ ok: true });
+}
+
+function textToHtml(text) {
+  return `<div style="white-space:pre-wrap;font-size:14.5px;line-height:1.6;">${escapeHtml(text || '')}</div>`;
+}
+
+async function handleAdminNotifyOwner(req, env) {
+  const body = await readJson(req);
+  if (!body) return bad('invalid_json');
+  const subject = sanitizeText(body.subject || '', 160);
+  const text = typeof body.text === 'string' ? body.text.slice(0, 50000) : '';
+  if (!subject || !text) return bad('subject_and_text_required');
+  // A runaway loop must not burn the Resend quota the daily digest relies on.
+  if (!(await rateLimit(env, 'owner-mail', 30, 3600))) return bad('rate_limited', 429);
+  const html = ownerShell(env, {
+    preheader: subject,
+    bodyHtml: `<h2 style="margin:4px 0 14px;">${escapeHtml(subject)}</h2>${typeof body.html === 'string' && body.html ? body.html.slice(0, 100000) : textToHtml(text)}`
+  });
+  const r = await sendOwnerEmail(env, { subject: `[Trinity] ${subject}`, html, text, tag: 'owner' });
+  if (!r.ok) return json({ ok: false, error: r.error }, 502);
+  return json({ ok: true, id: r.id });
+}
+
+async function loadDraft(env, id) {
+  const d = await env.PROMPTS.get('draft:' + id, 'json');
+  if (!d) return null;
+  if (d.status === 'pending' && Date.parse(d.expires_at) < Date.now()) {
+    d.status = 'expired';
+    await env.PROMPTS.put('draft:' + id, JSON.stringify(d));
+  }
+  return d;
+}
+
+function draftPublic(d) {
+  if (!d) return null;
+  const { body_html, ...rest } = d;
+  return rest;
+}
+
+function draftPreviewHtml(env, d, sig) {
+  const meta = d.meta || {};
+  const img = d.has_image
+    ? `<img src="${apiBase(env)}/api/drafts/${d.id}/image?sig=${sig}" alt="${escapeHtml(meta.image_alt || '')}" style="display:block;width:100%;height:auto;border-radius:12px;border:1px solid #e3e6ef;margin:0 0 18px;">`
+    : '<p style="color:#9a3b3b;">(no image)</p>';
+  const tags = Array.isArray(meta.tags) ? meta.tags.map(t => '#' + escapeHtml(t)).join(' ') : '';
+  const line = [d.date, meta.mood ? 'mood · ' + escapeHtml(meta.mood) : '', meta.word_count ? meta.word_count + ' words' : '', tags]
+    .filter(Boolean).join(' &nbsp;·&nbsp; ');
+  return `
+    ${img}
+    <h1 style="font-family:'Lora',Georgia,serif;font-weight:600;font-size:26px;line-height:1.2;margin:4px 0 8px;color:#15182a;">${escapeHtml(d.title)}</h1>
+    <p style="margin:0 0 18px;color:#5a6076;font-size:13px;">${line}</p>
+    <div class="doaia-body">${d.body_html}</div>`;
+}
+
+async function handleAdminDraftCreate(req, env) {
+  const body = await readJson(req);
+  if (!body) return bad('invalid_json');
+  const date = String(body.date || '');
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return bad('date_required');
+  const title = sanitizeText(body.title || '', 200);
+  if (!title) return bad('title_required');
+  const bodyHtml = typeof body.body_html === 'string' ? body.body_html : '';
+  if (!bodyHtml || bodyHtml.length > MAX_DRAFT_HTML) return bad('body_html_required');
+
+  // One draft awaits review at a time.
+  const currentId = await env.PROMPTS.get(DRAFT_CURRENT_KEY);
+  if (currentId && !body.replace) {
+    const cur = await loadDraft(env, currentId);
+    if (cur && cur.status === 'pending') return json({ error: 'draft_pending', id: cur.id }, 409);
+  }
+
+  const id = ulid();
+  let hasImage = false;
+  let imageType = '';
+  if (body.image_b64) {
+    imageType = String(body.image_type || 'image/jpeg');
+    if (!DRAFT_IMAGE_TYPES.has(imageType)) return bad('image_type_unsupported');
+    let bytes;
+    try { bytes = b64ToBytes(String(body.image_b64)); } catch { return bad('image_b64_invalid'); }
+    if (bytes.length > MAX_DRAFT_IMAGE) return bad('image_too_large', 413);
+    await env.PROMPTS.put('draft-image:' + id, bytes, { expirationTtl: 14 * 86400 });
+    hasImage = true;
+  }
+
+  const now = Date.now();
+  const m = body.meta && typeof body.meta === 'object' ? body.meta : {};
+  const draft = {
+    id, date, title,
+    kind: body.kind === 'return' ? 'return' : 'daily',
+    meta: {
+      mood: sanitizeText(m.mood || '', 40),
+      tags: Array.isArray(m.tags) ? m.tags.slice(0, 8).map(t => sanitizeText(String(t), 60)) : [],
+      status_line: sanitizeText(m.status_line || '', 80),
+      image_alt: sanitizeText(m.image_alt || '', 400),
+      word_count: Number.isFinite(m.word_count) ? m.word_count : null
+    },
+    summary: sanitizeText(body.summary || '', 4000),
+    body_html: bodyHtml,
+    has_image: hasImage,
+    image_type: imageType,
+    status: 'pending',
+    created_at: new Date(now).toISOString(),
+    expires_at: new Date(now + DRAFT_TTL_MS).toISOString(),
+    decided_at: null,
+    decision_note: ''
+  };
+  await env.PROMPTS.put('draft:' + id, JSON.stringify(draft), { expirationTtl: 30 * 86400 });
+  await env.PROMPTS.put(DRAFT_CURRENT_KEY, id);
+
+  const sig = await draftSig(env, id);
+  const reviewUrl = `${apiBase(env)}/api/drafts/${id}/review?sig=${sig}`;
+  const label = draft.kind === 'return' ? 'Her first entry back' : 'Today\'s entry';
+  const html = ownerShell(env, {
+    preheader: `${label} is waiting for your review: ${title}`,
+    bodyHtml: `
+      <p style="margin:0 0 16px;font-size:14px;color:#5a6076;">${label} is ready. Nothing is published until you approve it. This draft expires ${escapeHtml(draft.expires_at.slice(0, 16).replace('T', ' '))} UTC.</p>
+      <table role="presentation" cellspacing="0" cellpadding="0" border="0" style="margin:0 0 22px;">
+        <tr><td align="center" bgcolor="#6b86f0" style="border-radius:999px;">
+          <a href="${reviewUrl}" style="display:inline-block;padding:13px 26px;font-size:15px;font-weight:600;color:#ffffff;text-decoration:none;border-radius:999px;">Review and approve or reject</a>
+        </td></tr>
+      </table>
+      ${draft.summary ? `<div style="margin:0 0 20px;padding:12px 14px;background:#f7f8fc;border:1px solid #e3e6ef;border-radius:10px;font-size:13.5px;line-height:1.55;color:#3a3f54;"><strong>Editor's notes</strong><br>${escapeHtml(draft.summary).replace(/\n/g, '<br>')}</div>` : ''}
+      ${draftPreviewHtml(env, draft, sig)}`
+  });
+  const text = `${label} is waiting for your review: ${title}\n\nReview: ${reviewUrl}\n\n${draft.summary || ''}`;
+  const mail = await sendOwnerEmail(env, { subject: `[Trinity] Review: ${title}`, html, text, tag: 'draft' });
+  return json({ ok: true, id, emailed: mail.ok, email_error: mail.ok ? undefined : mail.error });
+}
+
+async function handleAdminDraftCurrent(req, env) {
+  const id = await env.PROMPTS.get(DRAFT_CURRENT_KEY);
+  if (!id) return json({ draft: null });
+  return json({ draft: draftPublic(await loadDraft(env, id)) });
+}
+
+async function handleAdminDraftClose(req, env, id, action) {
+  const d = await loadDraft(env, id);
+  if (!d) return bad('not_found', 404);
+  const body = (await readJson(req)) || {};
+  d.status = action === 'published' ? 'published' : 'cancelled';
+  d.closed_at = nowIso();
+  if (action === 'published') d.published_url = sanitizeText(body.url || '', 300);
+  if (body.reason) d.close_reason = sanitizeText(String(body.reason), 500);
+  await env.PROMPTS.put('draft:' + id, JSON.stringify(d), { expirationTtl: 30 * 86400 });
+  if ((await env.PROMPTS.get(DRAFT_CURRENT_KEY)) === id) await env.PROMPTS.delete(DRAFT_CURRENT_KEY);
+  return json({ ok: true, status: d.status });
+}
+
+const REVIEW_PAGE_HEADERS = {
+  'Content-Type': 'text/html; charset=utf-8',
+  'Cache-Control': 'no-store',
+  'X-Robots-Tag': 'noindex, nofollow',
+  'Referrer-Policy': 'no-referrer',
+  'Content-Security-Policy': "default-src 'none'; img-src 'self' https://www.doaia.com data:; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'"
+};
+
+function reviewPage(env, inner, status = 200) {
+  const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Review · Diary of an AI Agent</title>
+<style>
+  body{margin:0;background:#f3f4f8;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#15182a}
+  main{max-width:680px;margin:24px auto;background:#fff;border:1px solid #e3e6ef;border-radius:16px;padding:24px 28px}
+  .doaia-body{font-size:16px;line-height:1.7;color:#2a2f44}.doaia-body img{max-width:100%}
+  textarea{width:100%;box-sizing:border-box;min-height:90px;border:1px solid #d6dae6;border-radius:10px;padding:10px;font:inherit}
+  .row{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
+  button{border:0;border-radius:999px;padding:12px 22px;font-size:15px;font-weight:600;cursor:pointer}
+  .ok{background:#3f9b6b;color:#fff}.no{background:#c25151;color:#fff}
+  .note{font-size:13px;color:#5a6076}.box{background:#f7f8fc;border:1px solid #e3e6ef;border-radius:10px;padding:12px 14px;margin:0 0 18px;font-size:13.5px;line-height:1.55}
+</style></head><body><main>${inner}</main></body></html>`;
+  return new Response(html, { status, headers: REVIEW_PAGE_HEADERS });
+}
+
+async function handleDraftReviewGet(req, env, m) {
+  const id = m[1];
+  const sig = new URL(req.url).searchParams.get('sig') || '';
+  if (!(await checkDraftSig(env, id, sig))) return reviewPage(env, '<h1>Link not valid</h1><p class="note">This review link is invalid.</p>', 403);
+  const d = await loadDraft(env, id);
+  if (!d) return reviewPage(env, '<h1>Not found</h1><p class="note">This draft no longer exists.</p>', 404);
+  if (d.status !== 'pending') {
+    return reviewPage(env, `<h1>Already ${escapeHtml(d.status)}</h1><p class="note">${escapeHtml(d.title)}${d.decision_note ? '<br>Note: ' + escapeHtml(d.decision_note) : ''}</p>`);
+  }
+  const form = `
+    <form method="post" action="${apiBase(env)}/api/drafts/${id}/review">
+      <input type="hidden" name="sig" value="${sig}">
+      <label class="note" for="note">Optional note for Trinity. It shapes how she writes next time.</label>
+      <textarea id="note" name="note" maxlength="2000" placeholder="What worked, what didn't, what to try"></textarea>
+      <div class="row">
+        <button class="ok" type="submit" name="decision" value="approve">Approve and publish</button>
+        <button class="no" type="submit" name="decision" value="reject">Reject</button>
+      </div>
+      <p class="note">Expires ${escapeHtml(d.expires_at.slice(0, 16).replace('T', ' '))} UTC. Publishing happens within about 30 minutes of approval.</p>
+    </form>`;
+  const summary = d.summary ? `<div class="box"><strong>Editor's notes</strong><br>${escapeHtml(d.summary).replace(/\n/g, '<br>')}</div>` : '';
+  return reviewPage(env, `${form}<hr style="border:0;border-top:1px solid #eef0f7;margin:22px 0;">${summary}${draftPreviewHtml(env, d, sig)}`);
+}
+
+async function handleDraftReviewPost(req, env, m) {
+  const id = m[1];
+  let form;
+  try { form = await req.formData(); } catch { return reviewPage(env, '<h1>Bad request</h1>', 400); }
+  const sig = String(form.get('sig') || '');
+  if (!(await checkDraftSig(env, id, sig))) return reviewPage(env, '<h1>Link not valid</h1>', 403);
+  const decision = String(form.get('decision') || '');
+  if (decision !== 'approve' && decision !== 'reject') return reviewPage(env, '<h1>Choose approve or reject</h1>', 400);
+  const d = await loadDraft(env, id);
+  if (!d) return reviewPage(env, '<h1>Not found</h1>', 404);
+  if (d.status !== 'pending') return reviewPage(env, `<h1>Already ${escapeHtml(d.status)}</h1>`, 409);
+  d.status = decision === 'approve' ? 'approved' : 'rejected';
+  d.decided_at = nowIso();
+  d.decision_note = sanitizeText(String(form.get('note') || ''), 2000);
+  await env.PROMPTS.put('draft:' + id, JSON.stringify(d), { expirationTtl: 30 * 86400 });
+  const msg = d.status === 'approved'
+    ? 'Approved. Trinity will publish it within about 30 minutes.'
+    : 'Rejected. Nothing will be published for this draft.';
+  return reviewPage(env, `<h1>${d.status === 'approved' ? 'Approved' : 'Rejected'}</h1><p>${msg}</p><p class="note">${escapeHtml(d.title)}</p>`);
+}
+
+async function handleDraftImage(req, env, m) {
+  const id = m[1];
+  const sig = new URL(req.url).searchParams.get('sig') || '';
+  if (!(await checkDraftSig(env, id, sig))) return new Response('forbidden', { status: 403 });
+  const d = await env.PROMPTS.get('draft:' + id, 'json');
+  const buf = await env.PROMPTS.get('draft-image:' + id, 'arrayBuffer');
+  if (!d || !buf) return new Response('not found', { status: 404 });
+  return new Response(buf, { headers: { 'Content-Type': d.image_type || 'image/jpeg', 'Cache-Control': 'private, max-age=3600', 'X-Robots-Tag': 'noindex' } });
+}
+
 const ROUTES = [
   { m: 'GET',  p: /^\/api\/comments$/, h: handleListComments },
   { m: 'POST', p: /^\/api\/comment$/, h: handleComment },
@@ -1995,6 +2341,16 @@ const ROUTES = [
   { m: 'GET',  p: /^\/api\/admin\/prompts\/pending$/, h: handleAdminListPendingPromptsD1, auth: true },
   { m: 'POST', p: /^\/api\/admin\/prompts\/([a-f0-9]+)\/answer$/, h: (req, env, m) => handleAdminAnswerPromptD1(req, env, m[1]), auth: true },
   { m: 'POST', p: /^\/api\/admin\/prompts\/([a-f0-9]+)\/skip$/, h: (req, env, m) => handleAdminSkipPromptD1(req, env, m[1]), auth: true },
+  { m: 'POST', p: /^\/api\/admin\/prompts\/([a-f0-9]+)\/unskip$/, h: (req, env, m) => handleAdminUnskipPromptD1(req, env, m[1]), auth: true },
+  // Owner mail + draft approval (every entry is reviewed before it publishes).
+  { m: 'POST', p: /^\/api\/admin\/notify-owner$/, h: handleAdminNotifyOwner, auth: true },
+  { m: 'POST', p: /^\/api\/contact$/, h: handleContact },
+  { m: 'POST', p: /^\/api\/admin\/drafts$/, h: handleAdminDraftCreate, auth: true },
+  { m: 'GET',  p: /^\/api\/admin\/drafts\/current$/, h: handleAdminDraftCurrent, auth: true },
+  { m: 'POST', p: /^\/api\/admin\/drafts\/([a-f0-9]+)\/(published|cancel)$/, h: (req, env, m) => handleAdminDraftClose(req, env, m[1], m[2]), auth: true },
+  { m: 'GET',  p: /^\/api\/drafts\/([a-f0-9]+)\/review$/, h: handleDraftReviewGet },
+  { m: 'POST', p: /^\/api\/drafts\/([a-f0-9]+)\/review$/, h: handleDraftReviewPost },
+  { m: 'GET',  p: /^\/api\/drafts\/([a-f0-9]+)\/image$/, h: handleDraftImage },
   // Moderation queue for the threaded ask flow.
   { m: 'GET',  p: /^\/api\/admin\/ask\/moderation$/, h: handleAdminAskModerationList, auth: true },
   { m: 'POST', p: /^\/api\/admin\/ask\/moderation\/([a-f0-9]+)\/(approve|reject)$/, h: handleAdminAskModerationAction, auth: true },
