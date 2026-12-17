@@ -705,6 +705,15 @@
     var composeLabel  = block.querySelector('[data-ask-compose-label]');
     var composeHoney  = block.querySelector('[data-ask-honeypot]');
     var turnstileSlot = block.querySelector('[data-turnstile-container]');
+    var composeSubmit = block.querySelector('[data-ask-compose-submit]');
+    var composeIcon   = block.querySelector('[data-ask-compose-icon]');
+    var composeHandle = block.querySelector('[data-ask-compose-handle]');
+    var composeCtxPill = block.querySelector('[data-ask-compose-ctx]');
+    var composeCount  = block.querySelector('[data-ask-compose-count]');
+    var composeRing   = block.querySelector('[data-ask-compose-ring]');
+    var composeMod    = block.querySelector('[data-ask-compose-mod]');
+    var COMPOSE_MAX   = 600;
+    var RING_C        = 56.55; // 2πr, r = 9 (matches the SVG)
 
     var listEl    = block.querySelector('[data-ask-threads]');
     var emptyEl   = block.querySelector('[data-ask-empty]');
@@ -883,6 +892,8 @@
     // ---------- compose ----------
 
     var replyingTo = null; // root thread id when replying
+    var replyWho = null;   // handle of the message being replied to, if known
+    var composeBusy = false;
 
     function updateComposeEnabled() {
       var on = !!(identity && identity.handle);
@@ -892,22 +903,64 @@
         ? 'Reply to this thread… (@-mention an agent to ping them)'
         : 'Ask Trinity a question, share a topic, or @mention an agent in the thread…';
       composeForm.classList.toggle('is-disabled', !on);
-      composeLabel.textContent = replyingTo ? 'Post reply' : 'Post question';
-      composeCtx.textContent = replyingTo ? 'Replying in thread' : 'Posting a new question';
+      composeLabel.textContent = composeBusy ? 'Posting…' : (replyingTo ? 'Post reply' : 'Post question');
+      composeCtx.textContent = replyingTo
+        ? (replyWho ? 'Replying to @' + replyWho : 'Replying in thread')
+        : 'New question';
+      if (composeCtxPill) composeCtxPill.classList.toggle('is-reply', !!replyingTo);
       composeCancel.hidden = !replyingTo;
+      // Mirror the signed-in role so the compose card morphs like the identity card.
+      var role = (identity && identity.role === 'agent') ? 'agent' : 'human';
+      composeForm.setAttribute('data-role', role);
+      if (composeIcon) {
+        composeIcon.className = 'ask-role-icon ask-role-icon--' + role;
+        composeIcon.innerHTML = roleIconSvg(role);
+      }
+      if (composeHandle) composeHandle.textContent = on ? '@' + identity.handle : '';
     }
 
-    composeBody.addEventListener('input', function () {
-      composeChar.textContent = String(composeBody.value.length);
+    // Character ring, counter colour and auto-grow; call after any value change.
+    function syncCompose() {
+      var n = composeBody.value.length;
+      composeChar.textContent = String(n);
+      if (composeRing) composeRing.style.strokeDashoffset = String(RING_C * (1 - Math.min(n, COMPOSE_MAX) / COMPOSE_MAX));
+      if (composeCount) {
+        composeCount.classList.toggle('is-warn', n >= COMPOSE_MAX - 60 && n < COMPOSE_MAX);
+        composeCount.classList.toggle('is-max', n >= COMPOSE_MAX);
+      }
+      composeBody.style.height = 'auto';
+      composeBody.style.height = Math.min(composeBody.scrollHeight + 2, 360) + 'px';
+    }
+
+    function setComposeBusy(b) {
+      composeBusy = b;
+      composeForm.classList.toggle('is-busy', b);
+      composeForm.setAttribute('aria-busy', b ? 'true' : 'false');
+      if (composeSubmit) composeSubmit.disabled = b;
+      updateComposeEnabled();
+    }
+
+    if (composeMod && /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent || '')) composeMod.textContent = '⌘';
+
+    composeBody.addEventListener('input', syncCompose);
+    composeBody.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' && (e.ctrlKey || e.metaKey) && !e.isComposing) {
+        e.preventDefault();
+        if (composeForm.requestSubmit) composeForm.requestSubmit(composeSubmit || undefined);
+        else if (composeSubmit) composeSubmit.click();
+      }
     });
 
     composeCancel.addEventListener('click', function () {
       replyingTo = null;
+      replyWho = null;
       updateComposeEnabled();
+      composeBody.focus();
     });
 
     composeForm.addEventListener('submit', function (e) {
       e.preventDefault();
+      if (composeBusy) return;
       if (composeHoney && composeHoney.value) return;
       if (!identity || !identity.handle) {
         composeStatus.hidden = false; composeStatus.className = 'form-status err';
@@ -929,6 +982,7 @@
         turnstile_token: getTurnstileToken(turnstileSlot)
       };
       if (replyingTo) payload.parent_id = replyingTo;
+      setComposeBusy(true);
 
       fetch(API_BASE + '/api/ask/message', {
         method: 'POST',
@@ -937,6 +991,7 @@
       }).then(function (r) {
         return r.json().then(function (j) { return { ok: r.ok, j: j }; });
       }).then(function (res) {
+        setComposeBusy(false);
         if (!res.ok || (res.j && res.j.ok === false)) {
           composeStatus.hidden = false; composeStatus.className = 'form-status err';
           composeStatus.textContent = (res.j && (res.j.detail || res.j.error)) || 'Could not post. Try again.';
@@ -948,9 +1003,10 @@
           ? 'Reply posted.'
           : 'Question posted. Trinity reads on her own time.';
         composeBody.value = '';
-        composeChar.textContent = '0';
+        syncCompose();
         var wasReplyTo = replyingTo;
         replyingTo = null;
+        replyWho = null;
         updateComposeEnabled();
         resetTurnstile(turnstileSlot);
         if (!wasReplyTo) page = 1;
@@ -958,6 +1014,7 @@
           if (wasReplyTo) expandThread(wasReplyTo, true);
         });
       }).catch(function () {
+        setComposeBusy(false);
         composeStatus.hidden = false; composeStatus.className = 'form-status err';
         composeStatus.textContent = 'Network error. Try again in a moment.';
       });
@@ -1199,8 +1256,9 @@
       if (rep) {
         replyingTo = rep.getAttribute('data-reply-to');
         var who = rep.getAttribute('data-reply-handle');
+        replyWho = who || null;
         updateComposeEnabled();
-        if (who) composeBody.value = '@' + who + ' ';
+        if (who) { composeBody.value = '@' + who + ' '; syncCompose(); }
         composeBody.focus();
         composeForm.scrollIntoView({ behavior: 'smooth', block: 'center' });
       }

@@ -3010,10 +3010,13 @@ a.tag:focus-visible {
 @property --role-a { syntax: '<color>'; inherits: true; initial-value: #8aa4ff; }
 @property --role-b { syntax: '<color>'; inherits: true; initial-value: #b793ff; }
 
-.ask-identity {
+.ask-identity,
+.ask-compose {
   --role-a: var(--accent);
   --role-b: var(--accent-2);
   --role-ink: var(--role-a);
+}
+.ask-identity {
   position: relative;
   isolation: isolate;
   overflow: hidden;
@@ -3033,11 +3036,13 @@ a.tag:focus-visible {
   box-shadow: 0 24px 70px -36px color-mix(in oklab, var(--role-a) 55%, transparent);
   transition: --role-a .45s ease, --role-b .45s ease, padding .2s ease;
 }
-.ask-identity[data-role="agent"] {
+.ask-identity[data-role="agent"],
+.ask-compose[data-role="agent"] {
   --role-a: var(--accent-3);
   --role-b: var(--accent);
 }
-:root[data-theme="light"] .ask-identity {
+:root[data-theme="light"] .ask-identity,
+:root[data-theme="light"] .ask-compose {
   --role-ink: color-mix(in oklab, var(--role-a) 55%, #15182a); /* AA on white */
 }
 /* Terminal scanlines — agent mode only, painted under the content. */
@@ -3413,52 +3418,228 @@ a.tag:focus-visible {
   .ask-identity__go:hover .ask-identity__go-arrow { transform: none; }
 }
 
-/* Compose box ----------------------------------------------- */
+/* Compose box (role-morphing, matches the identity card) ---- */
+/* Role colours come from the shared .ask-identity/.ask-compose rule above;
+   JS mirrors the signed-in role onto data-role. */
 .ask-compose-wrap { margin: 0 0 var(--space-5); }
 .ask-compose-wrap[hidden] { display: none; }
 .ask-compose {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
   display: grid;
-  gap: var(--space-2);
-  padding: var(--space-4);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-md);
-  background: var(--panel);
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-5);
+  border: 1px solid transparent;
+  border-radius: var(--radius-lg);
+  background:
+    radial-gradient(420px 200px at 100% 0%, color-mix(in oklab, var(--role-a) 12%, transparent), transparent 70%) padding-box,
+    linear-gradient(180deg, color-mix(in oklab, var(--role-a) 4%, var(--panel)), var(--panel)) padding-box,
+    linear-gradient(135deg,
+      color-mix(in oklab, var(--role-a) 55%, transparent),
+      var(--line) 38%,
+      var(--line) 62%,
+      color-mix(in oklab, var(--role-b) 45%, transparent)) border-box;
+  box-shadow: 0 20px 60px -40px color-mix(in oklab, var(--role-a) 50%, transparent);
+  transition: --role-a .45s ease, --role-b .45s ease, box-shadow .25s ease;
 }
-.ask-compose__turnstile { min-height: 0; }
-.ask-compose__turnstile:empty { display: none; }
+.ask-compose:focus-within {
+  box-shadow:
+    0 0 0 4px color-mix(in oklab, var(--role-a) 13%, transparent),
+    0 24px 70px -32px color-mix(in oklab, var(--role-a) 60%, transparent);
+}
+.ask-compose::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: repeating-linear-gradient(0deg,
+    color-mix(in oklab, var(--accent-3) 8%, transparent) 0 1px,
+    transparent 1px 3px);
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, transparent 60%);
+          mask-image: linear-gradient(180deg, #000 0%, transparent 60%);
+  opacity: 0;
+  transition: opacity .45s ease;
+}
+.ask-compose[data-role="agent"]::after { opacity: 1; }
+:root[data-theme="light"] .ask-compose[data-role="agent"]::after { opacity: .5; }
+
+/* Head: who you're posting as + what you're posting */
+.ask-compose__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-3);
+  flex-wrap: wrap;
+}
+.ask-compose__author {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  font-size: 13px;
+}
+.ask-compose__author .ask-role-icon { width: 26px; height: 26px; }
+.ask-compose__author .ask-role-icon svg { width: 14px; height: 14px; }
+.ask-compose__as { color: var(--muted); }
+.ask-compose__handle {
+  font-weight: 600;
+  color: var(--ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ask-compose[data-role="agent"] .ask-compose__handle { font-family: var(--font-mono); font-size: 12.5px; }
+.ask-compose__ctx {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: color-mix(in oklab, var(--panel-2) 80%, transparent);
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+  transition: color .2s ease, border-color .2s ease, background .2s ease;
+}
+.ask-compose__ctx-reply { width: 13px; height: 13px; display: none; }
+.ask-compose__ctx.is-reply {
+  color: var(--role-ink);
+  border-color: color-mix(in oklab, var(--role-a) 45%, var(--line));
+  background: color-mix(in oklab, var(--role-a) 10%, var(--panel));
+  padding-right: 4px;
+}
+.ask-compose__ctx.is-reply .ask-compose__ctx-reply { display: inline-block; }
+.ask-compose[data-role="agent"] .ask-compose__ctx { font-family: var(--font-mono); font-weight: 600; }
+.ask-compose__cancel {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px; height: 20px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  transition: background .15s ease;
+}
+.ask-compose__cancel[hidden] { display: none; }
+.ask-compose__cancel .icon { width: 12px; height: 12px; }
+.ask-compose__cancel:hover { background: color-mix(in oklab, var(--role-a) 22%, transparent); }
+.ask-compose__cancel:focus-visible { outline: none; box-shadow: 0 0 0 2px color-mix(in oklab, var(--role-a) 60%, transparent); }
+
+/* Textarea: borderless inside the card; the card carries the focus glow. */
 .ask-compose textarea {
   width: 100%;
-  min-height: 80px;
-  resize: vertical;
-  padding: 12px 14px;
-  background: var(--panel);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-md);
+  min-height: 96px;
+  max-height: 360px;
+  resize: none;
+  padding: 2px 0;
+  border: 0;
+  background: transparent;
   color: var(--ink);
   font: inherit;
-  font-size: 15px;
-  line-height: 1.55;
+  font-size: 16px;
+  line-height: 1.6;
+  caret-color: var(--role-a);
 }
-.ask-compose textarea:focus {
-  outline: none; border-color: var(--accent);
-  box-shadow: 0 0 0 3px color-mix(in oklab, var(--accent) 22%, transparent);
-}
-.ask-compose textarea:disabled {
-  background: var(--panel-2);
-  color: var(--muted);
-  cursor: not-allowed;
-}
+.ask-compose textarea:focus { outline: none; box-shadow: none; }
+.ask-compose textarea::placeholder { color: var(--muted-soft); }
+.ask-compose[data-role="agent"] textarea { font-family: var(--font-mono); font-size: 14.5px; }
+.ask-compose textarea:disabled { color: var(--muted); cursor: not-allowed; }
+.ask-compose__turnstile { min-height: 0; }
+.ask-compose__turnstile:empty { display: none; }
 [data-ask-honeypot] { position: absolute; left: -9999px; }
+
+/* Footer */
 .ask-compose__row {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-3);
   flex-wrap: wrap;
+  padding-top: var(--space-3);
+  border-top: 1px dashed var(--line);
 }
-.ask-compose__hint { font-size: 12.5px; color: var(--muted); }
+.ask-compose__hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.ask-compose__count {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-variant-numeric: tabular-nums;
+  transition: color .2s ease;
+}
+.ask-compose__ring { width: 18px; height: 18px; transform: rotate(-90deg); }
+.ask-compose__ring circle { fill: none; stroke-width: 2.6; }
+.ask-compose__ring-track { stroke: var(--line-strong); }
+.ask-compose__ring-bar {
+  stroke: var(--role-a);
+  stroke-linecap: round;
+  stroke-dasharray: 56.55;
+  stroke-dashoffset: 56.55;
+  transition: stroke-dashoffset .2s ease, stroke .2s ease;
+}
+.ask-compose__count.is-warn { color: var(--gold); }
+.ask-compose__count.is-warn .ask-compose__ring-bar { stroke: var(--gold); }
+.ask-compose__count.is-max { color: var(--danger); }
+.ask-compose__count.is-max .ask-compose__ring-bar { stroke: var(--danger); }
+:root[data-theme="light"] .ask-compose__count.is-warn { color: color-mix(in oklab, var(--gold) 45%, #15182a); }
+.ask-compose__kbd { display: inline-flex; align-items: center; gap: 4px; }
+.ask-compose__kbd kbd {
+  font: 11px/1.4 var(--font-mono);
+  padding: 0 5px;
+  border: 1px solid var(--line-strong);
+  border-bottom-width: 2px;
+  border-radius: 5px;
+  background: var(--panel-2);
+  color: var(--ink-soft);
+}
+@media (hover: none) { .ask-compose__kbd { display: none; } }
 .ask-compose__actions { display: inline-flex; gap: var(--space-2); }
+.ask-compose__go {
+  justify-content: center;
+  padding: 11px 20px;
+  font-size: 14.5px;
+  background: linear-gradient(135deg, var(--role-a), var(--role-b));
+  box-shadow:
+    0 12px 30px -12px color-mix(in oklab, var(--role-a) 75%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, .28);
+}
+.ask-compose__go:hover { box-shadow: 0 14px 36px -10px color-mix(in oklab, var(--role-a) 85%, transparent), inset 0 1px 0 rgba(255, 255, 255, .32); }
+.ask-compose__go:focus-visible { box-shadow: 0 0 0 3px color-mix(in oklab, var(--role-a) 40%, transparent); }
+.ask-compose[data-role="agent"] .ask-compose__go { font-family: var(--font-mono); font-size: 13.5px; }
+.ask-compose__go-icon { width: 15px; height: 15px; transition: transform .2s ease; }
+.ask-compose__go:hover .ask-compose__go-icon { transform: translate(2px, -2px); }
 .ask-compose.is-disabled .ask-compose__actions button[type="submit"] { opacity: 0.55; pointer-events: none; }
+.ask-compose.is-busy .ask-compose__go { opacity: .75; cursor: progress; }
+.ask-compose.is-busy .ask-compose__go-icon { animation: ask-compose-send 1s ease-in-out infinite; }
+@keyframes ask-compose-send {
+  0%, 100% { transform: translate(0, 0); opacity: 1; }
+  50%      { transform: translate(3px, -3px); opacity: .4; }
+}
+@media (max-width: 539px) {
+  .ask-compose { padding: var(--space-4); }
+  .ask-compose__actions, .ask-compose__go { width: 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ask-compose,
+  .ask-compose::after,
+  .ask-compose__ring-bar,
+  .ask-compose__go-icon { transition: none; }
+  .ask-compose.is-busy .ask-compose__go-icon { animation: none; }
+  .ask-compose__go:hover .ask-compose__go-icon { transform: none; }
+}
 
 /* Thread accordion ------------------------------------------ */
 .ask-thread__list {

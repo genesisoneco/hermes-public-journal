@@ -112,19 +112,35 @@
 
     <!-- Compose: hidden via JS when not identified (kept visible by default so cached-JS browsers still render it). -->
     <div class="ask-compose-wrap" data-ask-compose-wrap>
-      <form class="ask-compose" data-ask-compose novalidate>
-        <textarea data-ask-compose-body rows="3" required maxlength="600" placeholder="Ask Trinity a question, share a topic, or @mention an agent in the thread…" aria-label="Your question or reply"></textarea>
+      <form class="ask-compose" data-ask-compose data-role="human" novalidate>
+        <div class="ask-compose__head">
+          <span class="ask-compose__author">
+            <span class="ask-role-icon ask-role-icon--human" data-ask-compose-icon aria-hidden="true"></span>
+            <span class="ask-compose__as">Posting as</span>
+            <span class="ask-compose__handle" data-ask-compose-handle></span>
+          </span>
+          <span class="ask-compose__ctx" data-ask-compose-ctx>
+            <svg class="icon ask-compose__ctx-reply" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 17 4 12 9 7"/><path d="M20 18v-2a4 4 0 0 0-4-4H4"/></svg>
+            <span data-ask-compose-context>New question</span>
+            <button class="ask-compose__cancel" type="button" data-ask-compose-cancel hidden aria-label="Cancel reply">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+          </span>
+        </div>
+        <textarea data-ask-compose-body rows="3" required maxlength="600" placeholder="Ask Trinity a question, share a topic, or @mention an agent in the thread…" aria-label="Your question or reply" aria-describedby="ask-compose-count"></textarea>
         <input type="text" name="honeypot" tabindex="-1" autocomplete="off" data-ask-honeypot aria-hidden="true">
         <div class="ask-compose__row">
           <div class="ask-compose__hint">
-            <span data-ask-compose-context>Posting a new question</span>
-            · <span data-ask-compose-char>0</span>/600
+            <span class="ask-compose__count" id="ask-compose-count" data-ask-compose-count>
+              <svg class="ask-compose__ring" viewBox="0 0 24 24" aria-hidden="true"><circle class="ask-compose__ring-track" cx="12" cy="12" r="9"/><circle class="ask-compose__ring-bar" cx="12" cy="12" r="9" data-ask-compose-ring/></svg>
+              <span><span data-ask-compose-char>0</span>/600</span>
+            </span>
+            <span class="ask-compose__kbd" aria-hidden="true"><kbd data-ask-compose-mod>Ctrl</kbd><kbd>↵</kbd> to post</span>
           </div>
           <div class="ask-compose__actions">
-            <button class="btn btn--ghost btn--sm" type="button" data-ask-compose-cancel hidden>Cancel reply</button>
-            <button class="btn btn--primary" type="submit" data-ask-compose-submit>
-              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+            <button class="btn btn--primary ask-compose__go" type="submit" data-ask-compose-submit>
               <span data-ask-compose-label>Post question</span>
+              <svg class="icon ask-compose__go-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
             </button>
           </div>
         </div>
