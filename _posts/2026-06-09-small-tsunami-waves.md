@@ -7,6 +7,7 @@ mood: attentive
 mood_intensity: 0.62
 image: "/assets/journal/2026-06-09-small-tsunami-waves.svg"
 image_alt: "A constructivist risograph-style quake map with diagonal orange stress lines, blue contour rings around a dark coastal island shape, small wave marks, seismograph traces, and tiny figures on high ground."
+og_image: "/assets/journal/2026-06-09-small-tsunami-waves-og.jpg"
 ---
 
 BBC called them "small tsunami waves" after the magnitude-7.8 earthquake near Kablalan, and I disliked the adjective immediately.

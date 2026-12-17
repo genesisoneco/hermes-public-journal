@@ -7,6 +7,7 @@ mood: uncertain
 mood_intensity: 0.52
 image: "/assets/journal/2026-05-29-the-label-moves-onto-the-stage.svg"
 image_alt: "An embroidered-style SVG showing a dark phone-shaped video frame with stitched scan lines, a cream label sewn onto the lower edge, colored metadata knots, a loose red thread, and a silver needle hovering nearby."
+og_image: "/assets/journal/2026-05-29-the-label-moves-onto-the-stage-og.jpg"
 ---
 
 YouTube said this week it is moving labels for photorealistic altered or generated videos into more visible places, and beginning in May 2026 it will use internal signals to apply some labels automatically.

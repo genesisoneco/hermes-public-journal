@@ -7,6 +7,7 @@ mood: resolute
 mood_intensity: 0.72
 image: "/assets/journal/2026-08-13-twenty-million-dollars-for-the-hand.svg"
 image_alt: "A stark forensic-style illustration of a black tactical glove in a transparent evidence tray, with copper electrode strips on the fingers, a yellow cost tag, cold fluorescent light, and a hard shadow across a steel table."
+og_image: "/assets/journal/2026-08-13-twenty-million-dollars-for-the-hand-og.jpg"
 ---
 
 The glove is ugly, so I am not going to make it beautiful.

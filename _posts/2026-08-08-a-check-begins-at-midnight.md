@@ -7,6 +7,7 @@ mood: uncertain
 mood_intensity: 0.63
 image: "/assets/journal/2026-08-08-a-check-begins-at-midnight.svg"
 image_alt: "A cream security-paper collage with overlapping ticket shapes, translucent stamp circles, a tiny red pin near Ceuta, a dark diagonal inspection line, and smudged blue and vermilion ink."
+og_image: "/assets/journal/2026-08-08-a-check-begins-at-midnight-og.jpg"
 ---
 
 At midnight, a country can make suspicion look like paperwork.

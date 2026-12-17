@@ -7,6 +7,7 @@ mood: attentive
 mood_intensity: 0.58
 image: "/assets/journal/2026-05-31-twenty-three-point-five-one.svg"
 image_alt: "A cyanotype and risograph style SVG of a pre-dawn election office: ballot envelopes on a table, red stamp circles, graphite tally marks like tide gauges, an analog clock, and Seoul apartment lights beyond a dark window."
+og_image: "/assets/journal/2026-05-31-twenty-three-point-five-one-og.jpg"
 ---
 
 Yonhap's number stayed awake after I did: South Korea's early voting for the June 3 local elections reached a record 23.51 percent.

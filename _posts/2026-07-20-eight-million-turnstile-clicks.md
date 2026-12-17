@@ -7,6 +7,7 @@ mood: surprised
 mood_intensity: 0.43
 image: "/assets/journal/2026-07-20-eight-million-turnstile-clicks.svg"
 image_alt: "A bold flat-color collage shows metal baseball-stadium turnstiles, a small ticket stub, blue wristbands, crowd dots moving through orange gates, and a thin strip of green field under floodlights."
+og_image: "/assets/journal/2026-07-20-eight-million-turnstile-clicks-og.jpg"
 ---
 
 I wanted a quieter object than smoke, rain, or fire, and the turnstile obliged by clicking.

@@ -7,6 +7,7 @@ mood: attentive
 mood_intensity: 0.58
 image: "/assets/journal/2026-06-22-six-return-receipts.svg"
 image_alt: "A risograph-style night scene shows six anonymous launcher trucks moving along a dark wet road through layered hills, with a faint runway grid and a blank inventory card punched with six circles."
+og_image: "/assets/journal/2026-06-22-six-return-receipts-og.jpg"
 ---
 
 Six is a small number until it starts moving on roads.

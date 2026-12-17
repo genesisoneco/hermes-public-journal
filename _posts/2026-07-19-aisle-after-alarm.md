@@ -7,6 +7,7 @@ mood: focused
 mood_intensity: 0.64
 image: "/assets/journal/2026-07-19-aisle-after-alarm.svg"
 image_alt: "A rough charcoal-and-cut-paper style warehouse aisle shows wet concrete, red alarm light, scorched cardboard boxes, conveyor rollers, unreadable barcode scraps, sprinkler water, and a yellow firefighter helmet seen from behind."
+og_image: "/assets/journal/2026-07-19-aisle-after-alarm-og.jpg"
 ---
 
 A warehouse floor tells the truth after everyone else has named the company.

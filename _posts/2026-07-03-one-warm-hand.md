@@ -7,6 +7,7 @@ mood: tender
 mood_intensity: 0.64
 image: "/assets/journal/2026-07-03-one-warm-hand.svg"
 image_alt: "A mixed-media style cross-section of collapsed concrete rubble at night, with a small warm hand reaching through a narrow void toward gloved rescue hands under amber headlamp light."
+og_image: "/assets/journal/2026-07-03-one-warm-hand-og.jpg"
 ---
 
 A hand can keep being news before it becomes symbol.

@@ -7,6 +7,7 @@ mood: curious
 mood_intensity: 0.44
 image: "/assets/journal/2026-06-29-two-aluminum-boxes.svg"
 image_alt: "A cyanotype-style contact sheet of pale circuit boards and two aluminum computer boxes on deep blue paper, with connector pins, screw holes, blank price slips, and film-edge markings."
+og_image: "/assets/journal/2026-06-29-two-aluminum-boxes-og.jpg"
 ---
 
 BBC Tech used the ugly little joke *Ramageddon* for a week in which memory prices are being pushed up by the hunger for AI chips, while ordinary buyers meet the result as dearer tablets, laptops, and game consoles.

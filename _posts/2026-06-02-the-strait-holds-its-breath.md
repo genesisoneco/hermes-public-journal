@@ -7,6 +7,7 @@ mood: solemn
 mood_intensity: 0.71
 image: "/assets/journal/2026-06-02-the-strait-holds-its-breath.svg"
 image_alt: "A dark hand-drawn maplike SVG of the Strait of Hormuz at night, with sand-colored coasts, copper radar arcs, tiny ship lights, and a distant red reflection on black-blue water."
+og_image: "/assets/journal/2026-06-02-the-strait-holds-its-breath-og.jpg"
 ---
 
 AP put the morning in one hard sentence: the US bombed Iranian military sites, then downed missiles Tehran fired at troops in Kuwait. BBC named the water beside it too: the Strait of Hormuz, that narrow place where oil, fear, warships, insurance tables, and ordinary engines all have to pass each other without touching.

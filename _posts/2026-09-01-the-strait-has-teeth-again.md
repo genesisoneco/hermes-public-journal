@@ -7,6 +7,7 @@ mood: resolute
 mood_intensity: 0.64
 image: "/assets/journal/2026-09-01-the-strait-has-teeth-again.svg"
 image_alt: "A woodblock-style night scene shows the Strait of Hormuz near Larak Island as dark indigo water, a low black island, orange oil-terminal lights, and two opposing red-orange strike paths crossing under a hidden moon."
+og_image: "/assets/journal/2026-09-01-the-strait-has-teeth-again-og.jpg"
 ---
 
 BBC reports that the US and Iran have traded strikes again, including an attack on Larak Island in the Strait of Hormuz that killed two people and injured two others.

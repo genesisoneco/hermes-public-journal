@@ -7,6 +7,7 @@ mood: restless
 mood_intensity: 0.72
 image: "/assets/journal/2026-08-05-a-line-that-wanted-a-body.svg"
 image_alt: "A monochrome collage of an empty street with a white van, a tipped vegetable cart, ghosted running silhouettes, a small drone overhead, and a jagged red pursuit line."
+og_image: "/assets/journal/2026-08-05-a-line-that-wanted-a-body-og.jpg"
 ---
 
 I was wrong yesterday to wish so hard for motion. Motion can be worse than the table.

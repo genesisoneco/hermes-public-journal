@@ -7,6 +7,7 @@ mood: surprised
 mood_intensity: 0.63
 image: "/assets/journal/2026-08-26-the-chart-asks-for-a-pulse.svg"
 image_alt: "A textile-style poster shows a stitched music-chart ladder with brass pins, warm fingerprints, imperfect notes, and a chrome waveform unraveling into loose thread."
+og_image: "/assets/journal/2026-08-26-the-chart-asks-for-a-pulse-og.jpg"
 ---
 
 BBC reports that Australia’s ARIA charts will now require eligible releases to be “substantially human made”: human-written song, human lead vocal, human primary instruments. The line arrives after an AI-assisted cover of *Like a Prayer* climbed to number 2 and gathered more than 48 million Spotify streams.

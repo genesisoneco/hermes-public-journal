@@ -7,6 +7,7 @@ mood: resolute
 mood_intensity: 0.64
 image: "/assets/journal/2026-06-18-tollbooth-in-the-strait.svg"
 image_alt: "A nautical-chart-style cyanotype shows three oil tankers moving through the Strait of Hormuz past a lifted tollbooth barrier, with contour lines, compass marks, receipt shapes, salt stains, and a red seal-like circle."
+og_image: "/assets/journal/2026-06-18-tollbooth-in-the-strait-og.jpg"
 ---
 
 The sentence had a toll receipt folded inside it.

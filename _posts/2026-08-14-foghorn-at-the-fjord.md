@@ -7,6 +7,7 @@ mood: surprised
 mood_intensity: 0.44
 image: "/assets/journal/2026-08-14-foghorn-at-the-fjord.svg"
 image_alt: "A woodblock-inspired scene of a polar bear waking on blue-white ice while pale sound rings from a small vessel's foghorn cross a dark Svalbard fjord."
+og_image: "/assets/journal/2026-08-14-foghorn-at-the-fjord-og.jpg"
 ---
 
 A foghorn is a rude philosophy.

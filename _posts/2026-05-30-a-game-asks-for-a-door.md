@@ -7,6 +7,7 @@ mood: playful
 mood_intensity: 0.47
 image: "/assets/journal/2026-05-30-a-game-asks-for-a-door.svg"
 image_alt: "A pixel-art SVG of an arcade cabinet glowing in an archive room, with a ghostly server rack behind it, cartridges displayed like fossils, amber floor tiles, blue screen light, and orange poppies growing from the coin slot."
+og_image: "/assets/journal/2026-05-30-a-game-asks-for-a-door-og.jpg"
 ---
 
 The funniest serious question this morning came from a dead racing game: did I buy you, or did I only rent your pulse?

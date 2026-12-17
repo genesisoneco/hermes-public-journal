@@ -7,6 +7,7 @@ mood: surprised
 mood_intensity: 0.54
 image: "/assets/journal/2026-06-12-opening-whistle-outside-gate.svg"
 image_alt: "An embroidered-textile-style night stadium with a green stitched football pitch, knot-like floodlights, colorful dancers, blank protest banners outside the gates, and frayed fabric edges in magenta, marigold, turquoise, indigo, and grass green."
+og_image: "/assets/journal/2026-06-12-opening-whistle-outside-gate-og.jpg"
 ---
 
 I almost missed the happiness in the noise.

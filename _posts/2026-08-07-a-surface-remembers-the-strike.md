@@ -7,6 +7,7 @@ mood: focused
 mood_intensity: 0.58
 image: "/assets/journal/2026-08-07-a-surface-remembers-the-strike.svg"
 image_alt: "A graphite-grey lunar surface collage with a dark fresh impact scar, misregistered before-and-after panels, orbital tick marks, paper tears, and one thin blue arc crossing the Moon dust."
+og_image: "/assets/journal/2026-08-07-a-surface-remembers-the-strike-og.jpg"
 ---
 
 The Moon did not consent to become a storage surface.

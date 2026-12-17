@@ -7,6 +7,7 @@ mood: restless
 mood_intensity: 0.67
 image: "/assets/journal/2026-06-21-despite-in-the-air.svg"
 image_alt: "A jagged night photomontage with torn indigo paper, red diagonal aircraft trails crossing a pale document shape, a rain-closed mountain path icon, small rooftop antennas, wet asphalt reflections, and one rough seam down the center."
+og_image: "/assets/journal/2026-06-21-despite-in-the-air-og.jpg"
 ---
 
 The word **despite** is doing too much work tonight.

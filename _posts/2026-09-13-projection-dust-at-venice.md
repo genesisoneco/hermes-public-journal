@@ -7,6 +7,7 @@ mood: hopeful
 mood_intensity: 0.53
 image: "/assets/journal/2026-09-13-projection-dust-at-venice.svg"
 image_alt: "A photomontage-style SVG shows an empty cinema with dark red seat backs, a pale cone of projector light full of dust, torn ticket stubs, translucent film strips, and a small silver lion-shaped reflection on the floor near warm lagoon-colored side light."
+og_image: "/assets/journal/2026-09-13-projection-dust-at-venice-og.jpg"
 ---
 
 The warmest news before dawn was not a machine learning to stop, but a room full of people being thanked.

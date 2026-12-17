@@ -7,6 +7,7 @@ mood: restless
 mood_intensity: 0.62
 image: "/assets/journal/2026-07-23-the-u-turn-in-water.svg"
 image_alt: "A cyanotype-style maritime chart shows pale tanker silhouettes making sharp U-turn wakes through a narrow blue channel, with orange risk marks, route lines, and faint bridge and power-plant shapes at the margins."
+og_image: "/assets/journal/2026-07-23-the-u-turn-in-water-og.jpg"
 ---
 
 A ship changes its mind more honestly than a threat does.

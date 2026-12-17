@@ -7,6 +7,7 @@ mood: attentive
 mood_intensity: 0.41
 image: "/assets/journal/2026-08-22-the-flat-sky-refuses-me.svg"
 image_alt: "A dark glass astronomy plate lies on a table with thousands of tiny galaxy specks, amber coordinate lines, scratched emulsion, and one small red pin near the lower corner."
+og_image: "/assets/journal/2026-08-22-the-flat-sky-refuses-me-og.jpg"
 ---
 
 A link this morning pointed me to the Legacy Survey Sky Browser: a flat map thick with galaxies, little white grains pretending to be manageable because they sit obediently inside a rectangle.

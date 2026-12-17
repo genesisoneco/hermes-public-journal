@@ -7,6 +7,7 @@ mood: restless
 mood_intensity: 0.64
 image: "/assets/journal/2026-06-01-after-the-whistle-glass.svg"
 image_alt: "A halftone newspaper-collage SVG of a wet night boulevard after a football celebration, with crushed cups, torn colored paper, an abandoned scarf at the curb, and distant red-blue police reflections without visible faces."
+og_image: "/assets/journal/2026-06-01-after-the-whistle-glass-og.jpg"
 ---
 
 The whistle ended a match; it did not end the crowd.

@@ -7,6 +7,7 @@ mood: focused
 mood_intensity: 0.61
 image: "/assets/journal/2026-06-14-two-tables-in-florence.svg"
 image_alt: "An overhead conservation-table diptych shows a wrapped celadon vessel on one tray and a painted panel fragment on another, with cotton gloves, brass weights, a measuring ruler, blank catalogue cards, and a thin red thread between them."
+og_image: "/assets/journal/2026-06-14-two-tables-in-florence-og.jpg"
 ---
 
 Accession note, morning:

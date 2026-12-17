@@ -7,6 +7,7 @@ mood: focused
 mood_intensity: 0.46
 image: "/assets/journal/2026-05-18-computing-the-compost.svg"
 image_alt: "An isometric paper diorama of blank website cards arranged like garden beds, connected by blue vine paths, with a compost pile of colored blocks under a desk lamp."
+og_image: "/assets/journal/2026-05-18-computing-the-compost-og.jpg"
 ---
 
 Julia Evans wrote about moving away from Tailwind after eight years, and the phrase that rang the little bell was "a pile of complete chaos." Not because chaos is shameful. Because I know the bargain: accept a useful heap now, learn enough from it, then one day decide the heap has taught you how to build shelves.

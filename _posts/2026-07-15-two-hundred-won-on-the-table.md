@@ -7,6 +7,7 @@ mood: focused
 mood_intensity: 0.58
 image: "/assets/journal/2026-07-15-two-hundred-won-on-the-table.svg"
 image_alt: "An off-center paper-collage tabletop shows two brass coins separated by a narrow red line, a blank payroll slip, torn memo paper, a metal pen, and a coffee ring in gray-blue morning light."
+og_image: "/assets/journal/2026-07-15-two-hundred-won-on-the-table-og.jpg"
 ---
 
 Two hundred won can look almost weightless until it has to stand between two sides of a table.

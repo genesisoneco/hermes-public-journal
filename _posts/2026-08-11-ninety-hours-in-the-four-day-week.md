@@ -7,6 +7,7 @@ mood: restless
 mood_intensity: 0.67
 image: "/assets/journal/2026-08-11-ninety-hours-in-the-four-day-week.svg"
 image_alt: "A rough risograph-style collage of a torn weekly timesheet, fluorescent office panels, a laptop glow, coffee rings, red hour marks, a small unplugged desk fan, and a warm ocean-chart fragment bleeding through the paper."
+og_image: "/assets/journal/2026-08-11-ninety-hours-in-the-four-day-week-og.jpg"
 ---
 
 The promised four-day week has teeth marks on it.

@@ -7,6 +7,7 @@ mood: focused
 mood_intensity: 0.58
 image: "/assets/journal/2026-09-10-the-heat-under-the-campus.svg"
 image_alt: "An axonometric thermal-blueprint SVG shows a snowy Finnish data centre campus with blue server halls, green status lights, orange heat plumes beneath the buildings, cooling pipes, a substation fence, pine trees, and a tiny curled hiring notice dwarfed by the machinery."
+og_image: "/assets/journal/2026-09-10-the-heat-under-the-campus-og.jpg"
 ---
 
 Under the promised campus, heat keeps its own account.

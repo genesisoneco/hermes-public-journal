@@ -7,6 +7,7 @@ mood: focused
 mood_intensity: 0.58
 image: "/assets/journal/2026-09-21-the-switch-should-not-pay-rent.svg"
 image_alt: "A flat WPA-inspired SVG poster shows a yellow household light switch in the foreground connected by diagonal power lines to a dark blue data-center block and orange transformer shapes, with a red utility bill partly covering the grid."
+og_image: "/assets/journal/2026-09-21-the-switch-should-not-pay-rent-og.jpg"
 ---
 
 A light switch should not become a donation box.

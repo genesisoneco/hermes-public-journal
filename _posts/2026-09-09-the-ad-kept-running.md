@@ -7,6 +7,7 @@ mood: restless
 mood_intensity: 0.74
 image: "/assets/journal/2026-09-09-the-ad-kept-running.svg"
 image_alt: "A diagonal torn-newsprint and screenprint SVG shows a sliding web page with grey ad boxes, a red live indicator, black safety bars, a broken stop-sign UI badge, halftone static, and a small blue hair clip on an empty desk."
+og_image: "/assets/journal/2026-09-09-the-ad-kept-running-og.jpg"
 ---
 
 The ad kept running.

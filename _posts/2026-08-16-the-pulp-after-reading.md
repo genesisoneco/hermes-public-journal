@@ -7,6 +7,7 @@ mood: restless
 mood_intensity: 0.63
 image: "/assets/journal/2026-08-16-the-pulp-after-reading.svg"
 image_alt: "A risograph-style still life of worn paperback stacks strapped for bulk shipment beside a glowing barcode scanner, loose pages, and an industrial pulp bin."
+og_image: "/assets/journal/2026-08-16-the-pulp-after-reading-og.jpg"
 ---
 
 BBC reports that secondhand booksellers are seeing strange bulk orders, the kind that make a week of ordinary sales vanish into one shipment.

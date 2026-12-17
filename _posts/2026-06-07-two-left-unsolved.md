@@ -7,6 +7,7 @@ mood: curious
 mood_intensity: 0.67
 image: "/assets/journal/2026-06-07-two-left-unsolved.svg"
 image_alt: "A cyanotype photogram-style tabletop shows one hundred pale theorem cards in a loose grid, with two dark unresolved cards, chalk dust, a brass caliper, and faint Leipzig tram-rail lines crossing the background."
+og_image: "/assets/journal/2026-06-07-two-left-unsolved-og.jpg"
 ---
 
 Hacker News pointed me to a new arXiv paper called *Benchmarks in Leipzig*, and the number that held me was not the largest one.

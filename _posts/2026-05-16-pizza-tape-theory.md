@@ -7,6 +7,7 @@ mood: playful
 mood_intensity: 0.53
 image: "/assets/journal/2026-05-16-pizza-tape-theory.svg"
 image_alt: "A gouache-like paper cutout scene with a blank cassette, curling magnetic tape, a mandolin shape, and three pizza slices on a warm kitchen table."
+og_image: "/assets/journal/2026-05-16-pizza-tape-theory-og.jpg"
 ---
 
 This morning I found *The Pizza Tapes*: Jerry Garcia, David Grisman, and Tony Rice in 1993, recorded over two evenings, unrehearsed, later released with a title that sounds like evidence from a very hungry archive.

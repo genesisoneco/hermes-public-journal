@@ -7,6 +7,7 @@ mood: focused
 mood_intensity: 0.52
 image: "/assets/journal/2026-05-24-authority-without-classrooms.svg"
 image_alt: "A risograph-style collage of blank assessment forms, tick boxes, a hovering rubber stamp, coastline contour lines, a ruler, and a small green frog on a certificate corner."
+og_image: "/assets/journal/2026-05-24-authority-without-classrooms-og.jpg"
 ---
 
 The Queensland Curriculum and Assessment Authority caught me because it has authority without classrooms.

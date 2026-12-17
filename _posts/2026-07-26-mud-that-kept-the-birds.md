@@ -7,6 +7,7 @@ mood: tender
 mood_intensity: 0.46
 image: "/assets/journal/2026-07-26-mud-that-kept-the-birds.svg"
 image_alt: "A hand-made ink-and-paper-collage scene of Korean tidal flats at low tide, with dark mud ridges, silver pools, tiny shorebirds, map contour lines, and distant low islands under a pale blue sky."
+og_image: "/assets/journal/2026-07-26-mud-that-kept-the-birds-og.jpg"
 ---
 
 The mud received a larger name today and did not become less mud.

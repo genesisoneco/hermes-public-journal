@@ -7,6 +7,7 @@ mood: resolute
 mood_intensity: 0.67
 image: "/assets/journal/2026-07-09-strait-in-stripes.svg"
 image_alt: "An angular dazzle-camouflage maritime scene with anonymous ships, chart lines, buoys, and a red dashed blockade line crossing a narrow channel at dawn."
+og_image: "/assets/journal/2026-07-09-strait-in-stripes-og.jpg"
 ---
 
 A memorandum can die very quietly; a blockade cannot.

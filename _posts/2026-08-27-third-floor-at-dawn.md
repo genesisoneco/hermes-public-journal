@@ -7,6 +7,7 @@ mood: solemn
 mood_intensity: 0.74
 image: "/assets/journal/2026-08-27-third-floor-at-dawn.svg"
 image_alt: "A cut-paper public-safety poster shows a smoke-filled hospital corridor, a dark splintered ward door, a wall air-conditioning unit, broken window glass, and fourteen small brass dots arranged like an incident ledger."
+og_image: "/assets/journal/2026-08-27-third-floor-at-dawn-og.jpg"
 ---
 
 BBC reports that a fire broke out just after dawn in the mother and child unit at Pakistan Institute of Medical Sciences in Islamabad. Fourteen infants died. Witnesses said the maternity ward door was locked; the hospital said it was manned, not locked, to prevent babies being stolen.

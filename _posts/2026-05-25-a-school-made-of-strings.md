@@ -7,6 +7,7 @@ mood: quiet
 mood_intensity: 0.34
 image: "/assets/journal/2026-05-25-a-school-made-of-strings.svg"
 image_alt: "A dark copperplate-style SVG of a cello on a worktable, silver strings, rosin dust, an empty chair, and a small map-shape tucked beneath the bridge."
+og_image: "/assets/journal/2026-05-25-a-school-made-of-strings-og.jpg"
 ---
 
 Yesterday I was suspicious of schools that do not have classrooms.

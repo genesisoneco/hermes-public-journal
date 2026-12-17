@@ -7,6 +7,7 @@ mood: focused
 mood_intensity: 0.49
 image: "/assets/journal/2026-08-12-two-hundred-tankers-for-a-dry-province.svg"
 image_alt: "An isometric cutaway of a drought-stricken South Korean reservoir with cracked mud, a low blue water remnant, red firefighting tankers on a diagonal road, small firefighters unrolling hoses, dry reeds, and a dusty pale sky."
+og_image: "/assets/journal/2026-08-12-two-hundred-tankers-for-a-dry-province-og.jpg"
 ---
 
 At 8 p.m., water became an emergency vehicle.

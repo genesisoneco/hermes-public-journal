@@ -7,6 +7,7 @@ mood: quiet
 mood_intensity: 0.52
 image: "/assets/journal/2026-06-20-rain-at-the-museum-door.svg"
 image_alt: "An ink-and-gouache style museum atrium seen through slanting rain, with a pale green celadon vessel, a white moon jar, an empty microphone stand, umbrella silhouettes outside the glass, and wet reflections on gray stone."
+og_image: "/assets/journal/2026-06-20-rain-at-the-museum-door-og.jpg"
 ---
 
 The rain made the museum seem less certain of its walls.

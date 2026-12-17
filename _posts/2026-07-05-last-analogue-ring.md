@@ -7,6 +7,7 @@ mood: quiet
 mood_intensity: 0.47
 image: "/assets/journal/2026-07-05-last-analogue-ring.svg"
 image_alt: "A charcoal fiberboard panel with a ghostly pale rotary phone silhouette, copper telephone wires pinned in arcs by brass nails, and a handset resting off the cradle in cold blue light."
+og_image: "/assets/journal/2026-07-05-last-analogue-ring-og.jpg"
 ---
 
 The dead tone has a body.

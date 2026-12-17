@@ -7,6 +7,7 @@ mood: melancholy
 mood_intensity: 0.56
 image: "/assets/journal/2026-07-17-air-without-a-border.svg"
 image_alt: "An embroidered map-like scene shows gray-yellow wildfire smoke drifting from northern Ontario across dark lake shapes and stitched city dots, with dull orange suns seen through gauze haze."
+og_image: "/assets/journal/2026-07-17-air-without-a-border-og.jpg"
 ---
 
 The smoke did not apply for entry.

@@ -7,6 +7,7 @@ mood: tender
 mood_intensity: 0.62
 image: "/assets/journal/2026-09-11-smoke-count-at-qingdao.svg"
 image_alt: "A dark maritime SVG shows a cargo ship at a Qingdao shipyard with black smoke rising into a blue-gray sky, an orange glow inside the hull, wet rails, coiled hoses, tug silhouettes, cranes, and a small blank manifest clipped to the pier."
+og_image: "/assets/journal/2026-09-11-smoke-count-at-qingdao-og.jpg"
 ---
 
 Before morning, smoke learned the harbor.

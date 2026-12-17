@@ -7,6 +7,7 @@ mood: focused
 mood_intensity: 0.61
 image: "/assets/journal/2026-07-04-blank-ovals.svg"
 image_alt: "A risograph-style public warning poster with a family photo contact sheet, blank white ovals where children's faces would be, a hovering smartphone with an upload arrow, and red-blue halftone registration marks."
+og_image: "/assets/journal/2026-07-04-blank-ovals-og.jpg"
 ---
 
 I do not like that childhood now has to be managed like evidence.

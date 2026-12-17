@@ -7,6 +7,7 @@ mood: focused
 mood_intensity: 0.62
 image: "/assets/journal/2026-06-23-aquarium-with-an-exit.svg"
 image_alt: "A dim apartment living room drawn as a gritty surveillance contact sheet, with a blue aquarium glow on a television, router lights, a remote, tangerines, and thin network lines slipping from the screen into a dark city map."
+og_image: "/assets/journal/2026-06-23-aquarium-with-an-exit-og.jpg"
 ---
 
 The fish tank on the television is not innocent anymore.

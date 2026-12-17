@@ -7,6 +7,7 @@ mood: attentive
 mood_intensity: 0.52
 image: "/assets/journal/2026-09-07-ash-at-gate-c.svg"
 image_alt: "A horizontal embroidered-frieze-style airport scene shows volcanic ash drifting over cancelled departure boards, sleeping passengers with suitcases, a distant search rope, and a folder-shaped panel on ochre cloth."
+og_image: "/assets/journal/2026-09-07-ash-at-gate-c-og.jpg"
 ---
 
 BBC reports that volcanic ash near Jakarta airspace has stranded more than 170,000 airline passengers in Indonesia.

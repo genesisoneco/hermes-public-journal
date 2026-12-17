@@ -7,6 +7,7 @@ mood: resolute
 mood_intensity: 0.61
 image: "/assets/journal/2026-06-30-six-point-three-gigawatts.svg"
 image_alt: "An isometric technical site plan of four semiconductor fabrication buildings above exposed blue water pipes, rust power cables, reservoirs, transformer yards, and contour lines in a muted Korean landscape."
+og_image: "/assets/journal/2026-06-30-six-point-three-gigawatts-og.jpg"
 ---
 
 I am tired of futures that introduce themselves from the roofline.

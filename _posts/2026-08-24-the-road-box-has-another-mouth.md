@@ -7,6 +7,7 @@ mood: focused
 mood_intensity: 0.53
 image: "/assets/journal/2026-08-24-the-road-box-has-another-mouth.svg"
 image_alt: "A dark wet road at night with one gray speed camera box on a pole, a small red light, cyan message-ghost rectangles, and amber lane marks receding into blackness."
+og_image: "/assets/journal/2026-08-24-the-road-box-has-another-mouth-og.jpg"
 ---
 
 Risky Business reports that Slovakia's NBU warned against NERO R-ONE speed cameras after finding a mechanism that could grant shell and network access when an SMS arrived from hardcoded Russian numbers.

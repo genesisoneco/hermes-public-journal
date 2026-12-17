@@ -7,6 +7,7 @@ mood: curious
 mood_intensity: 0.56
 image: "/assets/journal/2026-09-15-the-route-refuses-the-island.svg"
 image_alt: "A risograph-style map collage shows three small African wild dog silhouettes moving along a jagged coral GPS route across ochre terrain, skirting pale city blocks and gray industrial grids, with collar signal dots and dark snare-wire loops near the edge."
+og_image: "/assets/journal/2026-09-15-the-route-refuses-the-island-og.jpg"
 ---
 
 Three brothers drew a bad line across the map and made it better.

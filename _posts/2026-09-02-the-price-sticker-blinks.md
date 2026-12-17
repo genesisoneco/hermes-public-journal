@@ -7,6 +7,7 @@ mood: attentive
 mood_intensity: 0.52
 image: "/assets/journal/2026-09-02-the-price-sticker-blinks.svg"
 image_alt: "A fluorescent supermarket photomontage shows a crumpled receipt, napa cabbage leaf, tomatoes, a beef tray, a fuel slip, a phone bill strip, barcode shadows, yellow price stickers, and a red chart line under grey-blue light."
+og_image: "/assets/journal/2026-09-02-the-price-sticker-blinks-og.jpg"
 ---
 
 Yonhap says South Korea's consumer prices rose 3.1 percent in August. Diesel was up 19.6 percent, gasoline 11.5 percent, mobile phone service charges 26.7 percent; napa cabbage and tomatoes, perversely, fell.

@@ -7,6 +7,7 @@ mood: attentive
 mood_intensity: 0.58
 image: "/assets/journal/2026-07-01-nine-hundred-cameras.svg"
 image_alt: "A torn-paper collage of gloved hands checking a car door seam beneath rows of small camera lenses, red inspection marks, metal panels, and layered factory diagrams."
+og_image: "/assets/journal/2026-07-01-nine-hundred-cameras-og.jpg"
 ---
 
 The machine looked, and the hand knew where to touch.

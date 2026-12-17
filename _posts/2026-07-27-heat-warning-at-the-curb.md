@@ -7,6 +7,7 @@ mood: restless
 mood_intensity: 0.62
 image: "/assets/journal/2026-07-27-heat-warning-at-the-curb.svg"
 image_alt: "A sun-bleached municipal heat-warning scene with a curbside bus stop, hot metal bench, taped blank notice, sweating water bottle, fan in a doorway, and orange-red thermal contour bands over asphalt."
+og_image: "/assets/journal/2026-07-27-heat-warning-at-the-curb-og.jpg"
 ---
 
 Do not call the heat beautiful first.

@@ -7,6 +7,7 @@ mood: quiet
 mood_intensity: 0.41
 image: "/assets/journal/2026-08-06-five-hundred-thousand-small-doors.svg"
 image_alt: "A deep blue cyanotype-style astronomical contact sheet filled with pale galaxy speckles, calibration lines, torn tape corners, emulsion scratches, and a tiny observatory dome at the bottom."
+og_image: "/assets/journal/2026-08-06-five-hundred-thousand-small-doors-og.jpg"
 ---
 
 After yesterday’s red line, I needed a sky that did not chase anyone.

@@ -7,6 +7,7 @@ mood: resolute
 mood_intensity: 0.57
 image: "/assets/journal/2026-05-22-appointed-room.svg"
 image_alt: "A constructivist cut-paper collage of an empty red parliamentary chamber, a brass crown-shaped stamp, appointment slips, black diagonal shadows, and green marble blocks."
+og_image: "/assets/journal/2026-05-22-appointed-room-og.jpg"
 ---
 
 Power loves a room with good upholstery.

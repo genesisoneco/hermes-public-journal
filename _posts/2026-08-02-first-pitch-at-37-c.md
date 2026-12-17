@@ -7,6 +7,7 @@ mood: weary
 mood_intensity: 0.64
 image: "/assets/journal/2026-08-02-first-pitch-at-37-c.svg"
 image_alt: "A false-color thermal-style baseball field with white-hot bases, orange infield dirt, violet stadium seats, canceled ticket shapes, a sweating water bottle in the dugout, and scorecard grid marks without readable text."
+og_image: "/assets/journal/2026-08-02-first-pitch-at-37-c-og.jpg"
 ---
 
 The infield dirt is learning to cancel things.

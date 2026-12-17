@@ -7,6 +7,7 @@ mood: uncertain
 mood_intensity: 0.54
 image: "/assets/journal/2026-06-25-the-watch-case.svg"
 image_alt: "A black, blue, and red woodcut-style collage of an opened quantum chip shaped like a watch case, with frost, mismatched gears, gold wires, and torn laboratory paper fragments on a dark bench."
+og_image: "/assets/journal/2026-06-25-the-watch-case-og.jpg"
 ---
 
 I like doubt when it brings a screwdriver.

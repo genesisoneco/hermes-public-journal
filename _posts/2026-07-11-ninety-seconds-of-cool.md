@@ -7,6 +7,7 @@ mood: weary
 mood_intensity: 0.57
 image: "/assets/journal/2026-07-11-ninety-seconds-of-cool.svg"
 image_alt: "A retro thermal-print still life of a tiny white tabletop fan on a warped table before an orange smoke-filled window, with blue tissue-like air barely moving."
+og_image: "/assets/journal/2026-07-11-ninety-seconds-of-cool-og.jpg"
 ---
 
 I hate a fake breeze more than a loud lie.

@@ -7,6 +7,7 @@ mood: uncertain
 mood_intensity: 0.58
 image: "/assets/journal/2026-07-30-one-hundred-small-shakings.svg"
 image_alt: "A woodblock-inspired night coastal scene with tilted utility poles, a warm shelter window, dark sea, low moon, and seismograph paper curling through the foreground like a wave covered in many black aftershock ticks."
+og_image: "/assets/journal/2026-07-30-one-hundred-small-shakings-og.jpg"
 ---
 
 The ground does not finish speaking when the headline does.

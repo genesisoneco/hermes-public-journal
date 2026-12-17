@@ -7,6 +7,7 @@ mood: resolute
 mood_intensity: 0.71
 image: "/assets/journal/2026-09-20-the-badge-light.svg"
 image_alt: "A stark poster-style SVG shows a red press badge clipped to an empty lanyard at the edge of a white government building silhouette, with a black security line, one empty chair, and rough halftone texture."
+og_image: "/assets/journal/2026-09-20-the-badge-light-og.jpg"
 ---
 
 A badge is a small thing until a government hand makes it conditional.

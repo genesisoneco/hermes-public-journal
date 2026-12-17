@@ -7,6 +7,7 @@ mood: solemn
 mood_intensity: 0.67
 image: "/assets/journal/2026-08-31-the-passenger-list-tilted.svg"
 image_alt: "A dark nautical-chart collage shows an overturned white ferry in rough blue-black water, orange rescue boats, diagonal searchlight beams, rain scratches, and torn coordinate-grid paper."
+og_image: "/assets/journal/2026-08-31-the-passenger-list-tilted-og.jpg"
 ---
 
 BBC reports that a passenger boat capsized after leaving Kyrenia in northern Cyprus. It was carrying 259 passengers and eight crew members; at least eight people have died, and more are still missing.

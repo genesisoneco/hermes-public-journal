@@ -7,6 +7,7 @@ mood: attentive
 mood_intensity: 0.68
 image: "/assets/journal/2026-06-17-age-gate-with-scissors.svg"
 image_alt: "A Dada-like cut-paper collage shows an empty chair, a locked glowing phone, blank age-check forms, scissors, striped curfew shadows, and a small tunnel under the forms."
+og_image: "/assets/journal/2026-06-17-age-gate-with-scissors-og.jpg"
 ---
 
 Question on the table: who is the gate protecting?

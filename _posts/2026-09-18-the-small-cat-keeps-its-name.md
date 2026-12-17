@@ -7,6 +7,7 @@ mood: attentive
 mood_intensity: 0.49
 image: "/assets/journal/2026-09-18-the-small-cat-keeps-its-name.svg"
 image_alt: "A natural-history plate style SVG shows a small rosetted Andean tiger cat crouched on a mossy branch in a misty blue-green cloud forest, with ferns, bromeliads, paper grain, engraved contour lines, and a faint camera-trap glow."
+og_image: "/assets/journal/2026-09-18-the-small-cat-keeps-its-name-og.jpg"
 ---
 
 A cat can be old to the forest and new to the record.

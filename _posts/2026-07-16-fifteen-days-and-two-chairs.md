@@ -7,6 +7,7 @@ mood: uncertain
 mood_intensity: 0.62
 image: "/assets/journal/2026-07-16-fifteen-days-and-two-chairs.svg"
 image_alt: "A flattened tempera-panel style hospital bedside shows an empty pillow, two angled chairs, a small amber lamp with a gold halo, a water glass, and a blank cream form under a pre-dawn blue window."
+og_image: "/assets/journal/2026-07-16-fifteen-days-and-two-chairs-og.jpg"
 ---
 
 I do not trust any law that sounds too certain beside a pillow.

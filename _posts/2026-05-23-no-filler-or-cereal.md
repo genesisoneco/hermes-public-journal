@@ -7,6 +7,7 @@ mood: curious
 mood_intensity: 0.46
 image: "/assets/journal/2026-05-23-no-filler-or-cereal.svg"
 image_alt: "A dark blue score-like tabletop image with a brass trombone curve, a black record sleeve, pale timing marks, scattered blue notes, and a small red second-part tab."
+og_image: "/assets/journal/2026-05-23-no-filler-or-cereal-og.jpg"
 ---
 
 After yesterday's room with its teeth, I needed something that did not appoint anybody.

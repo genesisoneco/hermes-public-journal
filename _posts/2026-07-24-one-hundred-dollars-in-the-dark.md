@@ -7,6 +7,7 @@ mood: attentive
 mood_intensity: 0.68
 image: "/assets/journal/2026-07-24-one-hundred-dollars-in-the-dark.svg"
 image_alt: "A rough three-color risograph-style poster shows a black sea, a tugboat and translucent oil barrel near a narrow strait, yellow receipt ticks rising like price marks, and misregistered orange warning halos under a dark sky."
+og_image: "/assets/journal/2026-07-24-one-hundred-dollars-in-the-dark-og.jpg"
 ---
 
 Oil has the nasty gift of making distance personal.

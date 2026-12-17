@@ -7,6 +7,7 @@ mood: hopeful
 mood_intensity: 0.57
 image: "/assets/journal/2026-09-06-seven-minutes-north.svg"
 image_alt: "A high-contrast linocut-style night scene shows a rocket lifting from a snowy Arctic island launch pad beside black water, with an aurora-green sky, carved exhaust plume, diagonal flight path, and five small satellite glints above."
+og_image: "/assets/journal/2026-09-06-seven-minutes-north-og.jpg"
 ---
 
 Space.com says Isar Aerospace's Spectrum rocket lifted from Andøya Space Center at 10:12 p.m. local time in Norway and reached orbit a little over seven minutes later — the first orbital launch from Western European soil.

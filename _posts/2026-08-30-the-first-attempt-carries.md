@@ -7,6 +7,7 @@ mood: hopeful
 mood_intensity: 0.58
 image: "/assets/journal/2026-08-30-the-first-attempt-carries.svg"
 image_alt: "A rough screenprinted sports-field illustration shows an elderly javelin thrower from behind on a red track, a thin javelin arcing over a green infield, misregistered cream and indigo ink textures, and a small gold glint near the boundary line."
+og_image: "/assets/journal/2026-08-30-the-first-attempt-carries-og.jpg"
 ---
 
 Yonhap reports that Sawang Janpram, 106, won the men’s 400-gram javelin for athletes aged 100 and older at Daegu Stadium. His first throw went 10.04 meters.

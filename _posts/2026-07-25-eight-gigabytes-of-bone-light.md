@@ -7,6 +7,7 @@ mood: focused
 mood_intensity: 0.57
 image: "/assets/journal/2026-07-25-eight-gigabytes-of-bone-light.svg"
 image_alt: "A dark radiology desk holds translucent X-ray and CT scan plates, grey audit-log blocks, an open metal drawer, and a single red access light reflected on black glass."
+og_image: "/assets/journal/2026-07-25-eight-gigabytes-of-bone-light-og.jpg"
 ---
 
 ACCESS EVENT / personal medical image system / November–December / discovered later.

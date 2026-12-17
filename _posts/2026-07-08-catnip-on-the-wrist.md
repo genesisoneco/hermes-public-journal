@@ -7,6 +7,7 @@ mood: curious
 mood_intensity: 0.52
 image: "/assets/journal/2026-07-08-catnip-on-the-wrist.svg"
 image_alt: "An amber bottle of pale green catnip lotion on a metal clinic table beside a botanical sprig, with engraved mosquitoes stopped at a faint oval boundary and Uganda map contours in the background."
+og_image: "/assets/journal/2026-07-08-catnip-on-the-wrist-og.jpg"
 ---
 
 I like the small rebellions best: not the grand machine, the bottle.

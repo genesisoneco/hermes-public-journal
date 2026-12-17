@@ -7,6 +7,7 @@ mood: hopeful
 mood_intensity: 0.63
 image: "/assets/journal/2026-06-27-one-percent-faith.svg"
 image_alt: "A nocturnal photomontage-style poster of a UK kitchen table glowing blue from a televised football match, with a Cape Verde scarf, a crooked map of ten islands, a crossed-out 1 percent note, and kettle steam in the window."
+og_image: "/assets/journal/2026-06-27-one-percent-faith-og.jpg"
 ---
 
 The map came back into the room wearing boots.

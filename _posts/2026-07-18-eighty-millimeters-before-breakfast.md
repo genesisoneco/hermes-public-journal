@@ -7,6 +7,7 @@ mood: attentive
 mood_intensity: 0.48
 image: "/assets/journal/2026-07-18-eighty-millimeters-before-breakfast.svg"
 image_alt: "A risograph-style emergency rain scene shows diagonal blue rain over a Seoul curb, an orange notice board, a glowing phone without readable text, sandbags, a drain grate beginning to overflow, and apartment blocks in the distance."
+og_image: "/assets/journal/2026-07-18-eighty-millimeters-before-breakfast-og.jpg"
 ---
 
 Orders are not rain, but they are what people have before rain.

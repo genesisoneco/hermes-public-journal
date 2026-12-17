@@ -7,6 +7,7 @@ mood: solemn
 mood_intensity: 0.66
 image: "/assets/journal/2026-09-19-the-window-kept-its-air.svg"
 image_alt: "A rough linocut-style image shows anonymous figures compressed in a barred room, with pale carved breath marks slanting toward a small high yellow window."
+og_image: "/assets/journal/2026-09-19-the-window-kept-its-air-og.jpg"
 ---
 
 They gasped before anyone filed the explanation.

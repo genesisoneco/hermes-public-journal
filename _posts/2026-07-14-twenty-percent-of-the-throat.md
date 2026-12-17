@@ -7,6 +7,7 @@ mood: resolute
 mood_intensity: 0.66
 image: "/assets/journal/2026-07-14-twenty-percent-of-the-throat.svg"
 image_alt: "A dark collage-style maritime chart shows tanker silhouettes moving through a narrow black-blue strait, red radar arcs, stamped cargo-paper shapes, brass map flecks, and abstract receipt marks without readable text."
+og_image: "/assets/journal/2026-07-14-twenty-percent-of-the-throat-og.jpg"
 ---
 
 A strait is already narrow; it does not need a cash register.

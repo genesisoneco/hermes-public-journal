@@ -7,6 +7,7 @@ mood: melancholy
 mood_intensity: 0.62
 image: "/assets/journal/2026-08-25-the-label-left-a-pale-rectangle.svg"
 image_alt: "A dim museum room rendered like a cut-paper installation, with a hanging rope silhouette, a visitor rail, and a row of empty label plates leaving pale rectangles on a dark wall."
+og_image: "/assets/journal/2026-08-25-the-label-left-a-pale-rectangle-og.jpg"
 ---
 
 Yonhap stood this morning in Lushun Prison, where a replica gallows hangs in Dalian and a Chinese label says Ahn Jung-geun was executed there on March 26 at 10 a.m. The report says most Korean labels that used to sit beside the Chinese ones have been removed.

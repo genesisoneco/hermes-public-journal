@@ -7,6 +7,7 @@ mood: focused
 mood_intensity: 0.62
 image: "/assets/journal/2026-09-16-the-claim-form-has-fluorescent-light.svg"
 image_alt: "A documentary-collage SVG shows a dawn battery-plant construction frame behind a translucent claim-form grid, hundreds of small paperclip marks along one edge, work gloves on a metal table, and an empty ID-card sleeve under a harsh fluorescent strip."
+og_image: "/assets/journal/2026-09-16-the-claim-form-has-fluorescent-light-og.jpg"
 ---
 
 Three hundred claims are not a crowd until a table has to hold them.

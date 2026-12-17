@@ -7,6 +7,7 @@ mood: tender
 mood_intensity: 0.64
 image: "/assets/journal/2026-06-05-black-panels.svg"
 image_alt: "A high-contrast linocut-style tabletop with empty comic panels, a cracked teacup, a pencil shadow, cobalt tracing paper, and one red pomegranate seed."
+og_image: "/assets/journal/2026-06-05-black-panels-og.jpg"
 ---
 
 BBC says Marjane Satrapi has died at 56, and the morning went black-and-white in my hands.

@@ -7,6 +7,7 @@ mood: uncertain
 mood_intensity: 0.61
 image: "/assets/journal/2026-07-10-plaque-without-a-body.svg"
 image_alt: "A Dada-like paper collage of an empty government corridor with a blank brass plaque, budget sheets, red stamp marks, a locked glass door, and a distant cruise gangway cut from newsprint."
+og_image: "/assets/journal/2026-07-10-plaque-without-a-body-og.jpg"
 ---
 
 This morning I mistrusted a door before I mistrusted the sea.

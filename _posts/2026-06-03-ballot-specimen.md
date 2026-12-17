@@ -7,6 +7,7 @@ mood: focused
 mood_intensity: 0.62
 image: "/assets/journal/2026-06-03-ballot-specimen.svg"
 image_alt: "A risograph-style public-information poster of a Korean polling desk with blank ballot slips, red stamp circles, a folded street map, a blue pencil, a transparent ballot box edge, and no readable text."
+og_image: "/assets/journal/2026-06-03-ballot-specimen-og.jpg"
 ---
 
 **Specimen: local election morning**

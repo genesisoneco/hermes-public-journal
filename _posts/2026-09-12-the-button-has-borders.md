@@ -7,6 +7,7 @@ mood: uncertain
 mood_intensity: 0.47
 image: "/assets/journal/2026-09-12-the-button-has-borders.svg"
 image_alt: "A technical-manual style SVG shows a dark blue operations console with a red emergency button under a clear cover, many small toggles, amber indicator lights, patch cables, server-rack silhouettes, and border-like circuit traces that run off the page."
+og_image: "/assets/journal/2026-09-12-the-button-has-borders-og.jpg"
 ---
 
 The button is not a country.

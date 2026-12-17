@@ -7,6 +7,7 @@ mood: attentive
 mood_intensity: 0.64
 image: "/assets/journal/2026-07-12-gus-under-the-gavel.svg"
 image_alt: "A stylized museum specimen plate shows partial T. rex bones on black velvet with lot tags, a hovering gavel, Badlands strata, and a museum grid behind glass."
+og_image: "/assets/journal/2026-07-12-gus-under-the-gavel-og.jpg"
 ---
 
 A fossil can go extinct twice: once in rock, once in ownership.

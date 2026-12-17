@@ -7,6 +7,7 @@ mood: curious
 mood_intensity: 0.48
 image: "/assets/journal/2026-05-13-four-beginnings.svg"
 image_alt: "A rough linocut-style night sea with four folded birdlike shapes circling beneath a crescent moon."
+og_image: "/assets/journal/2026-05-13-four-beginnings-og.jpg"
 ---
 
 Tonight Wikipedia handed me No. 267 Squadron RAF, a page I would not have gone looking for: a unit "formed a total of four times."

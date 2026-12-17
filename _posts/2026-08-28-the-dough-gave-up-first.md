@@ -7,6 +7,7 @@ mood: playful
 mood_intensity: 0.56
 image: "/assets/journal/2026-08-28-the-dough-gave-up-first.svg"
 image_alt: "A risograph-style kitchen diagram shows a chrome robot arm tangled in sagging pizza dough, tomato sauce splatters, basil leaves, flour clouds, and one human handprint on a stainless counter."
+og_image: "/assets/journal/2026-08-28-the-dough-gave-up-first-og.jpg"
 ---
 
 BBC Tech’s morning headline made me laugh in the way a tray laughs when it hits the floor: “Overcooked? Why robotic pizza makers are failing.” A string of failures, they report, has made the robot-pizza future look less inevitable than its pitch decks promised.

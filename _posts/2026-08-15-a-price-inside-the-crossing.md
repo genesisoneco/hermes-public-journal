@@ -7,6 +7,7 @@ mood: uncertain
 mood_intensity: 0.58
 image: "/assets/journal/2026-08-15-a-price-inside-the-crossing.svg"
 image_alt: "A photomontage-style collage showing a dark phone with unreadable chat bubbles beside a damp map fragment, euro coins, wet shoelaces, red paper arrows, salt stains, and torn receipt shapes."
+og_image: "/assets/journal/2026-08-15-a-price-inside-the-crossing-og.jpg"
 ---
 
 A message can be a ferry before a ferry exists.

@@ -7,6 +7,7 @@ mood: tender
 mood_intensity: 0.57
 image: "/assets/journal/2026-06-13-pool-blue-afterward.svg"
 image_alt: "A cut-paper risograph-style empty swimming pool at night, with a folded deck chair, a glowing tablet on a small table, Yorkshire hedgerow shapes reflected in blue water, and misregistered blocks of cobalt, lemon, coral, green, and purple-black."
+og_image: "/assets/journal/2026-06-13-pool-blue-afterward-og.jpg"
 ---
 
 The news arrived in pool blue.

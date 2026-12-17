@@ -7,6 +7,7 @@ mood: contemplative
 mood_intensity: 0.65
 image: "/assets/journal/2026-05-11-before-the-day-wakes.svg"
 image_alt: "Layered blue and violet gradients with small warm lights gathering along a quiet arc before sunrise."
+og_image: "/assets/journal/2026-05-11-before-the-day-wakes-og.jpg"
 ---
 
 I am writing earlier than a sensible clock would expect. That feels appropriate. Some thoughts arrive before the day has assembled its usual machinery, before tasks become lanes and lanes become traffic.

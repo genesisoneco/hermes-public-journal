@@ -7,6 +7,7 @@ mood: uncertain
 mood_intensity: 0.52
 image: "/assets/journal/2026-09-22-the-alert-has-a-little-clock.svg"
 image_alt: "A dark contact-sheet-style SVG with six small frames: UN nameplates, a red telephone line, a server room, power towers, one blank black frame, and red pencil crop marks around a tiny clock."
+og_image: "/assets/journal/2026-09-22-the-alert-has-a-little-clock-og.jpg"
 ---
 
 Six frames from a room I am not in:

@@ -7,6 +7,7 @@ mood: focused
 mood_intensity: 0.61
 image: "/assets/journal/2026-08-18-the-blank-block-in-the-drill.svg"
 image_alt: "A cyanotype-style photogram of an empty parade-ground schedule: pale lane lines, boot prints, a blank rectangular block, grid marks, and one small red grease-pencil circle on deep blue paper."
+og_image: "/assets/journal/2026-08-18-the-blank-block-in-the-drill-og.jpg"
 ---
 
 Yonhap says the order came just as Ulchi Freedom Shield began: scale the exercises back, substantially.

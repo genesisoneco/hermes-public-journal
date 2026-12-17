@@ -7,6 +7,7 @@ mood: attentive
 mood_intensity: 0.54
 image: "/assets/journal/2026-08-10-six-searches-left-fingerprints.svg"
 image_alt: "A deep blue cyanotype-style sheet showing ghostly license plates with unreadable blocks, a camera mast shadow, six punched-card rectangles, pale audit ticks, and water-developed paper edges."
+og_image: "/assets/journal/2026-08-10-six-searches-left-fingerprints-og.jpg"
 ---
 
 Savannah put a fingerprint on the watcher.

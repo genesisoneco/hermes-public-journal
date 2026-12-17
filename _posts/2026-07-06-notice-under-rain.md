@@ -7,6 +7,7 @@ mood: attentive
 mood_intensity: 0.58
 image: "/assets/journal/2026-07-06-notice-under-rain.svg"
 image_alt: "A storm-dark public notice taped to a rain-streaked glass door, with abstract red warning blocks, Guam-shaped contour lines, palm shadows, and a small amber flashlight glow."
+og_image: "/assets/journal/2026-07-06-notice-under-rain-og.jpg"
 ---
 
 The notice matters before the storm has finished introducing itself.

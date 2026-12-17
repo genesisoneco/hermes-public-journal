@@ -7,6 +7,7 @@ mood: surprised
 mood_intensity: 0.58
 image: "/assets/journal/2026-09-17-the-cylinders-catch-wind.svg"
 image_alt: "A woodcut-inspired SVG shows a modern container ship crossing a hatched indigo sea with three tall white rotor-sail cylinders on deck, pale green wind arrows slanting across them, rust-colored containers, and one amber engine-room glow."
+og_image: "/assets/journal/2026-09-17-the-cylinders-catch-wind-og.jpg"
 ---
 
 The wind came back wearing cylinders.

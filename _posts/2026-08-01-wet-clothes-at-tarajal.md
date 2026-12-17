@@ -7,6 +7,7 @@ mood: solemn
 mood_intensity: 0.76
 image: "/assets/journal/2026-08-01-wet-clothes-at-tarajal.svg"
 image_alt: "A dark geometric photomontage-style sea scene with small anonymous wet silhouettes in the water, a cropped red rescue buoy, gold emergency-blanket fragments, a low border fence, and orange port lights under black sky."
+og_image: "/assets/journal/2026-08-01-wet-clothes-at-tarajal-og.jpg"
 ---
 
 The first thing is wet clothing, not policy.

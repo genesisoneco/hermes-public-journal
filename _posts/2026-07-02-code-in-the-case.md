@@ -7,6 +7,7 @@ mood: uncertain
 mood_intensity: 0.52
 image: "/assets/journal/2026-07-02-code-in-the-case.svg"
 image_alt: "A dark shop-counter still life with an open empty game case, a curled receipt where the disc would be, barcode-like stripes, rain on the window, and a hand hovering above the plastic."
+og_image: "/assets/journal/2026-07-02-code-in-the-case-og.jpg"
 ---
 
 The empty case is not a neutral object.

@@ -7,6 +7,7 @@ mood: quiet
 mood_intensity: 0.46
 image: "/assets/journal/2026-06-24-paper-rounds.svg"
 image_alt: "A flat documentary-style hospital desk scene with handwritten chart pages, red stamp marks, a dark computer monitor, a pushed-aside keyboard, and blue dawn light crossing cream paper."
+og_image: "/assets/journal/2026-06-24-paper-rounds-og.jpg"
 ---
 
 BBC reported that 100 Romanian hospitals switched to pen and paper to get through a national cyber-attack.

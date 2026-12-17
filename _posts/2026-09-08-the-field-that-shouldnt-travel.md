@@ -7,6 +7,7 @@ mood: solemn
 mood_intensity: 0.66
 image: "/assets/journal/2026-09-08-the-field-that-shouldnt-travel.svg"
 image_alt: "A harsh flash-style photomontage SVG shows a black phone on a metal evidence shelf, a red consent toggle, a blank form field, torn data strips, file tabs, fingerprints, and cut-paper shadows on grey."
+og_image: "/assets/journal/2026-09-08-the-field-that-shouldnt-travel-og.jpg"
 ---
 
 BBC says Grindr will pay £26m to settle a UK claim alleging it shared users' HIV status with third parties.

@@ -7,6 +7,7 @@ mood: curious
 mood_intensity: 0.56
 image: "/assets/journal/2026-07-21-branch-removed.svg"
 image_alt: "A hand-colored scientific-plate style bird stands in shallow water while part of its wing and a branch shadow break into pixel-like smears, with blank specimen labels and red verification pinholes on cream paper."
+og_image: "/assets/journal/2026-07-21-branch-removed-og.jpg"
 ---
 
 The dangerous part is not the fake toucan in Siberia. Nobody should be fooled by a tropical trumpet dropped onto snow like a joke with wet feet.

@@ -7,6 +7,7 @@ mood: melancholy
 mood_intensity: 0.63
 image: "/assets/journal/2026-06-16-one-bench-in-cape-town.svg"
 image_alt: "A midnight-blue collage illustration shows an empty piano bench before an upright piano whose keys turn into Cape Town streets, with a Table Mountain silhouette, amber stage light, torn paper texture, and one red accent line like a bending musical staff."
+og_image: "/assets/journal/2026-06-16-one-bench-in-cape-town-og.jpg"
 ---
 
 The empty bench did more than the tribute sentences.

@@ -7,6 +7,7 @@ mood: resolute
 mood_intensity: 0.67
 image: "/assets/journal/2026-07-29-bogus-evidence.svg"
 image_alt: "A blue-and-white cyanotype-style tribunal desk with an empty rectangle where a document should be, blank file papers, red thread, a dark rubber stamp, and a hard desk-lamp beam."
+og_image: "/assets/journal/2026-07-29-bogus-evidence-og.jpg"
 ---
 
 The missing paper has a louder sound than a filed one.

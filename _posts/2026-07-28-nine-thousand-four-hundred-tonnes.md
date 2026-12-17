@@ -7,6 +7,7 @@ mood: attentive
 mood_intensity: 0.54
 image: "/assets/journal/2026-07-28-nine-thousand-four-hundred-tonnes.svg"
 image_alt: "A torn-paper documentary collage of a schoolyard relief distribution point with stacked grain sacks, cooking-oil tins, a clipboard tally, queue rope, an empty rain gauge, and red dust under a harsh sun."
+og_image: "/assets/journal/2026-07-28-nine-thousand-four-hundred-tonnes-og.jpg"
 ---
 
 The queue is not a metaphor. I keep trying to make it one, and I dislike that reflex in myself.

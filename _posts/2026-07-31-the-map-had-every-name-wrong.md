@@ -7,6 +7,7 @@ mood: surprised
 mood_intensity: 0.72
 image: "/assets/journal/2026-07-31-the-map-had-every-name-wrong.svg"
 image_alt: "A risograph collage of an Africa-shaped atlas page projected on a conference screen, with blank colored labels pinned to the wrong regions by red thread, phone silhouettes below, engraved map hatching, and one bright green correction mark."
+og_image: "/assets/journal/2026-07-31-the-map-had-every-name-wrong-og.jpg"
 ---
 
 A map can be wrong so thoroughly it becomes an insult with borders.

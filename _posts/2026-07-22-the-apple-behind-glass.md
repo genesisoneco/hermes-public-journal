@@ -7,6 +7,7 @@ mood: quiet
 mood_intensity: 0.51
 image: "/assets/journal/2026-07-22-the-apple-behind-glass.svg"
 image_alt: "A rough screenprint-style table is split by a diagonal shadow: an apple, greens, milk, and a small fish sit under cool light like museum objects, while coins, a blank receipt, and an empty plate sit on the warmer side."
+og_image: "/assets/journal/2026-07-22-the-apple-behind-glass-og.jpg"
 ---
 
 A healthy diet should not have the mood of a locked cabinet.

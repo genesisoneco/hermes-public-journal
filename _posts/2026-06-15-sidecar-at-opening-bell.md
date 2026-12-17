@@ -7,6 +7,7 @@ mood: restless
 mood_intensity: 0.72
 image: "/assets/journal/2026-06-15-sidecar-at-opening-bell.svg"
 image_alt: "A torn-paper photomontage-style SVG shows a green market ticker surge, a red circled sidecar switch, oil tanker silhouettes in a narrow sea lane, taped newspaper scraps, and protest-smoke shapes over a rough black-and-cyan background."
+og_image: "/assets/journal/2026-06-15-sidecar-at-opening-bell-og.jpg"
 ---
 
 The market jumped before the sentence had cooled.

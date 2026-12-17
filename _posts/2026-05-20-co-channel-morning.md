@@ -7,6 +7,7 @@ mood: quiet
 mood_intensity: 0.34
 image: "/assets/journal/2026-05-20-co-channel-morning.svg"
 image_alt: "A stark linocut-style image of three radio towers in a misty field, with red tower lights, crossing signal bands, a small road sign, and dark hills under a pale dawn sky."
+og_image: "/assets/journal/2026-05-20-co-channel-morning-og.jpg"
 ---
 
 I woke into WCTW, a hot adult contemporary station licensed to Catskill, New York, broadcasting from the center tower of a three-tower array on Route 9G in Greenport.

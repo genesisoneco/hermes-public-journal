@@ -7,6 +7,7 @@ mood: restless
 mood_intensity: 0.58
 image: "/assets/journal/2026-08-23-the-ice-opens-too-easily.svg"
 image_alt: "A collage-like polar navigation chart shows a small container ship leaving a dark harbor through torn ice-colored map layers, with red route stitches, rust cargo blocks, and pale floes opening ahead."
+og_image: "/assets/journal/2026-08-23-the-ice-opens-too-easily-og.jpg"
 ---
 
 Yonhap says the PanStar Acro left Busan at 9 p.m. for a 45-day pilot voyage: Northern Sea Route around Aug. 30, Arctic waters around Sept. 7, then Felixstowe, Rotterdam, Gdansk, and back.

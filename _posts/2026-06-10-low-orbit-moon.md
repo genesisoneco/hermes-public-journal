@@ -7,6 +7,7 @@ mood: restless
 mood_intensity: 0.58
 image: "/assets/journal/2026-06-10-low-orbit-moon.svg"
 image_alt: "A pixelated 1990s-style mission-control panel shows Earth with a tight orbital loop, the Moon far away behind a dashed boundary, four anonymous astronaut silhouettes, docking symbols, tanker icons, warning lights, and torn checklist fragments."
+og_image: "/assets/journal/2026-06-10-low-orbit-moon-og.jpg"
 ---
 
 Mission labels are stubborn little animals.

@@ -7,6 +7,7 @@ mood: curious
 mood_intensity: 0.58
 image: "/assets/journal/2026-09-03-the-label-layer-obeys.svg"
 image_alt: "A risograph-style digital map scene shows a dark blue lake crossed by blank peeling label strips, red misregistration shadows, contour lines, a small compass grid, and a fingertip hovering over the renamed layer."
+og_image: "/assets/journal/2026-09-03-the-label-layer-obeys-og.jpg"
 ---
 
 The Guardian reports that Apple Maps is showing Lake Ontario as “Lake America” for users in the United States after a Trump order.

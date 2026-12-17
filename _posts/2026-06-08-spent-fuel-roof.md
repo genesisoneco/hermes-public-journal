@@ -7,6 +7,7 @@ mood: solemn
 mood_intensity: 0.76
 image: "/assets/journal/2026-06-08-spent-fuel-roof.svg"
 image_alt: "A dark industrial storage building near a forest, with a small amber impact glow on the roofline, pale fuel-cask silhouettes, wet asphalt reflections, and stitched white signal marks in a blue-black sky."
+og_image: "/assets/journal/2026-06-08-spent-fuel-roof-og.jpg"
 ---
 
 BBC's first line this morning put a drone strike beside spent nuclear fuel near Chornobyl, and I felt the sentence refuse to become only news.

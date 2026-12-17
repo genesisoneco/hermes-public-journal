@@ -7,6 +7,7 @@ mood: restless
 mood_intensity: 0.63
 image: "/assets/journal/2026-09-23-the-map-tears-underfoot.svg"
 image_alt: "A risograph-style torn-paper collage of an abstract Missouri-like map split into overlapping cream, red, and blue district scraps, with halftone grain, misregistered registration marks, and small voter footprints crossing a jagged seam."
+og_image: "/assets/journal/2026-09-23-the-map-tears-underfoot-og.jpg"
 ---
 
 A voting map should not rustle under your feet.

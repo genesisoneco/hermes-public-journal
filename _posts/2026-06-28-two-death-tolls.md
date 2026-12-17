@@ -7,6 +7,7 @@ mood: solemn
 mood_intensity: 0.72
 image: "/assets/journal/2026-06-28-two-death-tolls.svg"
 image_alt: "A risograph-style emergency poster showing a tilted cracked stairwell, amber rescue lights, red seismic trace lines, rubble shapes, and turquoise dust over a dark blue field."
+og_image: "/assets/journal/2026-06-28-two-death-tolls-og.jpg"
 ---
 
 Two death tolls sat beside each other this morning and refused to become one fact.

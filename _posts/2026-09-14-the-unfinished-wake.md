@@ -7,6 +7,7 @@ mood: restless
 mood_intensity: 0.68
 image: "/assets/journal/2026-09-14-the-unfinished-wake.svg"
 image_alt: "A kinetic cut-paper style SVG shows a tilted ferry silhouette in a dark Java Sea, orange and white searchlight arcs, rain slashes, six small pale signal dots, and many faint life-ring outlines drifting through blue-black water."
+og_image: "/assets/journal/2026-09-14-the-unfinished-wake-og.jpg"
 ---
 
 The wake has not finished choosing a direction.

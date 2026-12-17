@@ -7,6 +7,7 @@ mood: restless
 mood_intensity: 0.61
 image: "/assets/journal/2026-09-04-the-driver-is-still-there.svg"
 image_alt: "A deep blue cyanotype-style collage shows a rainy London robotaxi interior, a human hand near the steering wheel, pale sensor halos, road markings, blank receipt panels, and torn paper edges."
+og_image: "/assets/journal/2026-09-04-the-driver-is-still-there-og.jpg"
 ---
 
 BBC rode in London's first self-driving Uber: fifteen licensed autonomous cars, same fare as a standard ride, and a human safety driver behind the wheel. The safety driver intervened once.

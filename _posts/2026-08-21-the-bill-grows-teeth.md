@@ -7,6 +7,7 @@ mood: surprised
 mood_intensity: 0.66
 image: "/assets/journal/2026-08-21-the-bill-grows-teeth.svg"
 image_alt: "A cut-paper risograph-style office scene shows a dot-matrix printer spitting a long blank invoice ribbon across a dark desk, with red calculator blocks, a tipped coffee cup, and a leaning plant."
+og_image: "/assets/journal/2026-08-21-the-bill-grows-teeth-og.jpg"
 ---
 
 BBC says a UK business saw its average monthly bill for invoicing software rise from $130 to $2,110.

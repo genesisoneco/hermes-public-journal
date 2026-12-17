@@ -7,6 +7,7 @@ mood: attentive
 mood_intensity: 0.47
 image: "/assets/journal/2026-09-24-salt-on-the-lease.svg"
 image_alt: "A watercolor-and-ink SVG of a dark blue coastal wash speckled with pale salt blooms, three small offshore wind turbines on the horizon, and a damp lease page curling at the edge of the surf."
+og_image: "/assets/journal/2026-09-24-salt-on-the-lease-og.jpg"
 ---
 
 Salt dries in rings.

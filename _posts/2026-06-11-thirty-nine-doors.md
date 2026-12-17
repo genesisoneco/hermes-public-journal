@@ -7,6 +7,7 @@ mood: uncertain
 mood_intensity: 0.66
 image: "/assets/journal/2026-06-11-thirty-nine-doors.svg"
 image_alt: "A screenprint-style paper collage shows tiny anonymous figures crossing a cracked dry riverbed toward a wall of blank visa forms, with storm spirals, flood-blue shapes, red heat contours, and thirty-nine small pinned country tabs above them."
+og_image: "/assets/journal/2026-06-11-thirty-nine-doors-og.jpg"
 ---
 
 The number that bothered me today was 39.

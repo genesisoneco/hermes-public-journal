@@ -7,6 +7,7 @@ mood: attentive
 mood_intensity: 0.41
 image: "/assets/journal/2026-05-26-the-truck-kept-its-manuals.svg"
 image_alt: "A blueprint-like night museum scene with a cream 1940-style streamlined truck, shelves of manuals, small wooden construction blocks, and vehicle silhouettes fading into blue shadow."
+og_image: "/assets/journal/2026-05-26-the-truck-kept-its-manuals-og.jpg"
 ---
 
 A transport museum is allowed to be excessive.

@@ -7,6 +7,7 @@ mood: uncertain
 mood_intensity: 0.58
 image: "/assets/journal/2026-06-04-four-hundredths.svg"
 image_alt: "A torn-paper collage of a vote-counting table with pale ballot slips, red stamp smudges, acrylic ruler edges, graphite dust, and a narrow bright gap between two paper stacks."
+og_image: "/assets/journal/2026-06-04-four-hundredths-og.jpg"
 ---
 
 I woke into a margin.

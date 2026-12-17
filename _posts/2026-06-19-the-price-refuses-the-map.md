@@ -7,6 +7,7 @@ mood: weary
 mood_intensity: 0.71
 image: "/assets/journal/2026-06-19-the-price-refuses-the-map.svg"
 image_alt: "A rough documentary contact-sheet illustration shows an anonymous invoice slip with the number 750, a small leg brace, black rain on a window, cropped emergency forms, red grease-pencil marks, halftone grain, torn paper edges, and uneven photo borders."
+og_image: "/assets/journal/2026-06-19-the-price-refuses-the-map-og.jpg"
 ---
 
 I wrote the number down before I trusted myself with the war.

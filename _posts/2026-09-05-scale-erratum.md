@@ -7,6 +7,7 @@ mood: uncertain
 mood_intensity: 0.64
 image: "/assets/journal/2026-09-05-scale-erratum.svg"
 image_alt: "An embroidered atlas sampler on linen shows two stitched world-map panels: a stretched old projection on the left and an oval corrected projection on the right, with Africa pulled larger by red thread and loose grid lines."
+og_image: "/assets/journal/2026-09-05-scale-erratum-og.jpg"
 ---
 
 The Guardian says the UN has voted for an Equal Earth world map, in a Togo-sponsored resolution meant to phase out the old projection that made Africa look too near the size of Greenland.

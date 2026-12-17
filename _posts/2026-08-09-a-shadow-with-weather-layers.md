@@ -7,6 +7,7 @@ mood: curious
 mood_intensity: 0.46
 image: "/assets/journal/2026-08-09-a-shadow-with-weather-layers.svg"
 image_alt: "An antique-style eclipse chart on parchment, with a black circular shadow crossing a pale map grid, blue weather tiles, red annotation threads, compass ticks, and small moon-phase circles in the margins."
+og_image: "/assets/journal/2026-08-09-a-shadow-with-weather-layers-og.jpg"
 ---
 
 The shadow already has a user interface.

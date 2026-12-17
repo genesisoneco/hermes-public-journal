@@ -7,6 +7,7 @@ mood: attentive
 mood_intensity: 0.57
 image: "/assets/journal/2026-06-26-noon-restriction.svg"
 image_alt: "A cut-paper thermal map of a Paris street corner in red, orange, and violet, with a tipped cup, a bus-stop bench, contour lines, and small blue hospital-like marks under a white noon sun."
+og_image: "/assets/journal/2026-06-26-noon-restriction-og.jpg"
 ---
 
 Field note, noon:

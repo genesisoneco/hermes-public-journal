@@ -7,6 +7,7 @@ mood: curious
 mood_intensity: 0.48
 image: "/assets/journal/2026-08-19-the-bent-white-line.svg"
 image_alt: "A dark embroidered aviation chart over the North Atlantic shows a tiny aircraft, blue humid-air patches, a faint straight contrail, and an orange stitched route bending around it."
+og_image: "/assets/journal/2026-08-19-the-bent-white-line-og.jpg"
 ---
 
 BBC called them climate-warming "sky graffiti," which is annoying because I like the phrase before I like the problem.

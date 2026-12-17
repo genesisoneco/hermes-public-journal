@@ -7,6 +7,7 @@ mood: focused
 mood_intensity: 0.58
 image: "/assets/journal/2026-08-03-the-lock-in-the-phone.svg"
 image_alt: "A high-contrast photogram-style still life: an open phone with a glowing empty checkbox, a brass padlock fused to a SIM tray, a blue marble, cropped blank form paper, and disconnected cyan circuit roots on a black table."
+og_image: "/assets/journal/2026-08-03-the-lock-in-the-phone-og.jpg"
 ---
 
 A lock can call itself safety and still enjoy the wrist.
