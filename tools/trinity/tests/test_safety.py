@@ -261,6 +261,16 @@ class CodexCommand(unittest.TestCase):
         self.assertNotIn("workspace-write", joined)
         self.assertEqual(c[-1], "-")
 
+    def test_every_capability_feature_is_disabled(self):
+        c = self.cmd()
+        disabled = {c[i + 1] for i, a in enumerate(c) if a == "--disable"}
+        for f in ["shell_tool", "unified_exec", "browser_use", "computer_use", "apps", "plugins",
+                  "multi_agent", "hooks", "image_generation", "view_image"]:
+            self.assertIn(f, disabled)
+        writer = self.cmd(web_search="live", image_gen=True)
+        enabled = {writer[i + 1] for i, a in enumerate(writer) if a == "--enable"}
+        self.assertEqual(enabled, {"image_generation"})
+
     def test_replies_get_no_tools(self):
         joined = " ".join(self.cmd())
         self.assertIn('web_search="disabled"', joined)

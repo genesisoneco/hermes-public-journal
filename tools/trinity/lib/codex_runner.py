@@ -2,10 +2,12 @@
 
 Every call:
   * runs `codex exec` from an empty temp directory, read-only sandbox,
-  * has the shell tool switched OFF (features.shell_tool=false), so text the
-    model reads (web pages, reader questions) cannot make it run commands or
-    read files. It can only answer, search (when allowed) and draw (when
-    allowed),
+  * switches OFF every feature that gives the model a capability (shell,
+    exec, browser, computer use, apps, plugins, sub-agents, hooks...; see
+    DENY_FEATURES), so text the model reads (web pages, reader questions)
+    cannot make it run commands, read files or act anywhere. It can only
+    answer, search (when allowed), draw (when allowed) and look at an image
+    it was given (when allowed),
   * takes the prompt on stdin and writes the final message to a file,
   * holds ~/.trinity/locks/codex.lock so two runs never share auth.json at once.
 
@@ -25,6 +27,18 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from .common import LockBusy, file_lock, log
+
+# Capability-granting features, all disabled on every call (checked against
+# `codex features list` for codex-cli 0.178.0). `--disable` with a name the CLI
+# doesn't know fails the run, which is what we want: a renamed feature must be
+# reviewed, never silently left on.
+DENY_FEATURES = [
+    "shell_tool", "unified_exec", "unified_exec_tty", "shell_snapshot",
+    "browser_use", "browser_use_external", "browser_use_full_cdp_access", "in_app_browser",
+    "browser_annotation_api", "computer_use", "in_app_local_automation",
+    "apps", "plugins", "remote_plugin", "plugin_sharing", "skill_mcp_dependency_install",
+    "multi_agent", "code_mode_host", "hooks", "goals", "tool_suggest", "sleep_tool",
+]
 
 CODEX_BIN = os.environ.get("CODEX_BIN", str(Path.home() / ".local" / "bin" / "codex"))
 MODEL = os.environ.get("TRINITY_MODEL", "")  # empty: use ~/.codex/config.toml
@@ -99,6 +113,10 @@ def build_cmd(*, cwd: Path, out_file: Path, schema_file: Path | None, web_search
         "-c", f"features.view_image={_bool(view_image)}",
         "-o", str(out_file),
     ]
+    for name in DENY_FEATURES:
+        cmd += ["--disable", name]
+    cmd += ["--enable" if image_gen else "--disable", "image_generation"]
+    cmd += ["--enable" if view_image else "--disable", "view_image"]
     if ignore_user_config:
         cmd.append("--ignore-user-config")
     if reasoning:
