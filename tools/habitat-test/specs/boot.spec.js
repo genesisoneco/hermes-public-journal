@@ -9,7 +9,7 @@ for (const path of ["/", "/live/"]) {
       await waitReady(page);
       const r = await page.evaluate(() => {
         const nav = performance.getEntriesByType("navigation")[0];
-        const res = performance.getEntriesByType("resource").filter((e) => /\/habitat|habitat\//.test(e.name) && !/habitat-boot\.js/.test(e.name));
+        const res = performance.getEntriesByType("resource").filter((e) => /\/habitat|habitat\//.test(e.name) && !/habitat-boot\.js|\/habitat\/icons\//.test(e.name)); // toolbar icons are page content, not engine
         return { loadEnd: nav.loadEventEnd, first: Math.min(...res.map((e) => e.startTime)), n: res.length,
           early: res.filter((e) => e.startTime < nav.loadEventEnd).map((e) => e.name) };
       });

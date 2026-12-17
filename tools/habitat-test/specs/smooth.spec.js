@@ -67,17 +67,18 @@ test.describe("desktop 1280", () => {
     expect(errs.filter((e) => !/404|Failed to load/.test(e))).toEqual([]);
   });
 
-  test("reduced motion never fetches smooth pages and draws no crossfades", async ({ browser }) => {
+  // In-betweens and crossfades add frames, not motion, so reduced motion keeps them.
+  test("reduced motion still loads in-betweens and crossfades, with a still camera", async ({ browser }) => {
     const ctx = await browser.newContext({ reducedMotion: "reduce", viewport: { width: 1280, height: 900 } });
     const page = await ctx.newPage(), urls = [];
     page.on("request", (r) => urls.push(r.url()));
     await page.goto(hab("/live/", { clock: kst("10:00:05") }));
     await waitReady(page);
-    await page.waitForTimeout(7000);
-    const m = await motion(page);
-    expect(urls.filter((u) => /smooth/.test(u))).toEqual([]);
-    expect(m.smooth).toBe(false);
-    expect(m.blend).toBe(0);
+    await page.waitForTimeout(4000);
+    expect(urls.filter((u) => /trinity-smooth-core/.test(u)).length).toBeGreaterThan(0);
+    const ms = await sampleMotion(page, 1500);
+    expect(ms.every((m) => m.cam.x === ms[0].cam.x && m.cam.y === ms[0].cam.y)).toBe(true);
+    expect(ms.every((m) => m.parts === 0)).toBe(true);
     await ctx.close();
   });
 

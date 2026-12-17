@@ -2,7 +2,7 @@
 // lazily and calls mount(el, {mode, api, base}). See docs/habitat/CONTRACT.md.
 import { readFlags, makeClock, h } from "./util/flags.js";
 import { sim } from "./util/sim.js";
-import { Scene, drawItemShape } from "./render/scene.js";
+import { Scene } from "./render/scene.js";
 import { seasonOf } from "./render/room.js";
 import { loadAtlas } from "./render/loader.js";
 import { Director } from "./net/sync.js";
@@ -65,14 +65,15 @@ export async function mount(el, opts = {}) {
   const bubbles = new Bubbles(stage);
 
   const director = new Director(sim, clock);
-  const scene = new Scene(cv, { mode, reduced });
+  // Item art shared by the tray buttons and the room (assets/habitat/icons, same ?v stamp as the page).
+  const icons = base + "habitat/icons/", iconV = el.dataset.v ? "?v=" + el.dataset.v : "";
+  const scene = new Scene(cv, { mode, reduced, icon: (name) => icons + name + ".webp" + iconV });
   scene.resize();
 
   loadAtlas(base, Math.min(2, window.devicePixelRatio || 1), () => { dirty = true; }, { reduced, spriteScale: () => scene.spriteScale() }).then((a) => {
     if (!a) return;
     scene.setAtlas(a); hud.setAtlas(a); dirty = true;
     el.classList.add("has-atlas");
-    for (const b of el.querySelectorAll("[data-item]")) paintItemIcon(b, a);
   });
 
   // --- networking ---------------------------------------------------------
@@ -189,7 +190,6 @@ export async function mount(el, opts = {}) {
     button: (k, b) => { if (k === "push") push(); else if (k === "feed" || k === "toss") give(b.dataset.item || "carrot"); else { gesture(k); if (k === "pet") scene.fx("fx_hearts"); } },
     push,
   };
-  for (const b of el.querySelectorAll("[data-item]")) paintItemIcon(b, null);
   const unbind = bindInput(cv, scene, api);
   bindTray(el, stage, scene, api);
   const controls = bindControls(el, stage, api);
@@ -200,6 +200,7 @@ export async function mount(el, opts = {}) {
     const dt = Math.min(0.05, Math.max(0, (ts - last) / 1000)); last = ts;
     const now = clock.now();
     const kst = sim.clock.kstParts(now), tod = sim.clock.todBucket(kst.h);
+    if (el.dataset.tod !== tod) el.dataset.tod = tod; // CSS backdrop behind the diorama
     const brief = director.brief || null;
     const wx = (brief && brief.weather && brief.weather.code) || null;
     scene.setRoom(tod, (director.world && director.world.items) || [], archive,
@@ -213,7 +214,7 @@ export async function mount(el, opts = {}) {
     // atDesk: inside the desk zone's tile box, so the lamp warms when she works.
     const atDesk = !!s && Math.abs(s.i - 3.5) < 1.4 && Math.abs(s.j - 1.7) < 1.4;
     const resting = !!s && /charg|sleep/.test(s.anim);
-    scene.render(now, reduced ? 0 : dt, s, {
+    scene.render(now, dt, s, {
       kst, atDesk, charging: resting,
       energy: director.world ? director.world.energy : null,
       agents: agentsFor(director, resting),
@@ -221,18 +222,17 @@ export async function mount(el, opts = {}) {
     });
     const hp = scene.headPos(), css = scene.toCss(hp.x, hp.y);
     bubbles.place(css.x, css.y, scene.cssW, scene.cssH);
-    if (ts - hudT > 250 || reduced) { hudT = ts; hud.update({ world: director.world, status: director.status, presence: director.presence, mode: director.mode, sim }, { kst }); }
+    if (ts - hudT > 250) { hudT = ts; hud.update({ world: director.world, status: director.status, presence: director.presence, mode: director.mode, sim }, { kst }); }
     if (!ready && director.plan) {
       ready = true; el.classList.add("is-ready"); controls.setEnabled(true);
       // Warm the lazy atlas pages once the room is up and idle (if nothing needed them sooner):
       // in-between frames for the everyday anims first, then trinity-ext, then its in-betweens.
-      // Reduced motion never loads the in-between pages (the loader ignores them too).
       const warm = (name) => (window.requestIdleCallback || setTimeout)(() => scene.atlas && scene.atlas.need && scene.atlas.need(name));
-      if (!reduced) { scene.smoothArmed = true; smT.push(setTimeout(() => warm("trinity-smooth-core"), 1500), setTimeout(() => warm("trinity-smooth-ext"), 12000)); }
+      { scene.smoothArmed = true; smT.push(setTimeout(() => warm("trinity-smooth-core"), 1500), setTimeout(() => warm("trinity-smooth-ext"), 12000)); }
       extT = setTimeout(() => warm("trinity-ext"), 4000);
     }
     dirty = false;
-    if (running && !reduced) raf = requestAnimationFrame(frame);
+    if (running) raf = requestAnimationFrame(frame);
   }
   const kick = () => { if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); } };
   const setRunning = () => {
@@ -245,9 +245,6 @@ export async function mount(el, opts = {}) {
   io.observe(el);
   const onVis = () => setRunning();
   document.addEventListener("visibilitychange", onVis);
-  // Reduced motion: static redraws on state change only.
-  const staticT = reduced ? setInterval(() => { if (running && (dirty || true)) kick(); }, 4000) : 0;
-  if (reduced) director.on("state", () => running && kick());
   const ro = new ResizeObserver(() => { const r = cv.getBoundingClientRect(); if (Math.round(r.width) !== scene.cssW || Math.round(r.height) !== scene.cssH) { scene.resize(); kick(); } });
   ro.observe(stage);
   controls.setEnabled(false);
@@ -261,7 +258,7 @@ export async function mount(el, opts = {}) {
     emit: (g, p) => (g === "feed" || g === "toss" ? give((p && p.item) || (g === "feed" ? "carrot" : "ball"), p && p.i != null ? p : null, true) : g === "push" && !p ? push() : gesture(g, p || {})),
     fps: () => Math.round(scene.fps),
     // Animation smoothing introspection (specs): smooth sequence in use, blend weight drawn last frame, playback rate.
-    motion: () => ({ key: scene.actor.anim, smooth: scene.anim.useSmooth, blend: scene.lastBlend || 0, trans: !!scene.lastTrans, rate: scene.rate, src: director._src, dpr: scene.dpr, degraded: scene.degraded, slow: scene.slow, phase: scene.anim.phase, total: scene.anim.total, pages: Object.keys(scene.pages), cam: { x: scene.cam.x, y: scene.cam.y, zoom: scene.cam.zoom } }),
+    motion: () => ({ key: scene.actor.anim, smooth: scene.anim.useSmooth, blend: scene.lastBlend || 0, trans: !!scene.lastTrans, rate: scene.rate, src: director._src, dpr: scene.dpr, degraded: scene.degraded, slow: scene.slow, phase: scene.anim.phase, total: scene.anim.total, pages: Object.keys(scene.pages), cam: { x: scene.cam.x, y: scene.cam.y, zoom: scene.cam.zoom }, parts: scene.parts.live.length, reduced, bake: { ms: +(scene.bakeMs || 0).toFixed(1), n: scene.bakes || 0 } }),
     // Viewport px of Trinity's body centre (for pointer-driven tests).
     screen: () => { const p = scene.toCss(scene.actor.x, scene.actor.y - 45), r = cv.getBoundingClientRect(); return { x: r.left + p.x, y: r.top + p.y }; },
   };
@@ -270,24 +267,10 @@ export async function mount(el, opts = {}) {
   return {
     destroy() {
       cancelAnimationFrame(raf); running = false; io.disconnect(); ro.disconnect(); unbind();
-      clearInterval(retryT); clearInterval(staticT); clearTimeout(fallbackT); clearTimeout(closeT); clearTimeout(extT); smT.forEach(clearTimeout);
+      clearInterval(retryT); clearTimeout(fallbackT); clearTimeout(closeT); clearTimeout(extT); smT.forEach(clearTimeout);
       document.removeEventListener("visibilitychange", onVis);
       if (socket) socket.destroy(); stopOffline();
       cv.remove(); hud.el.remove(); bubbles.el.remove();
     },
   };
-}
-
-// Swap the tray's emoji for atlas item art once the atlas is in.
-// Procedural art until the atlas has the object sprite (the ball stays procedural).
-function paintItemIcon(b, a) {
-  const item = b.dataset.item, key = { carrot: "obj_carrot", battery: "obj_battery", box: "obj_box" }[item];
-  const an = a && key && a.anims[key], fr = an && a.frames[an.f[0]], pg = fr && a.pages[fr.p];
-  const icon = b.querySelector(".habitat-item__icon");
-  if (!icon || (a && !pg)) return;
-  const c = document.createElement("canvas"); c.width = c.height = 64; c.className = "habitat-item__icon"; c.setAttribute("aria-hidden", "true");
-  const x = c.getContext("2d");
-  if (pg) { const k = Math.min(60 / fr.w, 60 / fr.h); x.drawImage(pg.img, fr.x * pg.res, fr.y * pg.res, fr.w * pg.res, fr.h * pg.res, (64 - fr.w * k) / 2, (64 - fr.h * k) / 2, fr.w * k, fr.h * k); }
-  else { x.translate(32, 54); x.scale(1.45, 1.45); drawItemShape(x, item, 0.4); }
-  icon.replaceWith(c);
 }

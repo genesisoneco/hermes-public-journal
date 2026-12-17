@@ -10,13 +10,14 @@ export const ROOM_BOUNDS = { x0: 150, y0: -10, x1: 1450, y1: 880 };
 
 export const P = (i, j, z = 0) => [OX + (i - j) * TW, OY + (i + j) * TH - z];
 
-// Time-of-day looks. tintA darkens the room toward `tint`; glow re-lights emissive bits.
+// Time-of-day looks. tintA darkens the room toward `tint`; glow re-lights emissive bits;
+// bloom is how strongly emissive bits glow into the air (dimmer while she sleeps).
 export const TOD = {
-  morning:   { sky: ["#7f8cff", "#ffb8c9", "#ffd9a8"], tint: [255, 170, 130], tintA: 0.08, glow: 0.55, sun: [255, 196, 150, 0.26], haze: "#8e7fc4" },
-  afternoon: { sky: ["#6f9bff", "#a9c4ff", "#e6dcff"], tint: [255, 250, 240], tintA: 0.0, glow: 0.45, sun: [255, 244, 225, 0.2], haze: "#8a8fd0" },
-  evening:   { sky: ["#2b1a55", "#b1407f", "#ff9e6e"], tint: [110, 40, 110], tintA: 0.14, glow: 0.85, sun: [255, 120, 150, 0.16], haze: "#4a2a6a" },
-  night:     { sky: ["#05071a", "#10164a", "#2a1f63"], tint: [10, 12, 44], tintA: 0.32, glow: 1, stars: 1, haze: "#171238" },
-  sleep:     { sky: ["#02030c", "#070a24", "#120f3a"], tint: [4, 5, 24], tintA: 0.5, glow: 0.8, stars: 1, haze: "#0e0b26" },
+  morning:   { sky: ["#7f8cff", "#ffb8c9", "#ffd9a8"], tint: [255, 170, 130], tintA: 0.08, glow: 0.55, sun: [255, 196, 150, 0.26], haze: "#8e7fc4", bloom: 0.3 },
+  afternoon: { sky: ["#6f9bff", "#a9c4ff", "#e6dcff"], tint: [255, 250, 240], tintA: 0.0, glow: 0.45, sun: [255, 244, 225, 0.2], haze: "#8a8fd0", bloom: 0.25 },
+  evening:   { sky: ["#2b1a55", "#b1407f", "#ff9e6e"], tint: [110, 40, 110], tintA: 0.14, glow: 0.85, sun: [255, 120, 150, 0.16], haze: "#4a2a6a", bloom: 0.5 },
+  night:     { sky: ["#05071a", "#10164a", "#2a1f63"], tint: [10, 12, 44], tintA: 0.32, glow: 1, stars: 1, haze: "#171238", bloom: 0.62 },
+  sleep:     { sky: ["#02030c", "#070a24", "#120f3a"], tint: [4, 5, 24], tintA: 0.5, glow: 0.8, stars: 1, haze: "#0e0b26", bloom: 0.38 },
 };
 
 // Which time-of-day buckets each switchable light is on for. Both are part of
@@ -64,6 +65,26 @@ function poly(c, pts) { c.beginPath(); c.moveTo(pts[0][0], pts[0][1]); for (let 
 function fillPoly(c, pts, fill, stroke, lw = 1) { poly(c, pts); if (fill) { c.fillStyle = fill; c.fill(); } if (stroke) { c.strokeStyle = stroke; c.lineWidth = lw; c.stroke(); } }
 function rrect(c, x, y, w, h, r) { c.beginPath(); c.roundRect ? c.roundRect(x, y, w, h, r) : c.rect(x, y, w, h); }
 function vgrad(c, y0, y1, stops) { const g = c.createLinearGradient(0, y0, 0, y1); stops.forEach((s, k) => g.addColorStop(k / (stops.length - 1), s)); return g; }
+// "#rrggbb" toward black (k < 0) or white (k > 0) by |k|. Non-hex colours pass through.
+function shade(hex, k) {
+  if (typeof hex !== "string" || hex[0] !== "#" || hex.length !== 7) return hex;
+  const n = parseInt(hex.slice(1), 16), t = k < 0 ? 0 : 255, p = Math.min(1, Math.abs(k));
+  const ch = (v) => Math.round(v + (t - v) * p);
+  return `rgb(${ch(n >> 16)},${ch((n >> 8) & 255)},${ch(n & 255)})`;
+}
+// A soft (blurred) layer for the bake: `fn` draws in design coords into a small
+// offscreen covering `rect` at one pixel per `blur` design px, which is then
+// scaled back up over `c` with smoothing. A cheap blur that needs no ctx.filter
+// (Safari), and it only ever runs while baking.
+function soft(c, rect, blur, fn, op = "source-over", alpha = 1) {
+  const [x0, y0, x1, y1] = rect, k = 1 / Math.max(1, blur);
+  const w = Math.max(2, Math.ceil((x1 - x0) * k)), h = Math.max(2, Math.ceil((y1 - y0) * k));
+  const cv = makeCanvas(w, h), s = cv.getContext("2d");
+  s.setTransform(k, 0, 0, k, -x0 * k, -y0 * k); fn(s);
+  c.save(); c.globalCompositeOperation = op; c.globalAlpha = alpha; c.imageSmoothingEnabled = true;
+  if ("imageSmoothingQuality" in c) c.imageSmoothingQuality = "high";
+  c.drawImage(cv, x0, y0, w / k, h / k); c.restore();
+}
 function mul(seed) { let a = seed | 0; return () => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 
 // Draw in a wall-aligned plane. axis "i": plane i=c, u runs along +j.
@@ -77,9 +98,21 @@ function plane(c, axis, at, fn) {
 
 // Iso box with its three visible faces. Colours: top, jFace (front-left), iFace (front-right).
 function box(c, i0, j0, i1, j1, z0, z1, top, jf, if_, edge) {
-  fillPoly(c, [P(i0, j1, z0), P(i1, j1, z0), P(i1, j1, z1), P(i0, j1, z1)], jf);
-  fillPoly(c, [P(i1, j0, z0), P(i1, j1, z0), P(i1, j1, z1), P(i1, j0, z1)], if_);
+  // Side faces are lit from above: a touch lighter under the lip, ~20% darker at
+  // the floor. The gradient runs across each face, perpendicular to its slanted
+  // top edge, so every point at one height gets the same shade.
+  const q = (z1 - z0) * TW / K;
+  const lit = (col, o, sx) => {
+    if (typeof col !== "string" || col[0] !== "#" || q < 6) return col;
+    const g = c.createLinearGradient(o[0], o[1], o[0] + sx * TH / K * q, o[1] + TW / K * q);
+    g.addColorStop(0, shade(col, 0.05)); g.addColorStop(1, shade(col, -0.2)); return g;
+  };
+  fillPoly(c, [P(i0, j1, z0), P(i1, j1, z0), P(i1, j1, z1), P(i0, j1, z1)], lit(jf, P(i0, j1, z1), -1));
+  fillPoly(c, [P(i1, j0, z0), P(i1, j1, z0), P(i1, j1, z1), P(i1, j0, z1)], lit(if_, P(i1, j0, z1), 1));
   fillPoly(c, [P(i0, j0, z1), P(i1, j0, z1), P(i1, j1, z1), P(i0, j1, z1)], top);
+  // Bevel: a soft highlight along the top's front edges, a dark seam at the base.
+  if (!edge) { c.strokeStyle = "rgba(255,255,255,.12)"; c.lineWidth = 1; c.beginPath(); c.moveTo(...P(i0, j1, z1)); c.lineTo(...P(i1, j1, z1)); c.lineTo(...P(i1, j0, z1)); c.stroke(); }
+  if (z1 - z0 > 14 && z0 === 0) { c.strokeStyle = "rgba(6,2,16,.35)"; c.lineWidth = 1.5; c.beginPath(); c.moveTo(...P(i0, j1, 0)); c.lineTo(...P(i1, j1, 0)); c.lineTo(...P(i1, j0, 0)); c.stroke(); }
   if (edge) {
     c.strokeStyle = edge; c.lineWidth = 1.2; c.beginPath();
     const a = P(i0, j1, z1), b = P(i1, j1, z1), d = P(i1, j0, z1);
@@ -94,27 +127,43 @@ function isoEllipse(c, i, j, z, r) { const [x, y] = P(i, j, z); c.beginPath(); c
 // ctx `c` is already transformed to design coords. G = emissive list.
 function drawBack(c, tod, items, G, archive, feed, season, weather) {
   const L = TOD[tod] || TOD.afternoon;
-  const glow = (fn) => { fn(c); G.push([c.getTransform(), fn]); };
+  // glow(fn, w): draw an emissive bit now, re-light it after the tint, and bloom it at weight w.
+  const glow = (fn, w = 1) => { fn(c); G.push([c.getTransform(), fn, w]); };
   const has = (k) => items.includes(k);
 
-  // Floor slab (the diorama block) — front faces.
+  // Floor slab (the diorama block) — a soft drop shadow, then its front faces.
   const T = WALL_T;
+  soft(c, [ROOM_BOUNDS.x0, 480, ROOM_BOUNDS.x1, ROOM_BOUNDS.y1], 9, (s) => {
+    fillPoly(s, [P(-T, 10, -SLAB), P(10, 10, -SLAB), P(10, -T, -SLAB), P(10.3, -T, -SLAB - 18), P(10.3, 10.3, -SLAB - 26), P(-T, 10.3, -SLAB - 18)], "rgba(4,2,14,.55)");
+  });
   fillPoly(c, [P(-T, 10), P(10, 10), P(10, 10, -SLAB), P(-T, 10, -SLAB)], "#1a1030");
   fillPoly(c, [P(10, -T), P(10, 10), P(10, 10, -SLAB), P(10, -T, -SLAB)], "#120a24");
   // Floor top with checker tiles.
   fillPoly(c, [P(-T, -T), P(10, -T), P(10, 10), P(-T, 10)], "#281b45");
+  // Each tile gets a little seeded variation so the floor reads as material, not a grid.
+  const tr = mul(41);
   for (let i = 0; i < 10; i++) for (let j = 0; j < 10; j++) {
-    fillPoly(c, [P(i, j), P(i + 1, j), P(i + 1, j + 1), P(i, j + 1)], (i + j) % 2 ? "#2c1f4c" : "#2f2152");
+    fillPoly(c, [P(i, j), P(i + 1, j), P(i + 1, j + 1), P(i, j + 1)], shade((i + j) % 2 ? "#2c1f4c" : "#2f2152", (tr() - 0.5) * 0.1));
   }
   // Soft AO along the wall seams.
   const ao = c.createLinearGradient(...P(0, 5), ...P(1.4, 5)); ao.addColorStop(0, "rgba(8,4,20,.55)"); ao.addColorStop(1, "rgba(8,4,20,0)");
   fillPoly(c, [P(0, 0), P(1.4, 0), P(1.4, 10), P(0, 10)], ao);
   const ao2 = c.createLinearGradient(...P(5, 0), ...P(5, 1.4)); ao2.addColorStop(0, "rgba(8,4,20,.5)"); ao2.addColorStop(1, "rgba(8,4,20,0)");
   fillPoly(c, [P(0, 0), P(10, 0), P(10, 1.4), P(0, 1.4)], ao2);
-  // Grid lines.
-  c.strokeStyle = "rgba(183,147,255,.10)"; c.lineWidth = 1; c.beginPath();
-  for (let k = 1; k < 10; k++) { let a = P(k, 0), b = P(k, 10); c.moveTo(...a); c.lineTo(...b); a = P(0, k); b = P(10, k); c.moveTo(...a); c.lineTo(...b); }
-  c.stroke();
+  // Tile seams: a dark groove with a faint lit lip just below it.
+  const seams = (dy) => { c.beginPath(); for (let k = 1; k < 10; k++) { let a = P(k, 0), b = P(k, 10); c.moveTo(a[0], a[1] + dy); c.lineTo(b[0], b[1] + dy); a = P(0, k); b = P(10, k); c.moveTo(a[0], a[1] + dy); c.lineTo(b[0], b[1] + dy); } c.stroke(); };
+  c.lineWidth = 1.2; c.strokeStyle = "rgba(8,4,20,.30)"; seams(0);
+  c.lineWidth = 1; c.strokeStyle = "rgba(183,147,255,.05)"; seams(1.2);
+  // Sheen: the window side of the floor catches a little more light.
+  c.save(); poly(c, [P(0, 0), P(10, 0), P(10, 10), P(0, 10)]); c.clip();
+  const [shx, shy] = P(2.2, 5);
+  const sh = c.createRadialGradient(shx, shy, 10, shx, shy, 560); sh.addColorStop(0, "rgba(190,160,255,.08)"); sh.addColorStop(1, "rgba(190,160,255,0)");
+  c.fillStyle = sh; c.fillRect(shx - 560, shy - 560, 1120, 1120);
+  // Vignette: the floor falls off toward its outer edges, pulling the eye to the rug and to her.
+  const [vx, vy] = P(4.6, 4.6);
+  c.translate(vx, vy); c.scale(1, 0.52);
+  const vg = c.createRadialGradient(0, 0, 140, 0, 0, 720); vg.addColorStop(0, "rgba(6,2,16,0)"); vg.addColorStop(1, "rgba(6,2,16,.42)");
+  c.fillStyle = vg; c.fillRect(-760, -760, 1520, 1520); c.restore();
   // Front neon edges.
   glow((c) => { c.strokeStyle = "rgba(93,208,217,.75)"; c.lineWidth = 2.4; c.beginPath(); c.moveTo(...P(-T, 10)); c.lineTo(...P(10, 10)); c.lineTo(...P(10, -T)); c.stroke(); });
 
@@ -136,6 +185,16 @@ function drawBack(c, tod, items, G, archive, feed, season, weather) {
     c.strokeStyle = "rgba(183,147,255,.10)"; c.lineWidth = 1;
     for (let u = K * 2; u < 10 * K; u += K * 2) { c.beginPath(); c.moveTo(u, -WALL_H); c.lineTo(u, -70); c.stroke(); }
     c.strokeStyle = "rgba(183,147,255,.22)"; c.beginPath(); c.moveTo(0, -70); c.lineTo(10 * K, -70); c.stroke();
+  });
+  // Walls darken toward the floor; a faint dot wallpaper above a lit wainscot rail.
+  for (const ax of ["i", "j"]) plane(c, ax, 0, (c) => {
+    const g = c.createLinearGradient(0, -WALL_H, 0, 0);
+    g.addColorStop(0, "rgba(8,4,20,0)"); g.addColorStop(0.55, "rgba(8,4,20,0)"); g.addColorStop(1, "rgba(8,4,20,.26)");
+    c.fillStyle = g; c.fillRect(0, -WALL_H, 10 * K, WALL_H);
+    c.fillStyle = "rgba(205,175,255,.055)";
+    for (let y = -WALL_H + 16, row = 0; y < -82; y += 16, row++) for (let u = (row % 2) * 9 + 6; u < 10 * K - 4; u += 18) { c.beginPath(); c.arc(u, y, 1.1, 0, 7); c.fill(); }
+    c.fillStyle = "rgba(255,205,240,.10)"; c.fillRect(0, -73, 10 * K, 2);
+    c.fillStyle = "rgba(8,4,20,.22)"; c.fillRect(0, -69, 10 * K, 2);
   });
   // Wall caps (thickness) + end faces.
   fillPoly(c, [P(0, 10, 0), P(-T, 10, 0), P(-T, 10, WALL_H), P(0, 10, WALL_H)], "#1b1133");
@@ -165,6 +224,9 @@ function drawBack(c, tod, items, G, archive, feed, season, weather) {
     for (const k of [0, 1]) { const [x, y] = P(9.12 + k * 0.2, 7); c.beginPath(); c.moveTo(x - 5, y - 6); c.lineTo(x + 5, y); c.lineTo(x - 5, y + 6); c.lineTo(x - 2, y); c.fill(); }
   });
 
+  // Soft contact shadows under everything that stands on the floor.
+  drawContactShadows(c, items);
+
   // Props hugging the walls (Trinity is always in front of these).
   drawShelf(c, glow, archive);
   if (has("trophy_shelf")) drawTrophies(c, glow);
@@ -192,7 +254,7 @@ function drawWindow(c, L, glow, season, weather) {
     // Frame + sky.
     c.fillStyle = "#1c1236"; rrect(c, u0 - 8, y0 - 8, w + 16, hgt + 16, 10); c.fill();
     c.save(); rrect(c, u0, y0, w, hgt, 6); c.clip();
-    glow((c) => { c.fillStyle = vgrad(c, y0, y1, L.sky); c.fillRect(u0, y0, w, hgt); });
+    glow((c) => { c.fillStyle = vgrad(c, y0, y1, L.sky); c.fillRect(u0, y0, w, hgt); }, 0.3); // a big bright area: bloom it gently
     const r = mul(7);
     if (L.stars) {
       glow((c) => {
@@ -201,7 +263,7 @@ function drawWindow(c, L, glow, season, weather) {
         c.fillStyle = L.sky[0]; c.beginPath(); c.arc(u0 + w * 0.76 + 5, y0 + 22, 10, 0, 7); c.fill();
       });
     } else {
-      glow((c) => { const g = c.createRadialGradient(u0 + w * 0.25, y0 + 34, 2, u0 + w * 0.25, y0 + 34, 40); g.addColorStop(0, "rgba(255,250,235,.95)"); g.addColorStop(1, "rgba(255,250,235,0)"); c.fillStyle = g; c.fillRect(u0, y0, w, hgt); });
+      glow((c) => { const g = c.createRadialGradient(u0 + w * 0.25, y0 + 34, 2, u0 + w * 0.25, y0 + 34, 40); g.addColorStop(0, "rgba(255,250,235,.95)"); g.addColorStop(1, "rgba(255,250,235,0)"); c.fillStyle = g; c.fillRect(u0, y0, w, hgt); }, 0.2);
       c.fillStyle = "rgba(255,255,255,.55)"; for (let k = 0; k < 3; k++) { const x = u0 + 20 + r() * (w - 60), y = y0 + 30 + r() * 30; c.beginPath(); c.ellipse(x, y, 18, 6, 0, 0, 7); c.ellipse(x + 12, y - 4, 12, 6, 0, 0, 7); c.fill(); }
     }
     // Seoul skyline. Lotte World Tower (555 m, Jamsil) anchors it; Namsan keeps
@@ -609,6 +671,82 @@ const SPRITE_PROPS = {
   } },
 };
 
+// Furniture footprints [i0, j0, i1, j1, darkness] for contact shadows. Drawn
+// into the back layer's floor, so free-standing props (baked separately and
+// depth-sorted with Trinity) still have their shadow under them.
+function drawContactShadows(c, items) {
+  const has = (k) => items.includes(k);
+  const F = [[0, 1, 1, 3.5, 0.7], [2, 0, 5, 1, 0.75], [6, 0, 9, 1, 0.75], [0, 7.05, 0.95, 8.95, 0.65]];
+  if (has("kettle")) F.push([9.1, 0.1, 9.9, 0.9, 0.5]);
+  if (has("globe")) F.push([0.25, 3.55, 0.65, 3.95, 0.35]);
+  const PROP_SHADE = { toolbox: 0.45, workbench: 0.35, telescope: 0.22, speaker: 0.5, plant_2: 0.45 };
+  for (const key in SPRITE_PROPS) {
+    const p = PROPS[key]; if (!p || (p.requires && !has(p.requires))) continue;
+    if (key === "toolbox" && has("workbench")) continue;
+    const [i0, j0, i1, j1] = p.rect, m = key === "telescope" ? 0.25 : 0.12;
+    F.push([i0 + m, j0 + m, i1 - m, j1 - m, PROP_SHADE[key] || 0.4]);
+  }
+  const B = ROOM_BOUNDS;
+  soft(c, [B.x0, B.y0, B.x1, B.y1], 7, (s) => {
+    for (const [i0, j0, i1, j1, a] of F) { const e = 0.16; fillPoly(s, [P(i0 - e, j0 - e), P(i1 + e, j0 - e), P(i1 + e, j1 + e), P(i0 - e, j1 + e)], `rgba(6,2,16,${a})`); }
+  });
+}
+
+// Light the room casts on itself: the ceiling strip washing down the walls, the
+// neon, monitor and rig screens spilling onto wall and floor, the lamp's warm
+// pool, the dock and portal glowing on the floor, moonlight at night. Added to
+// the back layer after the tint, scaled by how dark the hour is, so the room
+// reads as lit by its own lamps rather than flatly tinted.
+function drawLights(c, tod, L, items) {
+  const dark = Math.min(1, 0.22 + L.tintA * 2.6); // afternoon .22 → night/sleep 1
+  const awake = tod !== "sleep";
+  c.save(); c.globalCompositeOperation = "lighter";
+  const pool = (i, j, rx, ry, rgb, a) => {
+    const [x, y] = P(i, j);
+    c.save(); c.translate(x, y); c.scale(1, ry / rx);
+    const g = c.createRadialGradient(0, 0, 0, 0, 0, rx); g.addColorStop(0, `rgba(${rgb},${a * dark})`); g.addColorStop(1, `rgba(${rgb},0)`);
+    c.fillStyle = g; c.beginPath(); c.arc(0, 0, rx, 0, 7); c.fill(); c.restore();
+  };
+  const halo = (ax, at, u, y, r, rgb, a) => plane(c, ax, at, (c) => {
+    const g = c.createRadialGradient(u, y, 2, u, y, r); g.addColorStop(0, `rgba(${rgb},${a * dark})`); g.addColorStop(1, `rgba(${rgb},0)`);
+    c.fillStyle = g; c.fillRect(u - r, y - r, r * 2, r * 2);
+  });
+  for (const ax of ["i", "j"]) plane(c, ax, 0, (c) => {
+    const g = c.createLinearGradient(0, -WALL_H, 0, -WALL_H + 120); g.addColorStop(0, `rgba(255,143,200,${0.15 * dark})`); g.addColorStop(1, "rgba(255,143,200,0)");
+    c.fillStyle = g; c.fillRect(0, -WALL_H, 10 * K, 120);
+  });
+  halo("j", 0, 5.5 * K, -178, 96, "255,95,163", 0.32);          // neon bunny
+  pool(5.55, 0.8, 80, 34, "255,95,163", 0.2);                   // …its glow on the floor
+  if (awake) {
+    halo("j", 0.2, 3.4 * K, -150, 120, "110,140,255", 0.2);     // monitor
+    pool(3.5, 1.95, 135, 60, "120,140,255", 0.18);
+    halo("i", 0.02, 8.05 * K, -140, 130, "110,200,255", 0.19);  // rig screens
+    pool(1.6, 8.05, 125, 55, "110,200,255", 0.16);
+  }
+  if (items.includes("desk_lamp") && LAMP_TOD.has(tod)) pool(4.6, 1.8, 135, 60, "255,210,150", 0.26);
+  pool(2.6, 8, 80, 38, "93,208,217", 0.18);                     // charging dock
+  pool(9.25, 7, 70, 34, "255,143,200", 0.15);                   // exit portal
+  c.restore();
+  if (L.stars) drawSunPatch(c, [150, 170, 255, tod === "sleep" ? 0.07 : 0.1]); // moonlight
+}
+
+// Bloom: the emissive list replayed into two small buffers (tight and wide) and
+// added back softly, so screens, neon and lamps glow into the air around them.
+function bloom(c, G, cw, ch, a) {
+  if (!G.length || a <= 0) return;
+  for (const [f, k] of [[1 / 6, 0.55], [1 / 18, 0.6]]) {
+    const w = Math.max(2, Math.ceil(cw * f)), h = Math.max(2, Math.ceil(ch * f));
+    const cv = makeCanvas(w, h), s = cv.getContext("2d");
+    // shadowBlur ignores the transform, so a neon's 12 px blur would smear across
+    // a 1/18-scale buffer. The buffer is the blur here: switch shadows off.
+    try { Object.defineProperty(s, "shadowBlur", { get: () => 0, set() {} }); } catch (e) { /* keep default */ }
+    for (const [m, fn, wt] of G) { s.save(); s.globalAlpha = wt ?? 1; s.setTransform(m.a * f, m.b * f, m.c * f, m.d * f, m.e * f, m.f * f); fn(s); s.restore(); }
+    c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = "lighter"; c.globalAlpha = a * k;
+    c.imageSmoothingEnabled = true; if ("imageSmoothingQuality" in c) c.imageSmoothingQuality = "high";
+    c.drawImage(cv, 0, 0, cw, ch); c.restore();
+  }
+}
+
 // --- baking ---------------------------------------------------------------
 function makeCanvas(w, h) {
   const cv = typeof OffscreenCanvas !== "undefined" ? new OffscreenCanvas(w, h) : Object.assign(document.createElement("canvas"), { width: w, height: h });
@@ -625,19 +763,22 @@ function applyTint(c, L, G, cw, ch) {
   c.restore();
 }
 // Bake region [x0,y0,x1,y1] (design px) at `scale` device px per design px.
-function bake(scale, rect, draw, L) {
+function bake(scale, rect, draw, L, post) {
   const [x0, y0, x1, y1] = rect, w = Math.ceil((x1 - x0) * scale), h = Math.ceil((y1 - y0) * scale);
   const cv = makeCanvas(Math.max(1, w), Math.max(1, h)), c = cv.getContext("2d"), G = [];
   c.setTransform(scale, 0, 0, scale, -x0 * scale, -y0 * scale);
   draw(c, G);
   applyTint(c, L, G, w, h);
+  if (post) post(c, G, w, h);
+  bloom(c, G, w, h, L.bloom ?? 0.3);
   return { canvas: cv, x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
 }
 
 export function bakeRoom({ scale, tod, items, archive, feed, season, weather }) {
   const L = TOD[tod] || TOD.afternoon;
   const b = ROOM_BOUNDS;
-  const back = bake(scale, [b.x0, b.y0, b.x1, b.y1], (c, G) => drawBack(c, tod, items, G, archive, feed, season, weather), L);
+  const back = bake(scale, [b.x0, b.y0, b.x1, b.y1], (c, G) => drawBack(c, tod, items, G, archive, feed, season, weather), L,
+    (c) => drawLights(c, tod, L, items));
   const props = [];
   for (const key in SPRITE_PROPS) {
     const p = PROPS[key]; if (!p || (p.requires && !items.includes(p.requires))) continue;
@@ -655,7 +796,7 @@ export function bakeRoom({ scale, tod, items, archive, feed, season, weather }) 
 }
 
 // Moving details, drawn every frame in design coords (camera transform set).
-export function drawLive(c, t, room, state, agents) {
+export function drawLive(c, t, room, state, agents, calm) {
   const L = room.L;
   if (state.kst) drawClockHands(c, state.kst.h, state.kst.mi);
   // Desk lamp lift: a warm pool that eases in while she is actually working
@@ -707,12 +848,12 @@ export function drawLive(c, t, room, state, agents) {
     c.restore();
   }
   if (agents && agents.length) drawAgents(c, t, agents);
-  drawWeather(c, t, state.weather);
+  drawWeather(c, t, state.weather, calm);
 }
 
 // Weather on the glass. Clipped to the window, drawn in the window's own plane
 // so the streaks lie on the pane rather than floating in the room.
-function drawWeather(c, t, code) {
+function drawWeather(c, t, code, calm) {
   if (!code || code === "clear" || code === "cloud") return;
   const w = WIN.u1 - WIN.u0, h = WIN.y1 - WIN.y0;
   c.save();
@@ -726,7 +867,7 @@ function drawWeather(c, t, code) {
         c.moveTo(x, y); c.lineTo(x - 2.4, y + 9);
       }
       c.stroke();
-      if (code === "storm") {
+      if (code === "storm" && !calm) { // no lightning flash under reduced motion
         const ph = (t * 0.23) % 1, f = ph < 0.05 ? 1 - ph / 0.05 : 0;
         if (f > 0) { c.fillStyle = `rgba(206,224,255,${0.38 * f})`; c.fillRect(WIN.u0, WIN.y0, w, h); }
       }

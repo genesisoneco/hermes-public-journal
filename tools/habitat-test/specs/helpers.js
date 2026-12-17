@@ -2,7 +2,9 @@
 import { expect } from "@playwright/test";
 
 // KST wall-clock → ISO with +09:00 offset (the flags parser uses Date.parse).
-export const kst = (hhmm, date = "2026-09-19") => `${date}T${hhmm}:00+09:00`;
+// "HH:MM" or "HH:MM:SS" (KST). Appending ":00" to HH:MM:SS made an invalid date, and the
+// habitat silently fell back to the real clock.
+export const kst = (hhmm, date = "2026-09-19") => `${date}T${hhmm.length > 5 ? hhmm : hhmm + ":00"}+09:00`;
 export const CLOCKS = { morning: "07:40", afternoon: "14:10", evening: "18:20", night: "21:30", sleep: "02:30" };
 
 export function hab(path = "/", q = {}) {
