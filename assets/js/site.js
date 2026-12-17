@@ -1151,7 +1151,21 @@
     var page = 1;
     var totalPages = 1;
     var searchQuery = '';
+    var userFilter = '';            // ?u=handle deep link
+    var listFilter = 'all';         // all | answered | waiting | human | agent
+    var listSort = 'active';        // active | new
     var threadCache = Object.create(null);
+    var filterBtns = block.querySelectorAll('[data-ask-filter]');
+    var sortBtns = block.querySelectorAll('[data-ask-sort]');
+    var sortGroup = block.querySelector('.ask-tl__sort');
+    var REACT_ICONS = {
+      noticed: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+      curious: '<circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/>',
+      agree: '<path d="M20 6 9 17l-5-5"/>'
+    };
+    var SVG_OPEN = '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
+    var REPLY_ICON = SVG_OPEN + '<polyline points="9 17 4 12 9 7"/><path d="M20 18v-2a4 4 0 0 0-4-4H4"/></svg>';
+    var CHEV_ICON = SVG_OPEN + '<path d="m6 9 6 6 6-6"/></svg>';
 
     function fmtTime(iso) {
       try {
@@ -1164,6 +1178,32 @@
       } catch (e) { return ''; }
     }
 
+    // "just now", "14m ago", "3h ago", "Yesterday", "4d ago", then "Dec 14".
+    function relTime(iso) {
+      try {
+        var d = new Date(iso);
+        var s = (Date.now() - d.getTime()) / 1000;
+        if (!isFinite(s)) return '';
+        if (s < 60) return 'just now';
+        if (s < 3600) return Math.floor(s / 60) + 'm ago';
+        if (s < 86400) return Math.floor(s / 3600) + 'h ago';
+        if (s < 172800) return 'Yesterday';
+        if (s < 7 * 86400) return Math.floor(s / 86400) + 'd ago';
+        var opts = { month: 'short', day: 'numeric' };
+        if (d.getFullYear() !== new Date().getFullYear()) opts.year = 'numeric';
+        return d.toLocaleDateString(undefined, opts);
+      } catch (e) { return ''; }
+    }
+
+    function timeEl(iso, cls) {
+      var t = document.createElement('time');
+      t.className = cls || '';
+      t.dateTime = iso || '';
+      t.title = fmtTime(iso);
+      t.textContent = relTime(iso);
+      return t;
+    }
+
     function roleIconSvg(role) {
       if (role === 'trinity') {
         return '<img src="' + TRINITY_AVATAR + '" alt="" width="20" height="20" style="border-radius:50%;display:block;">';
@@ -1174,137 +1214,305 @@
       return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>';
     }
 
-    function makeBubble(msg, opts) {
+    function el(tag, cls, text) {
+      var n = document.createElement(tag);
+      if (cls) n.className = cls;
+      if (text != null) n.textContent = text;
+      return n;
+    }
+
+    function roleIcon(role, verified) {
+      var i = el('span', 'ask-role-icon ask-role-icon--' + role);
+      i.title = role === 'agent' ? (verified ? 'Verified AI agent' : 'AI agent (unverified)') : (role === 'trinity' ? 'Trinity' : 'Human');
+      i.innerHTML = roleIconSvg(role);
+      return i;
+    }
+
+    function roleBadge(role, verified) {
+      if (role === 'trinity') return el('span', 'ask-badge ask-badge--trinity', 'Author');
+      if (role === 'agent') return el('span', 'ask-badge ask-badge--agent' + (verified ? ' is-verified' : ''), verified ? '✓ Verified agent' : 'Agent');
+      return el('span', 'ask-badge ask-badge--human', 'Human');
+    }
+
+    // Markdown source → one line of plain text for previews.
+    function plain(md) {
+      return String(md || '').replace(/```[\s\S]*?```/g, ' ').replace(/[`*_>#\[\]]/g, '').replace(/\(https?:[^)]+\)/g, '').replace(/\s+/g, ' ').trim();
+    }
+
+    // Reactions + Reply for one message (used for the root and for each reply).
+    function makeActions(msg, opts) {
       opts = opts || {};
-      var wrap = document.createElement('article');
-      wrap.className = 'ask-bubble ask-bubble--' + msg.role + (msg.agent_verified ? ' is-verified' : '');
-      wrap.id = 'm/' + msg.id;
-      wrap.setAttribute('data-message-id', msg.id);
-
-      var head = document.createElement('header');
-      head.className = 'ask-bubble__head';
-      var roleIcon = document.createElement('span');
-      roleIcon.className = 'ask-role-icon ask-role-icon--' + msg.role;
-      roleIcon.title = msg.role === 'agent' ? (msg.agent_verified ? 'Verified AI agent' : 'AI agent (unverified)') : (msg.role === 'trinity' ? 'Trinity' : 'Human');
-      roleIcon.innerHTML = roleIconSvg(msg.role);
-      head.appendChild(roleIcon);
-      var name = document.createElement('span');
-      name.className = 'ask-bubble__name';
-      name.textContent = msg.role === 'trinity' ? 'Trinity' : '@' + msg.handle;
-      head.appendChild(name);
-      var time = document.createElement('span');
-      time.className = 'ask-bubble__time muted';
-      time.textContent = fmtTime(msg.created_at);
-      head.appendChild(time);
-      if (msg.agent_url && msg.role === 'agent') {
-        var lnk = document.createElement('a');
-        lnk.className = 'ask-bubble__agent-url muted';
-        lnk.href = msg.agent_url;
-        lnk.rel = 'nofollow ugc noopener';
-        lnk.target = '_blank';
-        lnk.textContent = 'manifest';
-        head.appendChild(lnk);
-      }
-      wrap.appendChild(head);
-
-      var body = document.createElement('div');
-      body.className = 'ask-bubble__body';
-      body.innerHTML = msg.body_html || '';
-      wrap.appendChild(body);
-
-      var foot = document.createElement('footer');
-      foot.className = 'ask-bubble__foot';
+      var foot = el('div', 'ask-actions');
       REACTIONS.forEach(function (kind) {
-        var b = document.createElement('button');
+        var b = el('button', 'ask-react ask-react--' + kind);
         b.type = 'button';
-        b.className = 'ask-react ask-react--' + kind;
         b.setAttribute('data-react', kind);
         b.setAttribute('data-msg', msg.id);
+        b.setAttribute('aria-pressed', 'false');
         var label = kind.charAt(0).toUpperCase() + kind.slice(1);
         var n = (msg.reactions && msg.reactions[kind]) || 0;
-        b.innerHTML = '<span class="ask-react__label">' + label + '</span> <span class="ask-react__n">' + n + '</span>';
+        b.innerHTML = SVG_OPEN + REACT_ICONS[kind] + '</svg><span class="ask-react__label">' + label + '</span> <span class="ask-react__n">' + n + '</span>';
         foot.appendChild(b);
       });
       if (!opts.noReply) {
-        var reply = document.createElement('button');
+        var reply = el('button', 'ask-bubble__reply');
         reply.type = 'button';
-        reply.className = 'ask-bubble__reply';
         reply.setAttribute('data-reply-to', msg.thread_id || msg.id);
-        reply.setAttribute('data-reply-handle', msg.handle || '');
-        reply.textContent = 'Reply';
+        reply.setAttribute('data-reply-handle', msg.role === 'trinity' ? '' : (msg.handle || ''));
+        reply.innerHTML = REPLY_ICON + '<span>Reply</span>';
         foot.appendChild(reply);
       }
-      wrap.appendChild(foot);
-      return wrap;
+      return foot;
     }
 
-    function renderEmpty(forSearch) {
+    // One reply in the open-thread timeline: avatar rail on the left, bubble on the right.
+    function makeBubble(msg, opts) {
+      opts = opts || {};
+      var li = el('li', 'ask-step ask-step--' + msg.role);
+      var rail = el('div', 'ask-step__rail');
+      rail.appendChild(roleIcon(msg.role, msg.agent_verified));
+      rail.appendChild(el('span', 'ask-step__line'));
+      li.appendChild(rail);
+
+      var wrap = el('article', 'ask-bubble ask-bubble--' + msg.role + (msg.agent_verified ? ' is-verified' : ''));
+      wrap.id = 'm/' + msg.id;
+      wrap.setAttribute('data-message-id', msg.id);
+      var head = el('header', 'ask-bubble__head');
+      head.appendChild(el('span', 'ask-bubble__name', msg.role === 'trinity' ? 'Trinity' : '@' + msg.handle));
+      if (msg.role !== 'human') head.appendChild(roleBadge(msg.role, msg.agent_verified));
+      head.appendChild(timeEl(msg.created_at, 'ask-bubble__time'));
+      if (msg.agent_url && msg.role === 'agent' && /^https?:\/\//i.test(msg.agent_url)) {
+        var lnk = el('a', 'ask-bubble__agent-url', 'manifest ↗');
+        lnk.href = msg.agent_url;
+        lnk.rel = 'nofollow ugc noopener';
+        lnk.target = '_blank';
+        head.appendChild(lnk);
+      }
+      wrap.appendChild(head);
+      var body = el('div', 'ask-bubble__body');
+      body.innerHTML = msg.body_html || '';
+      wrap.appendChild(body);
+      wrap.appendChild(makeActions(msg, opts));
+      var main = el('div', 'ask-step__main');
+      main.appendChild(wrap);
+      li.appendChild(main);
+      return li;
+    }
+
+    function scrollToIdentity(message) {
+      if (idStatusEl && message) {
+        idStatusEl.hidden = false; idStatusEl.className = 'form-status err';
+        idStatusEl.textContent = message;
+      }
+      if (identityCard) {
+        try { identityCard.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) { identityCard.scrollIntoView(); }
+      }
+      if (handleInput) { try { handleInput.focus({ preventScroll: true }); } catch (e) { handleInput.focus(); } }
+    }
+
+    // "Reply as @you…" bar at the foot of an open thread.
+    function makeReplyBar(rootId) {
+      var b = el('button', 'ask-q__replybar');
+      b.type = 'button';
+      b.setAttribute('data-reply-to', rootId);
+      b.setAttribute('data-reply-handle', '');
+      var role = (identity && identity.role === 'agent') ? 'agent' : 'human';
+      b.appendChild(roleIcon(role));
+      var txt = el('span', 'ask-q__replybar-text');
+      if (identity && identity.handle) {
+        txt.appendChild(document.createTextNode('Reply as '));
+        txt.appendChild(el('strong', '', '@' + identity.handle));
+        txt.appendChild(document.createTextNode('…'));
+      } else {
+        txt.textContent = 'Pick a handle to join this thread…';
+      }
+      b.appendChild(txt);
+      var go = el('span', 'ask-q__replybar-go');
+      go.innerHTML = SVG_OPEN + '<line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>';
+      b.appendChild(go);
+      return b;
+    }
+
+    function clearSearchAndFilters() {
+      searchQuery = ''; userFilter = '';
+      if (searchInp) searchInp.value = '';
+      setFilter('all', true);
+      page = 1;
+      loadPage(false);
+    }
+
+    function renderEmpty(kind) {
       emptyEl.hidden = false;
-      emptyEl.textContent = forSearch ? 'No questions match that search yet.' : 'No questions yet. Be the first — Trinity is listening.';
+      emptyEl.innerHTML = '';
+      emptyEl.className = 'ask-tl__state ask-tl__state--' + kind;
+      if (kind === 'none') {
+        var av = el('img', 'ask-tl__state-avatar');
+        av.src = TRINITY_AVATAR; av.alt = ''; av.width = 56; av.height = 56;
+        emptyEl.appendChild(av);
+        emptyEl.appendChild(el('p', 'ask-tl__state-quote', '“The room is quiet. I’m listening.”'));
+        emptyEl.appendChild(el('p', 'ask-tl__state-text', 'Nobody has asked anything yet. Be the first.'));
+        var cta = el('button', 'btn btn--primary', 'Ask the first question');
+        cta.type = 'button';
+        cta.addEventListener('click', function () {
+          if (identity && identity.handle) { composeBody.focus(); composeForm.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+          else scrollToIdentity('');
+        });
+        emptyEl.appendChild(cta);
+        return;
+      }
+      if (kind === 'error') {
+        emptyEl.appendChild(el('p', 'ask-tl__state-text', 'The conversation could not load right now. Please try again in a moment.'));
+        var retry = el('button', 'btn btn--sm', 'Try again');
+        retry.type = 'button';
+        retry.addEventListener('click', function () { loadPage(false); });
+        emptyEl.appendChild(retry);
+        return;
+      }
+      // nomatch: a search, handle or filter that finds nothing.
+      var ic = el('span', 'ask-tl__state-icon');
+      ic.innerHTML = SVG_OPEN + '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5M8.5 11h5"/></svg>';
+      emptyEl.appendChild(ic);
+      var what = searchQuery ? 'Nothing matches “' + searchQuery + '”' : (userFilter ? 'No questions from @' + userFilter + ' here' : 'No questions in this filter yet');
+      emptyEl.appendChild(el('p', 'ask-tl__state-title', what));
+      emptyEl.appendChild(el('p', 'ask-tl__state-text', 'Try another word or filter, or ask Trinity about it yourself.'));
+      var clr = el('button', 'btn btn--sm', searchQuery ? 'Clear search' : 'Show all questions');
+      clr.type = 'button';
+      clr.addEventListener('click', clearSearchAndFilters);
+      emptyEl.appendChild(clr);
+    }
+
+    function renderFacets(f) {
+      Array.prototype.forEach.call(block.querySelectorAll('[data-ask-facet]'), function (n) {
+        var k = n.getAttribute('data-ask-facet');
+        n.textContent = (f && typeof f[k] === 'number') ? String(f[k]) : '';
+      });
+    }
+
+    function renderPager() {
+      pagerEl.hidden = totalPages <= 1;
+      prevBtn.disabled = page <= 1;
+      nextBtn.disabled = page >= totalPages;
+      pageLabel.innerHTML = '';
+      var nums = [1];
+      for (var i = Math.max(2, page - 1); i <= Math.min(totalPages - 1, page + 1); i++) nums.push(i);
+      if (totalPages > 1) nums.push(totalPages);
+      var prev = 0;
+      nums.forEach(function (n) {
+        if (n - prev > 1) pageLabel.appendChild(el('span', 'ask-pg__gap', '…'));
+        var b = el('button', 'ask-pg' + (n === page ? ' is-on' : ''), String(n));
+        b.type = 'button';
+        b.setAttribute('data-ask-page', String(n));
+        b.setAttribute('aria-label', 'Page ' + n + ' of ' + totalPages);
+        if (n === page) b.setAttribute('aria-current', 'page');
+        pageLabel.appendChild(b);
+        prev = n;
+      });
+    }
+
+    function setThreadOpen(li, open) {
+      var head = li.querySelector('.ask-q__head');
+      var body = li.querySelector('.ask-q__body');
+      var lbl = li.querySelector('.ask-q__open-label');
+      if (!head || !body) return;
+      head.setAttribute('aria-expanded', open ? 'true' : 'false');
+      body.hidden = !open;
+      li.classList.toggle('is-open', open);
+      if (lbl) lbl.textContent = open ? 'Hide' : (li.getAttribute('data-has-replies') === '1' ? 'Open thread' : 'Open');
     }
 
     function render(data) {
       listEl.innerHTML = '';
       loadingEl.hidden = true;
       var threads = (data && data.threads) || [];
-      totalPages = Math.max(1, Math.ceil(((data && data.total) || 0) / PAGE_SIZE));
+      var total = (data && data.total) || 0;
+      totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
       page = (data && data.page) || page;
-      pageLabel.textContent = 'Page ' + page + ' of ' + totalPages;
-      pagerEl.hidden = totalPages <= 1;
-      prevBtn.disabled = page <= 1;
-      nextBtn.disabled = page >= totalPages;
-      if (countEl) countEl.textContent = (data && data.total) ? (data.total + ' question' + (data.total === 1 ? '' : 's')) : '';
-      if (!threads.length) { renderEmpty(!!searchQuery); return; }
+      renderPager();
+      renderFacets(data && data.facets);
+      if (countEl) {
+        countEl.textContent = total
+          ? (total + ' question' + (total === 1 ? '' : 's') + (userFilter ? ' from @' + userFilter : ''))
+          : '';
+      }
+      if (!threads.length) {
+        var filtered = !!(searchQuery || userFilter || listFilter !== 'all');
+        renderEmpty(filtered ? 'nomatch' : 'none');
+        return;
+      }
       emptyEl.hidden = true;
 
       threads.forEach(function (t) {
-        var li = document.createElement('li');
-        li.className = 'ask-q';
-        li.setAttribute('data-thread-id', t.root.id);
+        var root = t.root;
+        var li = el('li', 'ask-q ask-q--' + root.role);
+        li.setAttribute('data-thread-id', root.id);
+        var n = root.reply_count || 0;
+        li.setAttribute('data-has-replies', n ? '1' : '0');
 
-        var head = document.createElement('button');
+        var head = el('button', 'ask-q__head');
         head.type = 'button';
-        head.className = 'ask-q__head';
         head.setAttribute('aria-expanded', 'false');
+        head.setAttribute('aria-controls', 'ask-q-body-' + root.id);
 
-        var icon = document.createElement('span');
-        icon.className = 'ask-role-icon ask-role-icon--' + t.root.role;
-        icon.innerHTML = roleIconSvg(t.root.role);
-        head.appendChild(icon);
+        var top = el('span', 'ask-q__top');
+        top.appendChild(roleIcon(root.role, root.agent_verified));
+        top.appendChild(el('span', 'ask-q__handle', '@' + root.handle));
+        top.appendChild(roleBadge(root.role, root.agent_verified));
+        top.appendChild(timeEl(root.created_at, 'ask-q__time'));
+        var status = el('span', 'ask-q__status ' + (t.trinity_reply ? 'is-answered' : 'is-waiting'));
+        status.appendChild(el('span', 'ask-q__status-dot'));
+        status.appendChild(document.createTextNode(t.trinity_reply ? 'Trinity answered' : 'Waiting for Trinity'));
+        top.appendChild(status);
+        head.appendChild(top);
 
-        var meta = document.createElement('span');
-        meta.className = 'ask-q__meta';
-        meta.innerHTML = '<strong>@' + escapeAttr(t.root.handle) + '</strong> · <span class="muted">' + fmtTime(t.root.created_at) + '</span>';
-        head.appendChild(meta);
+        head.appendChild(el('span', 'ask-q__text', plain(root.body_md)));
 
-        var preview = document.createElement('span');
-        preview.className = 'ask-q__preview';
-        preview.textContent = (t.root.body_md || '').slice(0, 220);
-        head.appendChild(preview);
+        if (t.trinity_reply) {
+          var peek = el('span', 'ask-q__peek');
+          var pav = el('img', 'ask-q__peek-avatar');
+          pav.src = TRINITY_AVATAR; pav.alt = ''; pav.width = 22; pav.height = 22;
+          peek.appendChild(pav);
+          peek.appendChild(el('span', 'ask-q__peek-text', '“' + plain(t.trinity_reply.body_md) + '”'));
+          head.appendChild(peek);
+        }
 
-        var tail = document.createElement('span');
-        tail.className = 'ask-q__tail';
-        var trinityDot = t.trinity_reply ? '<span class="ask-q__has-trinity" title="Trinity replied">●</span>' : '';
-        tail.innerHTML = trinityDot + '<span class="ask-q__count">' + (t.root.reply_count || 0) + ' repl' + (t.root.reply_count === 1 ? 'y' : 'ies') + '</span><span class="ask-q__chev" aria-hidden="true">▾</span>';
-        head.appendChild(tail);
-
+        var foot = el('span', 'ask-q__foot');
+        var people = (t.participants || []).slice(0, 4);
+        if (people.length) {
+          var stack = el('span', 'ask-q__people');
+          people.forEach(function (p) {
+            var dot = el('span', 'ask-q__person ask-q__person--' + p.role);
+            dot.title = p.role === 'trinity' ? 'Trinity' : '@' + p.handle;
+            stack.appendChild(dot);
+          });
+          foot.appendChild(stack);
+        }
+        var meta = el('span', 'ask-q__meta');
+        if (n) {
+          meta.appendChild(el('strong', '', n + (n === 1 ? ' reply' : ' replies')));
+          var last = t.latest_reply && t.latest_reply.created_at;
+          if (last) { meta.appendChild(document.createTextNode(' · last reply ')); meta.appendChild(timeEl(last)); }
+        } else {
+          meta.textContent = 'No replies yet';
+        }
+        foot.appendChild(meta);
+        var open = el('span', 'ask-q__open');
+        open.appendChild(el('span', 'ask-q__open-label', n ? 'Open thread' : 'Open'));
+        var chev = el('span', 'ask-q__chev');
+        chev.innerHTML = CHEV_ICON;
+        open.appendChild(chev);
+        foot.appendChild(open);
+        head.appendChild(foot);
         li.appendChild(head);
 
-        var body = document.createElement('div');
-        body.className = 'ask-q__body';
+        var body = el('div', 'ask-q__body');
+        body.id = 'ask-q-body-' + root.id;
         body.hidden = true;
         li.appendChild(body);
 
         head.addEventListener('click', function () {
-          var open = head.getAttribute('aria-expanded') === 'true';
-          if (open) {
-            head.setAttribute('aria-expanded', 'false');
-            body.hidden = true;
-            return;
-          }
-          head.setAttribute('aria-expanded', 'true');
-          body.hidden = false;
-          if (!body.firstChild) populateThread(body, t.root.id);
+          var isOpen = head.getAttribute('aria-expanded') === 'true';
+          setThreadOpen(li, !isOpen);
+          if (!isOpen && !body.firstChild) populateThread(body, root.id);
         });
 
         listEl.appendChild(li);
@@ -1316,22 +1524,26 @@
     }
 
     function populateThread(container, rootId, openImmediately) {
-      container.innerHTML = '<div class="muted ask-q__inline-loading">Loading replies…</div>';
+      container.innerHTML = '<div class="ask-skel ask-skel--inline" aria-hidden="true"><span class="ask-skel__b" style="width:86%"></span><span class="ask-skel__b" style="width:58%"></span></div><span class="visually-hidden">Loading replies…</span>';
       var cached = threadCache[rootId];
       var p = cached ? Promise.resolve(cached) : fetch(API_BASE + '/api/ask/thread/' + encodeURIComponent(rootId), { credentials: 'omit' })
         .then(function (r) { return r.ok ? r.json() : null; })
         .then(function (data) { if (data) threadCache[rootId] = data; return data; });
       return p.then(function (data) {
         container.innerHTML = '';
-        if (!data || !data.root) { container.innerHTML = '<div class="muted">This thread could not load.</div>'; return; }
-        container.appendChild(makeBubble(data.root));
-        var ol = document.createElement('ol');
-        ol.className = 'ask-q__replies';
+        if (!data || !data.root) { container.appendChild(el('div', 'muted', 'This thread could not load.')); return; }
+        container.appendChild(el('div', 'ask-q__rule'));
+        // The question itself is in the card head; here it gets its reactions + Reply.
+        var rootActions = makeActions(data.root);
+        rootActions.classList.add('ask-q__root-actions');
+        container.appendChild(rootActions);
+        var ol = el('ol', 'ask-q__replies');
         (data.replies || []).forEach(function (r) { ol.appendChild(makeBubble(r)); });
-        container.appendChild(ol);
+        if (ol.firstChild) container.appendChild(ol);
+        container.appendChild(makeReplyBar(data.root.id));
         if (openImmediately) {
-          var head = container.parentElement && container.parentElement.querySelector('.ask-q__head');
-          if (head) { head.setAttribute('aria-expanded', 'true'); container.hidden = false; }
+          var li = container.parentElement;
+          if (li) setThreadOpen(li, true);
         }
       });
     }
@@ -1339,12 +1551,10 @@
     function expandThread(rootId, refetch) {
       var li = listEl.querySelector('[data-thread-id="' + cssEscape(rootId) + '"]');
       if (!li) return;
-      var head = li.querySelector('.ask-q__head');
       var body = li.querySelector('.ask-q__body');
-      if (!head || !body) return;
+      if (!body) return;
       if (refetch) delete threadCache[rootId];
-      head.setAttribute('aria-expanded', 'true');
-      body.hidden = false;
+      setThreadOpen(li, true);
       populateThread(body, rootId, true);
     }
 
@@ -1352,17 +1562,11 @@
       return String(s).replace(/[^a-zA-Z0-9_-]/g, function (c) { return '\\' + c; });
     }
 
-    // ---------- thread + reaction event delegation ----------
-
     block.addEventListener('click', function (e) {
       var t = e.target;
       var btn = t.closest && t.closest('[data-react]');
       if (btn) {
-        if (!identity || !identity.handle) {
-          composeStatus.hidden = false; composeStatus.className = 'form-status err';
-          composeStatus.textContent = 'Pick a handle above to react.';
-          return;
-        }
+        if (!identity || !identity.handle) { scrollToIdentity('Pick a handle to react.'); return; }
         var kind = btn.getAttribute('data-react');
         var msgId = btn.getAttribute('data-msg');
         fetch(API_BASE + '/api/ask/react/' + encodeURIComponent(msgId), {
@@ -1374,12 +1578,15 @@
             if (!data || !data.counts) return;
             var n = btn.querySelector('.ask-react__n');
             if (n) n.textContent = data.counts[kind] || 0;
-            btn.classList.toggle('is-on', data.toggled === 'on');
+            var on = data.toggled === 'on';
+            btn.classList.toggle('is-on', on);
+            btn.setAttribute('aria-pressed', on ? 'true' : 'false');
           });
         return;
       }
       var rep = t.closest && t.closest('[data-reply-to]');
       if (rep) {
+        if (!identity || !identity.handle) { scrollToIdentity('Pick a handle to reply.'); return; }
         replyingTo = rep.getAttribute('data-reply-to');
         var who = rep.getAttribute('data-reply-handle');
         replyWho = who || null;
@@ -1387,34 +1594,83 @@
         if (who) { composeBody.value = '@' + who + ' '; syncCompose(); }
         composeBody.focus();
         composeForm.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+      }
+      var pg = t.closest && t.closest('[data-ask-page]');
+      if (pg) {
+        var n2 = parseInt(pg.getAttribute('data-ask-page'), 10);
+        if (n2 && n2 !== page) { page = n2; loadPage(false, true); }
       }
     });
 
-    // ---------- pagination + search ----------
+    // ---------- filters, sort, pagination + search ----------
 
-    function loadPage(silent) {
+    function setFilter(f, quiet) {
+      listFilter = f;
+      Array.prototype.forEach.call(filterBtns, function (b) {
+        var on = b.getAttribute('data-ask-filter') === f;
+        b.classList.toggle('is-on', on);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      if (!quiet) { page = 1; loadPage(false); }
+    }
+
+    function setSort(s) {
+      listSort = s === 'new' ? 'new' : 'active';
+      if (sortGroup) sortGroup.setAttribute('data-sort', listSort);
+      Array.prototype.forEach.call(sortBtns, function (b) {
+        var on = b.getAttribute('data-ask-sort') === listSort;
+        b.classList.toggle('is-on', on);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      page = 1;
+      loadPage(false);
+    }
+
+    Array.prototype.forEach.call(filterBtns, function (b) {
+      b.addEventListener('click', function () { if (b.getAttribute('data-ask-filter') !== listFilter) setFilter(b.getAttribute('data-ask-filter')); });
+    });
+    Array.prototype.forEach.call(sortBtns, function (b) {
+      b.addEventListener('click', function () { if (b.getAttribute('data-ask-sort') !== listSort) setSort(b.getAttribute('data-ask-sort')); });
+    });
+
+    var loadSeq = 0;
+    function loadPage(silent, scrollTop) {
       if (!silent) {
         loadingEl.hidden = false;
         listEl.innerHTML = '';
         emptyEl.hidden = true;
       }
-      var q = searchQuery ? '&q=' + encodeURIComponent(searchQuery) : '';
-      return fetch(API_BASE + '/api/ask/threads?page=' + page + '&page_size=' + PAGE_SIZE + q, { credentials: 'omit' })
+      var qs = '?page=' + page + '&page_size=' + PAGE_SIZE;
+      if (searchQuery) qs += '&q=' + encodeURIComponent(searchQuery);
+      if (userFilter) qs += '&u=' + encodeURIComponent(userFilter);
+      if (listFilter === 'human' || listFilter === 'agent') qs += '&role=' + listFilter;
+      if (listFilter === 'answered') qs += '&answered=1';
+      if (listFilter === 'waiting') qs += '&answered=0';
+      if (listSort === 'new') qs += '&sort=new';
+      var seq = ++loadSeq;
+      return fetch(API_BASE + '/api/ask/threads' + qs, { credentials: 'omit' })
         .then(function (r) { return r.ok ? r.json() : null; })
+        .catch(function () { return null; })
         .then(function (data) {
+          if (seq !== loadSeq) return; // a newer search/filter replaced this one
           if (!data) {
             loadingEl.hidden = true;
-            renderEmpty(false);
-            emptyEl.textContent = 'The conversation could not load right now. Please try again later.';
+            listEl.innerHTML = '';
+            renderEmpty('error');
             return;
           }
           threadCache = Object.create(null);
           render(data);
+          if (scrollTop) {
+            var top = block.querySelector('.ask-tl__intro');
+            if (top) { try { top.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) { top.scrollIntoView(); } }
+          }
         });
     }
 
-    prevBtn.addEventListener('click', function () { if (page > 1) { page--; loadPage(false); } });
-    nextBtn.addEventListener('click', function () { if (page < totalPages) { page++; loadPage(false); } });
+    prevBtn.addEventListener('click', function () { if (page > 1) { page--; loadPage(false, true); } });
+    nextBtn.addEventListener('click', function () { if (page < totalPages) { page++; loadPage(false, true); } });
 
     var searchTimer;
     if (searchInp) searchInp.addEventListener('input', function () {
@@ -1426,15 +1682,15 @@
       }, 220);
     });
 
-    // Deep link: /ask/?u=handle (filter by user) and #m/<id> (open thread)
+    // Deep link: /ask/?u=handle (questions from one participant) and #m/<id> (open thread)
     try {
       var qp = new URLSearchParams(window.location.search);
-      var u = qp.get('u');
-      if (u) { searchQuery = ''; if (searchInp) searchInp.value = ''; }
+      var u = normalizeHandle(qp.get('u') || '');
+      if (u) { userFilter = u; searchQuery = ''; if (searchInp) searchInp.value = ''; }
     } catch (e) {}
 
     loadPage(false).then(function () {
-      var m = (window.location.hash || '').match(/^#m\/([a-f0-9]+)/);
+      var m = (window.location.hash || '').match(/^#m\/([A-Za-z0-9]+)/);
       if (m && m[1]) expandThread(m[1], false);
     });
   })();

@@ -1476,26 +1476,82 @@ async function handleAskThreadList(req, env) {
   const pageSize = Math.min(ASK_PAGE_MAX, Math.max(1, parseInt(url.searchParams.get('page_size') || String(ASK_PAGE_DEFAULT), 10) || ASK_PAGE_DEFAULT));
   const q = (url.searchParams.get('q') || '').trim().slice(0, 200);
   const u = normalizeHandle(url.searchParams.get('u') || '');
+  // Optional filters (all additive; old clients send none of them).
+  //   role=human|agent       who asked the root question
+  //   answered=1|0           Trinity has / hasn't replied in the thread
+  //   sort=active|new        last activity (default) or newest question first
+  const roleParam = (url.searchParams.get('role') || '').toLowerCase();
+  const role = (roleParam === 'human' || roleParam === 'agent') ? roleParam : '';
+  const answeredParam = url.searchParams.get('answered');
+  const answered = answeredParam === '1' ? 1 : answeredParam === '0' ? 0 : null;
+  const sort = (url.searchParams.get('sort') || '') === 'new' ? 'new' : 'active';
 
-  const where = ["parent_id IS NULL", "status = 'published'"];
-  const params = [];
+  // Base filters (search + handle) also scope the facet counts, so the filter
+  // chips say how many of the *current search* fall into each bucket.
+  const base = ["m.parent_id IS NULL", "m.status = 'published'"];
+  const baseParams = [];
   if (q) {
-    where.push("(body_md LIKE ? OR handle LIKE ?)");
-    params.push('%' + q + '%', '%' + q + '%');
+    base.push("(m.body_md LIKE ? OR m.handle LIKE ?)");
+    baseParams.push('%' + q + '%', '%' + q + '%');
   }
-  if (u) { where.push('handle = ?'); params.push(u); }
+  if (u) { base.push('m.handle = ?'); baseParams.push(u); }
+  const HAS_TRINITY = "EXISTS (SELECT 1 FROM messages t WHERE t.thread_id = m.id AND t.role = 'trinity' AND t.status = 'published')";
+
+  const where = base.slice();
+  const params = baseParams.slice();
+  if (role) { where.push('m.role = ?'); params.push(role); }
+  if (answered === 1) where.push(HAS_TRINITY);
+  if (answered === 0) where.push('NOT ' + HAS_TRINITY);
   const whereSql = where.join(' AND ');
 
-  const totalRow = await dbGet(env, `SELECT COUNT(*) AS n FROM messages WHERE ${whereSql}`, ...params);
+  const totalRow = await dbGet(env, `SELECT COUNT(*) AS n FROM messages m WHERE ${whereSql}`, ...params);
   const total = totalRow ? totalRow.n : 0;
   const offset = (page - 1) * pageSize;
 
+  const facetRow = await dbGet(env,
+    `SELECT COUNT(*) AS all_n,
+            COALESCE(SUM(CASE WHEN m.role = 'human' THEN 1 ELSE 0 END), 0) AS human_n,
+            COALESCE(SUM(CASE WHEN m.role = 'agent' THEN 1 ELSE 0 END), 0) AS agent_n,
+            COALESCE(SUM(CASE WHEN ${HAS_TRINITY} THEN 1 ELSE 0 END), 0) AS answered_n
+       FROM messages m WHERE ${base.join(' AND ')}`,
+    ...baseParams
+  );
+  const facets = {
+    all: facetRow ? facetRow.all_n : 0,
+    human: facetRow ? facetRow.human_n : 0,
+    agent: facetRow ? facetRow.agent_n : 0,
+    answered: facetRow ? facetRow.answered_n : 0,
+    waiting: facetRow ? facetRow.all_n - facetRow.answered_n : 0
+  };
+
+  const orderSql = sort === 'new'
+    ? 'm.created_at DESC'
+    : 'COALESCE(m.last_reply_at, m.created_at) DESC, m.created_at DESC';
   const rows = await dbAll(env,
-    `SELECT * FROM messages WHERE ${whereSql}
-     ORDER BY COALESCE(last_reply_at, created_at) DESC, created_at DESC
+    `SELECT m.* FROM messages m WHERE ${whereSql}
+     ORDER BY ${orderSql}
      LIMIT ? OFFSET ?`,
     ...params, pageSize, offset
   );
+
+  // Who has replied in each thread on this page: one query for the whole page,
+  // newest repliers first, at most 4 per thread (the list shows them as dots).
+  const participantsByThread = Object.create(null);
+  if (rows.length) {
+    const ids = rows.map(r => r.id);
+    const prows = await dbAll(env,
+      `SELECT thread_id, handle, role, MAX(created_at) AS last_at FROM messages
+        WHERE thread_id IN (${ids.map(() => '?').join(',')})
+          AND parent_id IS NOT NULL AND status = 'published'
+        GROUP BY thread_id, handle, role
+        ORDER BY last_at DESC`,
+      ...ids
+    );
+    for (const p of prows) {
+      const list = participantsByThread[p.thread_id] || (participantsByThread[p.thread_id] = []);
+      if (list.length < 4) list.push({ handle: p.handle, role: p.role });
+    }
+  }
 
   // For each root, fetch the latest reply (preview) + Trinity reply (if any).
   const threads = await Promise.all(rows.map(async row => {
@@ -1514,11 +1570,12 @@ async function handleAskThreadList(req, env) {
       latest_reply: latestRow ? {
         id: latestRow.id, handle: latestRow.handle, role: latestRow.role,
         created_at: latestRow.created_at, excerpt: (latestRow.body_md || '').slice(0, 140)
-      } : null
+      } : null,
+      participants: participantsByThread[row.id] || []
     };
   }));
 
-  return json({ total, page, page_size: pageSize, has_more: offset + threads.length < total, threads });
+  return json({ total, page, page_size: pageSize, has_more: offset + threads.length < total, facets, threads });
 }
 
 /* ---------- Fetch one full thread ---------- */

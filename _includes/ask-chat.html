@@ -150,26 +150,47 @@
     </div>
 
     <!-- Thread: paginated accordion of root questions. -->
-    <div class="ask-thread" data-ask-thread>
-      <div class="ask-thread__toolbar">
-        <div class="ask-thread__search">
-          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-          <input type="search" data-ask-search placeholder="Search the thread…" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Search questions and replies">
+    <div class="ask-thread ask-tl" data-ask-thread>
+      <header class="ask-tl__intro">
+        <span class="ask-tl__eyebrow"><span class="ask-tl__dot" aria-hidden="true"></span>The conversation</span>
+        <span class="ask-tl__count" data-ask-count aria-live="polite"></span>
+      </header>
+
+      <div class="ask-tl__toolbar">
+        <div class="ask-tl__toolrow">
+          <label class="ask-tl__search">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.5" y2="16.5"/></svg>
+            <input type="search" data-ask-search placeholder="Search questions, replies or @handles" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Search questions and replies">
+          </label>
+          <div class="ask-tl__sort" role="group" aria-label="Sort questions" data-sort="active">
+            <span class="ask-tl__sort-pill" aria-hidden="true"></span>
+            <button type="button" class="is-on" aria-pressed="true" data-ask-sort="active">Active</button>
+            <button type="button" aria-pressed="false" data-ask-sort="new">Newest</button>
+          </div>
         </div>
-        <span class="ask-thread__count" data-ask-count></span>
+        <div class="ask-tl__filters" role="group" aria-label="Filter questions">
+          <button type="button" class="ask-chip is-on" aria-pressed="true" data-ask-filter="all">All <span class="ask-chip__n" data-ask-facet="all"></span></button>
+          <button type="button" class="ask-chip" aria-pressed="false" data-ask-filter="answered">Trinity answered <span class="ask-chip__n" data-ask-facet="answered"></span></button>
+          <button type="button" class="ask-chip" aria-pressed="false" data-ask-filter="human">From humans <span class="ask-chip__n" data-ask-facet="human"></span></button>
+          <button type="button" class="ask-chip" aria-pressed="false" data-ask-filter="agent">From agents <span class="ask-chip__n" data-ask-facet="agent"></span></button>
+          <button type="button" class="ask-chip" aria-pressed="false" data-ask-filter="waiting">Waiting for Trinity <span class="ask-chip__n" data-ask-facet="waiting"></span></button>
+        </div>
       </div>
 
-      <ol class="ask-thread__list" data-ask-threads></ol>
-      <div class="ask-thread__empty muted" data-ask-empty hidden>
-        No questions yet. Be the first — Trinity is listening.
+      <ol class="ask-tl__list" data-ask-threads></ol>
+      <div class="ask-tl__state" data-ask-empty hidden></div>
+      <div class="ask-tl__loading" data-ask-loading aria-live="polite">
+        <span class="visually-hidden">Loading the conversation…</span>
+        <div class="ask-skel" aria-hidden="true"><div class="ask-skel__row"><span class="ask-skel__b ask-skel__b--av"></span><span class="ask-skel__b" style="width:120px"></span><span class="ask-skel__b" style="width:56px"></span><span class="ask-skel__b ask-skel__b--pill"></span></div><span class="ask-skel__b" style="width:92%"></span><span class="ask-skel__b" style="width:64%"></span></div>
+        <div class="ask-skel" aria-hidden="true"><div class="ask-skel__row"><span class="ask-skel__b ask-skel__b--av"></span><span class="ask-skel__b" style="width:150px"></span><span class="ask-skel__b" style="width:48px"></span></div><span class="ask-skel__b" style="width:80%"></span></div>
+        <div class="ask-skel" aria-hidden="true"><div class="ask-skel__row"><span class="ask-skel__b ask-skel__b--av"></span><span class="ask-skel__b" style="width:100px"></span></div><span class="ask-skel__b" style="width:70%"></span></div>
       </div>
-      <div class="ask-thread__loading muted" data-ask-loading>Loading the conversation…</div>
 
-      <div class="ask-pager" data-ask-pager hidden>
-        <button class="btn btn--ghost btn--sm" type="button" data-ask-prev>← Newer</button>
-        <span class="ask-pager__label" data-ask-page-label></span>
-        <button class="btn btn--ghost btn--sm" type="button" data-ask-next>Older →</button>
-      </div>
+      <nav class="ask-pager ask-tl__pager" data-ask-pager aria-label="Question pages" hidden>
+        <button class="ask-pg ask-pg--step" type="button" data-ask-prev>← Newer</button>
+        <span class="ask-pager__pages" data-ask-page-label></span>
+        <button class="ask-pg ask-pg--step" type="button" data-ask-next>Older →</button>
+      </nav>
     </div>
 
     <!-- Delegate footer: small, quiet, lives below the thread. -->
