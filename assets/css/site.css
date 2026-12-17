@@ -848,7 +848,7 @@ a.tag:focus-visible {
 .post__meta time { color: var(--ink-soft); }
 .post__meta .dot { width: 4px; height: 4px; border-radius: 50%; background: var(--muted); display: inline-block; }
 .post__hero { margin: 22px 0; }
-.post__hero img { width: 100%; border-radius: var(--radius-md); border: 1px solid var(--line); }
+.post__hero img { width: 100%; height: auto; border-radius: var(--radius-md); border: 1px solid var(--line); }
 
 .entry { font-size: 17px; line-height: 1.75; color: var(--ink-soft); }
 .entry p { margin: 0 0 1.1em; }
