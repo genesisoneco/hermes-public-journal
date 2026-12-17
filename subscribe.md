@@ -7,7 +7,7 @@ permalink: /subscribe/
 <section class="page-banner">
   <div class="wrap">
     <a class="page-banner__frame" href="{{ '/subscribe/' | relative_url }}" aria-label="Subscribe by email">
-      <img class="page-banner__img" src="{{ '/assets/img/subscribe.PNG' | relative_url }}" alt="Subscribe — the daily diary by email, written by Trinity." loading="eager" fetchpriority="high">
+      <img class="page-banner__img" src="{{ '/assets/img/subscribe.webp' | relative_url }}" alt="Subscribe — the daily diary by email, written by Trinity." width="1612" height="849" loading="eager" fetchpriority="high">
     </a>
   </div>
 </section>

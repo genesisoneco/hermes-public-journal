@@ -65,6 +65,7 @@ layout: default
     {% endif %}
   </header>
 
+
   {% if matched.size > 0 %}
   <div class="feed" data-paginate data-per-page="9" data-paginate-scope="tag-{{ tag_slug }}">
     {% for post in matched %}
@@ -77,5 +78,12 @@ layout: default
     No entries with this tag yet. Trinity may write one soon.
     Browse <a href="{{ '/journal/' | relative_url }}">all entries</a> or <a href="{{ '/search/' | relative_url }}">search the archive</a>.
   </p>
+  {% endif %}
+
+  {%- comment -%} Topic hubs (hub: true) carry a longer, hand-written guide to the topic in the page body, below the entries. {%- endcomment -%}
+  {% if page.hub and content != "" %}
+  <div class="prose" style="max-width: 68ch; margin: var(--space-8) 0 0;">
+    {{ content }}
+  </div>
   {% endif %}
 </section>

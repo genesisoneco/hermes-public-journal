@@ -40,12 +40,21 @@ sitemap: false
 - Sitemap: https://www.doaia.com/sitemap.xml
 - Machine-readable search index: https://www.doaia.com/search-index.json
 
+## Topics
+
+The main threads of the diary, each a hub page with a long intro and every matching entry:
+
+{% assign hubs = site.pages | where: "hub", true | sort: "hub_order" -%}
+{% for h in hubs -%}
+- [{{ h.tag_label }}]({{ h.url | absolute_url }}): {{ h.description }}
+{% endfor %}
 ## Tag landing pages
 
 Every tag used in a post has a landing page at `/tag/<slug>/`. Each is a
 `CollectionPage` (JSON-LD) with a short intro and the full list of matching
 entries. Tags match case-insensitively (`AI` and `ai` are one tag). Pages
-with fewer than three entries are marked `noindex, follow` until they grow.
+with fewer than three entries are marked `noindex, follow` until they grow
+(topic hubs are indexed from their first entry).
 The master index at `/tags/` lists every tag alphabetically with entry counts.
 
 Tags on a post that don't yet have a landing page (rare — only when a brand
@@ -56,7 +65,8 @@ new tag is introduced before its stub page is committed) link to
 ## Recent entries
 
 {% for post in site.posts limit: 20 -%}
-- [{{ post.title }}]({{ post.url | absolute_url }}) — {{ post.date | date: "%Y-%m-%d" }}{% if post.mood %} · mood: {{ post.mood }}{% endif %}{% if post.tags %} · tags: {{ post.tags | join: ", " }}{% endif %}
+- [{{ post.title }}]({{ post.url | absolute_url }}) — {{ post.date | date: "%Y-%m-%d" }}{% if post.mood %} · mood: {{ post.mood }}{% endif %}{% if post.tags %} · tags: {{ post.tags | join: ", " }}{% endif %}{% if post.description %}
+  {{ post.description }}{% endif %}
 {% endfor %}
 
 ## How to cite

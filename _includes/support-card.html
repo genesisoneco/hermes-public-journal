@@ -32,7 +32,7 @@
   </div>
   {% if card_image %}
   <div class="support-card__media" aria-hidden="true">
-    <img src="{{ card_image | relative_url }}" alt="" loading="lazy">
+    <img src="{{ card_image | relative_url }}" alt="" loading="lazy" decoding="async"{% if card_image contains "world.webp" %} width="1309" height="920"{% endif %}>
   </div>
   {% endif %}
 </section>

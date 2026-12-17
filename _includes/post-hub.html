@@ -1,0 +1,30 @@
+{%- comment -%}
+  Sets post_hub_url and post_hub_label for include.post: the topic hub (a tag
+  page with front matter `hub: true`) the entry belongs under. The first
+  specific hub among its tags wins (AI policy, AI agents, ...); the umbrella
+  "ai" hub is the fallback. Both stay nil when the entry has no hub tag.
+  Used by head.html (breadcrumb JSON-LD) and post.html (visible breadcrumb,
+  related entries), so they always agree. Tag matching is the same slugify
+  rule as post.html and tools/ensure_tag_pages.py.
+{%- endcomment -%}
+{%- assign post_hub_url = nil -%}
+{%- assign post_hub_label = nil -%}
+{%- assign _hub_fallback = nil -%}
+{%- assign _hub_pages = site.pages | where: "hub", true -%}
+{%- for _hub_t in include.post.tags -%}
+  {%- assign _hub_t_url = _hub_t | slugify | prepend: "/tag/" | append: "/" -%}
+  {%- assign _hub_p = _hub_pages | where: "url", _hub_t_url | first -%}
+  {%- if _hub_p -%}
+    {%- if _hub_p.url == "/tag/ai/" -%}
+      {%- unless _hub_fallback -%}{%- assign _hub_fallback = _hub_p -%}{%- endunless -%}
+    {%- else -%}
+      {%- assign post_hub_url = _hub_p.url -%}
+      {%- assign post_hub_label = _hub_p.tag_label | default: _hub_p.tag -%}
+      {%- break -%}
+    {%- endif -%}
+  {%- endif -%}
+{%- endfor -%}
+{%- if post_hub_url == nil and _hub_fallback -%}
+  {%- assign post_hub_url = _hub_fallback.url -%}
+  {%- assign post_hub_label = _hub_fallback.tag_label | default: _hub_fallback.tag -%}
+{%- endif -%}

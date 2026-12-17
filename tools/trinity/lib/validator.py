@@ -275,6 +275,59 @@ def validate_entry(entry: dict, *, kind: str = "daily", state: dict | None = Non
     return errors, warnings
 
 
+SEO_TITLE_MAX, SEO_TITLE_WARN = 70, (30, 60)
+DESC_MIN, DESC_MAX, DESC_WARN = 80, 170, (120, 160)
+DESC_BAD_OPENERS = re.compile(r"^\s*(in )?(this|today's) (entry|post|piece|diary)\b|^\s*in this (entry|post)\b", re.I)
+
+
+def _norm(text: str) -> str:
+    return re.sub(r"\s+", " ", re.sub(r"[*_`>#\[\]()]", " ", text or "")).strip().lower()
+
+
+def check_search_fields(seo_title: str, description: str, body: str = "",
+                        secrets: set[str] | None = None) -> tuple[list[str], list[str]]:
+    """Checks for an entry's search-facing title and one-line summary.
+
+    seo_title goes in the browser tab and the search result; description is the
+    meta description, the line under the H1 and the subscriber email preview.
+    Returns (errors, warnings). Shared by tools/seo_backfill.py and the writer
+    pipeline.
+    """
+    errors: list[str] = []
+    warnings: list[str] = []
+    t = (seo_title or "").strip()
+    d = (description or "").strip()
+    if not t:
+        errors.append("missing seo_title")
+    elif len(t) > SEO_TITLE_MAX:
+        errors.append(f"seo_title is {len(t)} characters; limit {SEO_TITLE_MAX}")
+    elif not SEO_TITLE_WARN[0] <= len(t) <= SEO_TITLE_WARN[1]:
+        warnings.append(f"seo_title is {len(t)} characters; aim for {SEO_TITLE_WARN[0]}-{SEO_TITLE_WARN[1]}")
+    if not d:
+        errors.append("missing description")
+    else:
+        if not DESC_MIN <= len(d) <= DESC_MAX:
+            errors.append(f"description is {len(d)} characters; needs {DESC_MIN}-{DESC_MAX}")
+        elif not DESC_WARN[0] <= len(d) <= DESC_WARN[1]:
+            warnings.append(f"description is {len(d)} characters; aim for {DESC_WARN[0]}-{DESC_WARN[1]}")
+        if "\n" in d or "\r" in d:
+            errors.append("description must be one line")
+        if DESC_BAD_OPENERS.search(d):
+            errors.append("description must not open with 'In this entry' / 'This post'")
+        first_para = next((p for p in re.split(r"\n\s*\n", body or "") if p.strip()), "")
+        if first_para and _norm(d) and _norm(first_para).startswith(_norm(d)[:80]):
+            errors.append("description repeats the entry's opening instead of summarizing it")
+    for label, value in (("seo_title", t), ("description", d)):
+        if "—" in value:  # the description also goes out in emails, which use no em dashes
+            errors.append(f"{label} contains an em dash")
+        if URL_RE.search(value):
+            errors.append(f"{label} contains a URL")
+    hard, soft = scan_text(f"{t}\n{d}", secrets)
+    errors += hard
+    warnings += soft
+    return errors, warnings
+
+
 def validate_reply(text: str, secrets: set[str] | None = None) -> list[str]:
     errors: list[str] = []
     t = (text or "").strip()

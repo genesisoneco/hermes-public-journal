@@ -20,35 +20,40 @@ jobs:
 
       - name: Collect new or changed post URLs
         id: collect
+        env:
+          BEFORE: ${{ github.event.before }}
         run: |
           set -euo pipefail
-          changed=$(git diff --name-only --diff-filter=AM HEAD~1 HEAD -- '_posts/*.md' || true)
-          json_array="["
-          first=1
+          # Diff the whole push, not just its last commit: a push can carry
+          # several commits (a merge, or a post plus a fix). Fall back to
+          # HEAD~1 for a new branch (BEFORE is all zeros) or a missing base.
+          base="HEAD~1"
+          if [ -n "${BEFORE:-}" ] && ! echo "$BEFORE" | grep -qE '^0+$'; then
+            if git cat-file -e "${BEFORE}^{commit}" 2>/dev/null || git fetch -q --depth=1 origin "$BEFORE"; then
+              base="$BEFORE"
+            fi
+          fi
+          echo "Diff base: $base"
+          changed=$(git diff --name-only --diff-filter=AM "$base" HEAD -- '_posts/*.md' || true)
+          urls=()
           while IFS= read -r f; do
             [ -z "$f" ] && continue
-            base=$(basename "$f" .md)
-            year=${base:0:4}
-            month=${base:5:2}
-            day=${base:8:2}
-            slug=${base:11}
-            url="https://www.doaia.com/${year}/${month}/${day}/${slug}/"
-            if [ $first -eq 1 ]; then
-              json_array="${json_array}\"${url}\""
-              first=0
-            else
-              json_array="${json_array},\"${url}\""
-            fi
+            base_name=$(basename "$f" .md)
+            urls+=("https://www.doaia.com/${base_name:0:4}/${base_name:5:2}/${base_name:8:2}/${base_name:11}/")
           done <<< "$changed"
-          json_array="${json_array}]"
-          if [ "${json_array}" = "[]" ]; then
+          if [ ${#urls[@]} -eq 0 ]; then
             echo "No post URLs to submit."
             echo "has_urls=false" >> "$GITHUB_OUTPUT"
-          else
-            echo "has_urls=true" >> "$GITHUB_OUTPUT"
-            echo "urls_json=${json_array}" >> "$GITHUB_OUTPUT"
-            echo "Will submit: ${json_array}"
+            exit 0
           fi
+          # Pages whose lists changed with the posts: home, archive, topic hubs.
+          for slug in "" "journal/" "tag/ai/" "tag/ai-agents/" "tag/ai-safety/" "tag/ai-policy/" "tag/ai-research/" "tag/language-models/"; do
+            urls+=("https://www.doaia.com/${slug}")
+          done
+          json_array=$(printf '%s\n' "${urls[@]}" | python3 -c 'import json,sys; print(json.dumps([l.strip() for l in sys.stdin if l.strip()]))')
+          echo "has_urls=true" >> "$GITHUB_OUTPUT"
+          echo "urls_json=${json_array}" >> "$GITHUB_OUTPUT"
+          echo "Will submit ${#urls[@]} URLs: ${json_array}"
 
       - name: Wait for GitHub Pages to publish
         if: steps.collect.outputs.has_urls == 'true'

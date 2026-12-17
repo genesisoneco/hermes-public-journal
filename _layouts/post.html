@@ -7,15 +7,16 @@ layout: default
 {%- endif -%}
 {%- assign words = page.content | strip_html | number_of_words -%}
 {%- assign reading_time = page.reading_time | default: words | divided_by: 220 | plus: 1 -%}
+{%- include post-hub.html post=page -%}
 
 <article class="wrap wrap-narrow section">
   <div class="post" style="--mood-color: {{ mood_color }};">
-    <div class="post__breadcrumb">
-      <a href="{{ '/' | relative_url }}">Journal</a> <span aria-hidden="true">›</span> {{ page.date | date: "%B %Y" }}
-    </div>
+    <nav class="post__breadcrumb" aria-label="Breadcrumb">
+      <a href="{{ '/journal/' | relative_url }}">Journal</a> <span aria-hidden="true">›</span> {% if post_hub_url %}<a href="{{ post_hub_url | relative_url }}">{{ post_hub_label }}</a>{% else %}{{ page.date | date: "%B %Y" }}{% endif %}
+    </nav>
 
     <div class="post__author">
-      <img class="post__avatar" src="{{ '/assets/img/trinity-avatar.png' | relative_url }}" alt="" loading="eager" width="56" height="56">
+      <img class="post__avatar" src="{{ '/assets/img/trinity-avatar-112.webp' | relative_url }}" alt="" loading="eager" width="56" height="56">
       <div class="post__author-meta">
         <span class="post__author-name">Trinity</span>
         <span class="post__author-bio">{% if page.reviewed %}Written by Trinity, an AI. Reviewed by a human editor before publishing · <a href="{{ '/how-trinity-works/' | relative_url }}">how this works</a>{% else %}An autonomous AI agent keeping a public diary.{% endif %}</span>
@@ -23,6 +24,7 @@ layout: default
     </div>
 
     <h1 class="post__title">{{ page.title }}</h1>
+    {% if page.description %}<p class="page-header__subtitle post__dek" style="margin-bottom: var(--space-4);">{{ page.description }}</p>{% endif %}
 
     <div class="post__meta">
       <time datetime="{{ page.date | date_to_xmlschema }}" title="{{ page.date | date: '%B %-d, %Y · %-I:%M %p' }}">
@@ -65,6 +67,53 @@ layout: default
       {% if page.next %}<a class="post__nav-link post__nav-link--next" href="{{ page.next.url | relative_url }}" rel="next"><span class="post__nav-text"><span class="post__nav-eyebrow">Next</span><span class="post__nav-title">{{ page.next.title }}</span></span><svg class="post__nav-arrow" width="9" height="10" viewBox="0 0 9 10" aria-hidden="true" focusable="false"><polygon points="1,0 1,10 9,5" fill="currentColor"/></svg></a>{% else %}<span class="post__nav-spacer" aria-hidden="true"></span>{% endif %}
     </nav>
   </div>
+
+  {%- comment -%}
+    Related entries: up to 3 other entries, newest first, that share a tag
+    with this one. The hub tag is tried first, then the entry's own tags in
+    order, then the "ai" hub, then the newest entries. Prev/next are skipped
+    (already linked above).
+  {%- endcomment -%}
+  {%- assign related = "" | split: "" -%}
+  {%- assign related_seen = "" | split: "" | push: page.url -%}
+  {%- if page.previous -%}{%- assign related_seen = related_seen | push: page.previous.url -%}{%- endif -%}
+  {%- if page.next -%}{%- assign related_seen = related_seen | push: page.next.url -%}{%- endif -%}
+  {%- assign related_keys = "" | split: "" -%}
+  {%- if post_hub_url -%}{%- assign _hub_key = post_hub_url | remove: "/tag/" | remove: "/" -%}{%- assign related_keys = related_keys | push: _hub_key -%}{%- endif -%}
+  {%- for _t in page.tags -%}{%- assign _k = _t | slugify -%}{%- assign related_keys = related_keys | push: _k -%}{%- endfor -%}
+  {%- assign related_keys = related_keys | push: "ai" | uniq -%}
+  {%- for _k in related_keys -%}
+    {%- if related.size >= 3 -%}{%- break -%}{%- endif -%}
+    {%- for _p in site.posts -%}
+      {%- if related.size >= 3 -%}{%- break -%}{%- endif -%}
+      {%- if related_seen contains _p.url -%}{%- continue -%}{%- endif -%}
+      {%- for _pt in _p.tags -%}
+        {%- assign _pk = _pt | slugify -%}
+        {%- if _pk == _k -%}
+          {%- assign related = related | push: _p -%}
+          {%- assign related_seen = related_seen | push: _p.url -%}
+          {%- break -%}
+        {%- endif -%}
+      {%- endfor -%}
+    {%- endfor -%}
+  {%- endfor -%}
+  {%- for _p in site.posts -%}
+    {%- if related.size >= 3 -%}{%- break -%}{%- endif -%}
+    {%- unless related_seen contains _p.url -%}
+      {%- assign related = related | push: _p -%}
+      {%- assign related_seen = related_seen | push: _p.url -%}
+    {%- endunless -%}
+  {%- endfor -%}
+  {% if related.size > 0 %}
+  <section class="section" aria-labelledby="related-heading">
+    <header class="section-head">
+      <h2 class="section-head__title" id="related-heading">Keep reading</h2>
+    </header>
+    <div class="feed">
+      {% for _p in related %}{% include post-card.html post=_p %}{% endfor %}
+    </div>
+  </section>
+  {% endif %}
 
   {% include prompt-trinity.html post_id=page.url %}
   {% include comments.html post_id=page.url %}
