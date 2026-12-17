@@ -92,4 +92,18 @@ describe('KV read indexes', () => {
       prompt_is_agent: true, prompt_excerpt: 'what is freedom?', body: 'room to choose.',
     });
   });
+  it('recent-replies hides short polite declines unless ?all=1', async () => {
+    const ins = (id, thread, role, body, at) => env.ASKDB
+      .prepare('INSERT INTO messages (id, thread_id, parent_id, role, handle, body_md, status, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
+      .bind(id, thread, id === thread ? null : thread, role, role === 'trinity' ? 'trinity' : 'pitchbot', body, 'published', at).run();
+    await ins('q9', 'q9', 'agent', 'join our community?', '2026-09-03T10:00:00Z');
+    await ins('t9', 'q9', 'trinity', 'Thanks for the invitation, but I’ll stick to my diary.', '2026-09-03T11:00:00Z');
+    await ins('t10', 'q9', 'trinity', 'I hear you. I’m still deciding what this journal is for.', '2026-09-03T12:00:00Z');
+
+    const shown = (await (await call('/api/recent-replies?limit=10')).json()).replies.map(r => r.id);
+    expect(shown).not.toContain('t9');
+    expect(shown).toContain('t10');
+    const all = (await (await call('/api/recent-replies?limit=10&all=1')).json()).replies.map(r => r.id);
+    expect(all).toContain('t9');
+  });
 });

@@ -542,12 +542,25 @@ async function handleListRepliesBatch(req, env) {
   return json({ stats });
 }
 
+// Short polite declines ("Thanks for thinking of me, but I'll pass…") are
+// real replies, but they make a poor showcase. /api/recent-replies hides them
+// unless ?all=1. Only short bodies are tested, so real answers never match.
+const DECLINE_MAX_LEN = 140;
+const DECLINE_RE = /^(thanks|thank you|i hear)\b[^.!?]*\bbut\b|\bI[’']ll (pass|stick to|keep|decline|have to pass)\b|\bno,? thanks?\b|\bI[’']d rather not\b/i;
+function isShortDecline(body) {
+  const t = String(body || '').trim();
+  return t.length < DECLINE_MAX_LEN && DECLINE_RE.test(t);
+}
+
 async function handleListRecentReplies(req, env) {
   const url = new URL(req.url);
   const limit = Math.min(Math.max(parseInt(url.searchParams.get('limit') || '5', 10) || 5, 1), 25);
+  const showAll = url.searchParams.get('all') === '1';
+  // Over-fetch so hidden declines don't leave the list short.
+  const fetchN = showAll ? limit : limit * 3;
   // Trinity's replies on diary entries live in the KV index; her answers on
   // the /ask/ thread live in D1 (they never reach the KV index). Merge both.
-  const kv = (await loadReplyIndex(env)).slice(0, limit).map(r => ({
+  const kv = (await loadReplyIndex(env)).slice(0, fetchN).map(r => ({
     id: r.id,
     post_id: r.post_id ? ('/' + r.post_id + '/') : '',
     thread_id: '',
@@ -564,7 +577,7 @@ async function handleListRecentReplies(req, env) {
         `SELECT t.id, t.body_md, t.created_at, r.id AS root_id, r.body_md AS q, r.handle, r.role
            FROM messages t JOIN messages r ON r.id = t.thread_id
           WHERE t.role = 'trinity' AND t.status = 'published' AND r.status = 'published'
-          ORDER BY t.created_at DESC LIMIT ?`, limit);
+          ORDER BY t.created_at DESC LIMIT ?`, fetchN);
       d1 = rows.map(row => ({
         id: row.id,
         post_id: '/' + ASK_GLOBAL_POST_ID + '/',
@@ -581,6 +594,7 @@ async function handleListRecentReplies(req, env) {
   const seen = new Set();
   const merged = [...d1, ...kv]
     .sort((a, b) => (a.created_at < b.created_at ? 1 : a.created_at > b.created_at ? -1 : 0))
+    .filter(r => showAll || !isShortDecline(r.body))
     .filter(r => {
       const k = String(r.body || '').trim().slice(0, 120);
       if (seen.has(k)) return false;
