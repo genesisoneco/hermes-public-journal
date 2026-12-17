@@ -96,6 +96,13 @@ function plane(c, axis, at, fn) {
   fn(c); c.restore();
 }
 
+// Occluders recorded while a layer bakes: the silhouette of every box, in the
+// order drawn. A glow re-lit after the tint must not shine through furniture
+// drawn in front of it (the baseboard strip behind the desks used to), so each
+// glow remembers how many occluders existed when it was drawn, and the replay
+// erases the ones that came later. Null outside a bake, so replays add none.
+let OCC = null;
+const occMark = () => (OCC ? OCC.length : 0);
 // Iso box with its three visible faces. Colours: top, jFace (front-left), iFace (front-right).
 function box(c, i0, j0, i1, j1, z0, z1, top, jf, if_, edge) {
   // Side faces are lit from above: a touch lighter under the lip, ~20% darker at
@@ -119,6 +126,7 @@ function box(c, i0, j0, i1, j1, z0, z1, top, jf, if_, edge) {
     c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.lineTo(d[0], d[1]);
     const b0 = P(i1, j1, z0); c.moveTo(b[0], b[1]); c.lineTo(b0[0], b0[1]); c.stroke();
   }
+  if (OCC) OCC.push([c.getTransform(), [P(i0, j1, z0), P(i1, j1, z0), P(i1, j0, z0), P(i1, j0, z1), P(i0, j0, z1), P(i0, j1, z1)]]);
 }
 // Iso ellipse for a circle of radius r (tiles) at (i,j,z).
 function isoEllipse(c, i, j, z, r) { const [x, y] = P(i, j, z); c.beginPath(); c.ellipse(x, y, r * TW * Math.SQRT2, r * TH * Math.SQRT2, 0, 0, Math.PI * 2); }
@@ -128,7 +136,7 @@ function isoEllipse(c, i, j, z, r) { const [x, y] = P(i, j, z); c.beginPath(); c
 function drawBack(c, tod, items, G, archive, feed, season, weather) {
   const L = TOD[tod] || TOD.afternoon;
   // glow(fn, w): draw an emissive bit now, re-light it after the tint, and bloom it at weight w.
-  const glow = (fn, w = 1) => { fn(c); G.push([c.getTransform(), fn, w]); };
+  const glow = (fn, w = 1) => { fn(c); G.push([c.getTransform(), fn, w, occMark()]); };
   const has = (k) => items.includes(k);
 
   // Floor slab (the diorama block) — a soft drop shadow, then its front faces.
@@ -730,9 +738,34 @@ function drawLights(c, tod, L, items) {
   if (L.stars) drawSunPatch(c, [150, 170, 255, tod === "sleep" ? 0.07 : 0.1]); // moonlight
 }
 
+// Replay the emissive list onto `s` (transforms scaled by f), each glow drawn at
+// alpha(weight), clipped so it never lands on an occluder drawn after it. Clips
+// intersect, so "everything but box k" for each later box leaves the room minus
+// their union. Drawn straight onto `s`, so additive ("lighter") glows still add
+// to what is under them. Glows sharing a mark share one clip set.
+function replayGlows(s, G, occ, f, alpha) {
+  const X = (m) => s.setTransform(m.a * f, m.b * f, m.c * f, m.d * f, m.e * f, m.f * f);
+  const n = occ ? occ.length : 0;
+  for (let k = 0; k < G.length;) {
+    const mark = G[k][3] || 0;
+    s.save();
+    for (let q = mark; q < n; q++) {
+      const [m, pts] = occ[q]; X(m);
+      s.beginPath(); s.rect(-1e5, -1e5, 2e5, 2e5);
+      s.moveTo(pts[0][0], pts[0][1]); for (let v = 1; v < pts.length; v++) s.lineTo(pts[v][0], pts[v][1]); s.closePath();
+      s.clip("evenodd");
+    }
+    for (; k < G.length && (G[k][3] || 0) === mark; k++) {
+      const [m, fn, wt] = G[k];
+      s.save(); s.globalAlpha *= alpha(wt ?? 1); X(m); fn(s); s.restore();
+    }
+    s.restore();
+  }
+}
+
 // Bloom: the emissive list replayed into two small buffers (tight and wide) and
 // added back softly, so screens, neon and lamps glow into the air around them.
-function bloom(c, G, cw, ch, a) {
+function bloom(c, G, occ, cw, ch, a) {
   if (!G.length || a <= 0) return;
   for (const [f, k] of [[1 / 6, 0.55], [1 / 18, 0.6]]) {
     const w = Math.max(2, Math.ceil(cw * f)), h = Math.max(2, Math.ceil(ch * f));
@@ -740,7 +773,7 @@ function bloom(c, G, cw, ch, a) {
     // shadowBlur ignores the transform, so a neon's 12 px blur would smear across
     // a 1/18-scale buffer. The buffer is the blur here: switch shadows off.
     try { Object.defineProperty(s, "shadowBlur", { get: () => 0, set() {} }); } catch (e) { /* keep default */ }
-    for (const [m, fn, wt] of G) { s.save(); s.globalAlpha = wt ?? 1; s.setTransform(m.a * f, m.b * f, m.c * f, m.d * f, m.e * f, m.f * f); fn(s); s.restore(); }
+    replayGlows(s, G, occ, f, (wt) => wt);
     c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = "lighter"; c.globalAlpha = a * k;
     c.imageSmoothingEnabled = true; if ("imageSmoothingQuality" in c) c.imageSmoothingQuality = "high";
     c.drawImage(cv, 0, 0, cw, ch); c.restore();
@@ -752,14 +785,14 @@ function makeCanvas(w, h) {
   const cv = typeof OffscreenCanvas !== "undefined" ? new OffscreenCanvas(w, h) : Object.assign(document.createElement("canvas"), { width: w, height: h });
   return cv;
 }
-function applyTint(c, L, G, cw, ch) {
+function applyTint(c, L, G, occ, cw, ch) {
   if (L.tintA > 0) {
     c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = "source-atop";
     c.fillStyle = `rgba(${L.tint[0]},${L.tint[1]},${L.tint[2]},${L.tintA})`; c.fillRect(0, 0, cw, ch); c.restore();
   }
-  // Re-light emissive bits over the tint.
+  // Re-light emissive bits over the tint, minus the furniture in front of them.
   c.save(); c.globalAlpha = L.glow * Math.min(1, L.tintA * 2.4 + 0.15);
-  for (const [m, fn] of G) { c.setTransform(m); fn(c); }
+  replayGlows(c, G, occ, 1, () => 1);
   c.restore();
 }
 // Bake region [x0,y0,x1,y1] (design px) at `scale` device px per design px.
@@ -767,10 +800,11 @@ function bake(scale, rect, draw, L, post) {
   const [x0, y0, x1, y1] = rect, w = Math.ceil((x1 - x0) * scale), h = Math.ceil((y1 - y0) * scale);
   const cv = makeCanvas(Math.max(1, w), Math.max(1, h)), c = cv.getContext("2d"), G = [];
   c.setTransform(scale, 0, 0, scale, -x0 * scale, -y0 * scale);
-  draw(c, G);
-  applyTint(c, L, G, w, h);
+  OCC = []; let occ;
+  try { draw(c, G); } finally { occ = OCC; OCC = null; }
+  applyTint(c, L, G, occ, w, h);
   if (post) post(c, G, w, h);
-  bloom(c, G, w, h, L.bloom ?? 0.3);
+  bloom(c, G, occ, w, h, L.bloom ?? 0.3);
   return { canvas: cv, x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
 }
 
@@ -787,7 +821,7 @@ export function bakeRoom({ scale, tod, items, archive, feed, season, weather }) 
     const pts = [P(i0, j0), P(i1, j0), P(i1, j1), P(i0, j1)];
     const xs = pts.map((q) => q[0]), ys = pts.map((q) => q[1]);
     const rect = [Math.min(...xs) - 90, Math.min(...ys) - def.h - 40, Math.max(...xs) + 90, Math.max(...ys) + 30];
-    const img = bake(scale, rect, (c, G) => def.draw(c, (fn) => { fn(c); G.push([c.getTransform(), fn]); }), L);
+    const img = bake(scale, rect, (c, G) => def.draw(c, (fn) => { fn(c); G.push([c.getTransform(), fn, 1, occMark()]); }), L);
     props.push({ key, rect: p.rect, img });
   }
   // `lampOn` lets drawLive() lift the desk when she sits down without needing

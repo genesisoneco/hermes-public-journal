@@ -104,20 +104,23 @@ test.describe("desktop 1280", () => {
   test("clockrate=30: no position jumps while she's standing (60 s offline)", async ({ page }) => {
     test.setTimeout(120_000);
     // At 30× walks cover ~0.8 tiles per frame by design, so jumps are measured
-    // where she should be still: late plans / interrupt landings used to snap here.
+    // where she should be still: late plans / interrupt landings used to snap here,
+    // and seat landings did until the blend got a floor on fast clocks (sync.js).
     await page.goto(hab("/live/", { clock: kst("06:00"), clockrate: "30" }));
     await waitReady(page);
     const r = await page.evaluate(() => new Promise((res) => {
       const H = window.__habitat, LOCO = /^(walk|run|carry|hover|fall|turn|teleport|fly|dash)/; let prev = H.pos(), pa = H.anim(), max = 0, lt = performance.now(); const t0 = performance.now(), bad = [];
       const f = (t) => {
-        const c = H.pos(), a = H.anim(), d = Math.hypot(c.i - prev.i, c.j - prev.j);
-        if (!LOCO.test(a) && !LOCO.test(pa) && c.z < 1 && prev.z < 1) { max = Math.max(max, d); if (d > 0.1) bad.push([((t - t0) / 1000).toFixed(2), pa + ">" + a, d.toFixed(3), Math.round(t - lt), H.motion().src]); }
+        // Per 60 Hz frame, as in the real-time test: a dropped frame during an eased
+        // landing isn't a jump; a snap is (it lands in one frame, whatever its length).
+        const c = H.pos(), a = H.anim(), d = Math.hypot(c.i - prev.i, c.j - prev.j), norm = d / Math.max(1, (t - lt) / 16.667);
+        if (!LOCO.test(a) && !LOCO.test(pa) && c.z < 1 && prev.z < 1) { max = Math.max(max, norm); if (norm > 0.1) bad.push([((t - t0) / 1000).toFixed(2), pa + ">" + a, norm.toFixed(3), d.toFixed(3), Math.round(t - lt), H.motion().src]); }
         prev = c; pa = a; lt = t;
         if (t - t0 < 60_000) requestAnimationFrame(f); else res({ max, bad });
       };
       requestAnimationFrame(f);
     }));
-    test.info().annotations.push({ type: "continuity30", description: `max stationary step ${r.max.toFixed(3)} tiles` });
+    test.info().annotations.push({ type: "continuity30", description: `max stationary step ${r.max.toFixed(3)} tiles per 60 Hz frame` });
     expect(r.bad).toEqual([]);
   });
 

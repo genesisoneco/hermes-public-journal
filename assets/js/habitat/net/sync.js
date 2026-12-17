@@ -12,7 +12,11 @@ const DIST = (a, b) => Math.hypot(a.i - b.i, a.j - b.j);
 // it only reshapes speed along the path, the endpoints and t1 don't move.
 const EASE_IN = 150, EASE_OUT = 220;
 // Discontinuities (late plan, interrupt landing, resync) blend over this long.
-const BLEND_MS = 150, BLEND_MAX = 1.2;
+// BLEND_PER_TILE: on fast clocks (?clockrate > 1) BLEND_MS / rate is under a
+// frame, so a gap would snap; there the blend lasts at least this many real ms
+// per tile of gap, ≤ ~0.05 tiles even in a dropped (33 ms) frame. At 1× the
+// blend stays BLEND_MS.
+const BLEND_MS = 150, BLEND_MAX = 1.2, BLEND_PER_TILE = 1000;
 const smooth01 = (x) => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
 
 export class Director {
@@ -248,14 +252,15 @@ export class Director {
   smoothJump(out, src, now) {
     const rt = typeof performance !== "undefined" ? performance.now() : Date.now();
     const raw = { i: out.i, j: out.j };
-    // Sim-time per real ms (?clockrate); the blend is real-time, so shrink it on fast clocks.
+    // Sim-time per real ms (?clockrate); the blend is real-time, so shrink it on fast clocks,
+    // but never below BLEND_PER_TILE per tile of gap there.
     const simDt = this._now != null ? Math.max(0, now - this._now) : 0, realDt = this._rt != null ? rt - this._rt : 0;
     if (realDt > 0 && simDt > 0) this._rate = simDt / realDt;
     if (this._raw && src !== "o" && !out.air && !(this.interrupt && this.interrupt.kind === "teleport")) {
       const step = DIST(raw, this._raw), shown = this.last, d = DIST(raw, shown);
       // Same source: only a step no locomotion (≤ 3 tiles/s) could cover in this much sim time.
       const jumped = src !== this._src ? d > 0.02 : step > 3 * (simDt / 1000) * 1.5 + 0.05;
-      if (jumped && d < BLEND_MAX) this.vis = { di: shown.i - raw.i, dj: shown.j - raw.j, t0: rt, ms: BLEND_MS / Math.max(1, this._rate || 1) };
+      if (jumped && d < BLEND_MAX) this.vis = { di: shown.i - raw.i, dj: shown.j - raw.j, t0: rt, ms: (this._rate || 1) > 1.5 ? Math.max(BLEND_MS / this._rate, d * BLEND_PER_TILE) : BLEND_MS };
     } else this.vis = null;
     this._raw = raw; this._src = src; this._now = now; this._rt = rt;
     if (this.vis) {
