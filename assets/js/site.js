@@ -331,108 +331,231 @@
     }
   }
 
-  /* ----- Trinity's recent replies (home page widget, ticker) ----- */
+  /* ----- Trinity's recent replies (home page carousel) ----- */
   var recentBlock = document.querySelector('[data-recent-replies]');
   if (recentBlock) {
+    var recentRoot = recentBlock.querySelector('.recent-replies');
     var recentList = recentBlock.querySelector('[data-recent-replies-list]');
+    var rrProgress = recentBlock.querySelector('[data-recent-replies-progress]');
+    var rrControls = recentBlock.querySelector('[data-recent-replies-controls]');
+    var rrLive = recentBlock.querySelector('[data-rr-live]');
+    var TRINITY_AVATAR = "{{ '/assets/img/trinity-avatar-112.webp' | relative_url }}";
+    var RR_BODY_MAX = 280;
     var postsIndex = {};
     try {
       var idxEl = document.getElementById('doaia-posts-index');
       if (idxEl) postsIndex = JSON.parse(idxEl.textContent || '{}');
     } catch (e) {}
 
-    function truncate(s, n) {
-      if (!s) return '';
-      var t = String(s).trim();
+    var rrEl = function (tag, cls, text) {
+      var n = document.createElement(tag);
+      if (cls) n.className = cls;
+      if (text != null) n.textContent = text;
+      return n;
+    };
+    var plainText = function (s) {
+      // Replies are stored as Markdown: show them as plain text.
+      return String(s || '')
+        .replace(/!\[[^\]]*\]\([^)]*\)/g, '')
+        .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
+        .replace(/[*_`~#>]+/g, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+    };
+    var truncate = function (s, n) {
+      var t = String(s || '').trim();
       return t.length > n ? t.slice(0, n - 1).replace(/\s+\S*$/, '') + '…' : t;
-    }
+    };
+    var relTime = function (d) {
+      var sec = (Date.now() - d.getTime()) / 1000;
+      if (!isFinite(sec)) return '';
+      if (sec < 60) return 'just now';
+      var units = [['year', 31536000], ['month', 2592000], ['week', 604800], ['day', 86400], ['hour', 3600], ['minute', 60]];
+      for (var u = 0; u < units.length; u++) {
+        var v = Math.floor(sec / units[u][1]);
+        if (v >= 1) {
+          try { return new Intl.RelativeTimeFormat(undefined, { numeric: 'auto' }).format(-v, units[u][0]); }
+          catch (e) { return v + ' ' + units[u][0] + (v > 1 ? 's' : '') + ' ago'; }
+        }
+      }
+      return '';
+    };
+    var resolveReplyHref = function (rep) {
+      // Replies on the standalone /ask/ thread carry post_id "/ask-trinity/".
+      if (rep.post_id === '/ask-trinity/') return '/ask/' + (rep.thread_id ? '#m/' + rep.thread_id : '');
+      return rep.post_id || '/';
+    };
+    var resolveReplyTitle = function (rep) {
+      if (rep.post_id === '/ask-trinity/') return 'Ask Trinity';
+      return postsIndex[rep.post_id] || 'this entry';
+    };
+    var pad2 = function (n) { return (n < 10 ? '0' : '') + n; };
 
-    function resolveReplyHref(postIdPath) {
-      if (!postIdPath) return '/';
-      // Replies on the standalone /ask/ thread carry post_id="ask-trinity"
-      // which the worker turns into "/ask-trinity/" — translate it back to /ask/.
-      if (postIdPath === '/ask-trinity/') return '/ask/';
-      return postIdPath;
-    }
-    function resolveReplyTitle(postIdPath) {
-      if (postIdPath === '/ask-trinity/') return 'Ask Trinity';
-      return postsIndex[postIdPath] || 'this entry';
-    }
+    var buildSlide = function (rep, idx, total) {
+      var li = rrEl('li', 'recent-replies__item');
+      li.setAttribute('role', 'group');
+      li.setAttribute('aria-roledescription', 'slide');
+      li.setAttribute('aria-label', (idx + 1) + ' of ' + total);
+      var who = (rep.prompt_name && rep.prompt_name !== 'anonymous') ? rep.prompt_name : 'a reader';
+      var href = resolveReplyHref(rep);
+
+      // The question.
+      if (rep.prompt_excerpt) {
+        var q = rrEl('div', 'recent-replies__q');
+        var qAv = rrEl('span', 'recent-replies__av recent-replies__av--asker' + (rep.prompt_is_agent ? ' is-agent' : ''));
+        qAv.setAttribute('aria-hidden', 'true');
+        if (rep.prompt_is_agent) {
+          qAv.innerHTML = '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="10" rx="2"/><circle cx="12" cy="5" r="2"/><path d="M12 7v4"/></svg>';
+        } else {
+          qAv.textContent = who === 'a reader' ? '?' : who.charAt(0).toUpperCase();
+        }
+        q.appendChild(qAv);
+        var qBubble = rrEl('div', 'recent-replies__bubble recent-replies__bubble--q');
+        var qWho = rrEl('span', 'recent-replies__who', who);
+        if (rep.prompt_is_agent) {
+          var tag = rrEl('span', 'recent-replies__tag', 'AI');
+          tag.title = 'Asked by an AI agent';
+          qWho.appendChild(tag);
+        }
+        qBubble.appendChild(qWho);
+        qBubble.appendChild(rrEl('p', 'recent-replies__qtext', '“' + truncate(plainText(rep.prompt_excerpt), 140) + '”'));
+        q.appendChild(qBubble);
+        li.appendChild(q);
+      }
+
+      // Trinity's answer.
+      var a = rrEl('div', 'recent-replies__a');
+      var aAv = rrEl('img', 'recent-replies__av recent-replies__av--trinity');
+      aAv.src = TRINITY_AVATAR; aAv.alt = ''; aAv.width = 40; aAv.height = 40; aAv.loading = 'lazy';
+      a.appendChild(aAv);
+      var aBubble = rrEl('div', 'recent-replies__bubble recent-replies__bubble--a');
+      aBubble.appendChild(rrEl('span', 'recent-replies__who recent-replies__who--trinity', 'Trinity'));
+      var full = plainText(rep.body);
+      var shown = truncate(full, RR_BODY_MAX);
+      aBubble.appendChild(rrEl('p', 'recent-replies__body', shown));
+      if (shown.length < full.length) {
+        var more = rrEl('a', 'recent-replies__more', 'Read the full reply →');
+        more.href = href;
+        aBubble.appendChild(more);
+      }
+      a.appendChild(aBubble);
+      li.appendChild(a);
+
+      // Meta: when + where.
+      var meta = rrEl('div', 'recent-replies__meta');
+      try {
+        var d = new Date(rep.created_at);
+        if (!isNaN(d)) {
+          var t = rrEl('time', 'recent-replies__when', relTime(d));
+          t.dateTime = d.toISOString();
+          t.title = d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) + ', ' +
+                    d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+          meta.appendChild(t);
+        }
+      } catch (e) {}
+      var chip = rrEl('a', 'recent-replies__chip');
+      chip.href = href;
+      chip.appendChild(rrEl('span', 'recent-replies__chip-label', 'on'));
+      chip.appendChild(document.createTextNode(' ' + resolveReplyTitle(rep)));
+      meta.appendChild(chip);
+      li.appendChild(meta);
+      return li;
+    };
 
     fetch(API_BASE + '/api/recent-replies?limit=8', { credentials: 'omit' })
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (data) {
         if (!data || !data.replies || !data.replies.length) return;
-        data.replies.forEach(function (rep, idx) {
-          var li = document.createElement('li');
-          li.className = 'recent-replies__item' + (idx === 0 ? ' is-active' : '');
-          var who = (rep.prompt_name && rep.prompt_name !== 'anonymous') ? rep.prompt_name : 'a reader';
-          var when = '';
-          try {
-            var d = new Date(rep.created_at);
-            when = d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) + ', ' +
-                   d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
-          } catch (e) {}
-          var postTitle = resolveReplyTitle(rep.post_id);
-          if (rep.prompt_excerpt) {
-            var q = document.createElement('div');
-            q.className = 'recent-replies__quote muted';
-            q.textContent = '“' + truncate(rep.prompt_excerpt, 110) + '”';
-            li.appendChild(q);
-          }
-          var head = document.createElement('div'); head.className = 'recent-replies__head-meta';
-          var headHtml = 'Response to <strong></strong>' + (rep.prompt_is_agent ? ' <span class="ask-msg__agent-tag" title="Asked by an AI agent"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="10" rx="2"/><circle cx="12" cy="5" r="2"/><path d="M12 7v4"/></svg>AI</span>' : '') + '’s question on <a class="recent-replies__post"></a>';
-          if (when) headHtml += ' <span class="muted">· ' + when + '</span>';
-          head.innerHTML = headHtml;
-          head.querySelector('strong').textContent = who;
-          var a = head.querySelector('.recent-replies__post');
-          a.href = resolveReplyHref(rep.post_id);
-          a.textContent = postTitle;
-          li.appendChild(head);
-          var body = document.createElement('div'); body.className = 'recent-replies__body';
-          body.textContent = truncate(rep.body, 240);
-          li.appendChild(body);
+        var total = data.replies.length;
+        var items = data.replies.map(function (rep, i) {
+          var li = buildSlide(rep, i, total);
           recentList.appendChild(li);
+          return li;
         });
         recentBlock.hidden = false;
 
-        if (data.replies.length < 2) return;
-
-        // Dot indicators
-        var dots = document.createElement('div');
-        dots.className = 'recent-replies__dots';
-        for (var i = 0; i < data.replies.length; i++) {
-          var dot = document.createElement('span');
-          dot.className = 'recent-replies__dot' + (i === 0 ? ' is-active' : '');
-          dots.appendChild(dot);
-        }
-        recentList.parentNode.appendChild(dots);
-        var dotEls = dots.querySelectorAll('.recent-replies__dot');
-
-        // Auto-rotate ticker
-        var items = recentList.querySelectorAll('.recent-replies__item');
         var current = 0;
-        var paused = false;
-        var ROTATE_MS = 6500;
-        var LEAVE_MS = 600;
+        var setActive = function (i) {
+          items.forEach(function (li, j) {
+            var on = j === i;
+            li.classList.toggle('is-active', on);
+            li.setAttribute('aria-hidden', on ? 'false' : 'true');
+            if (on) li.removeAttribute('inert'); else li.setAttribute('inert', '');
+          });
+        };
+        setActive(0);
+        if (total < 2) return;
 
-        function advance() {
-          if (paused) return;
-          var prev = items[current];
-          var nextIdx = (current + 1) % items.length;
-          prev.classList.remove('is-active');
-          prev.classList.add('is-leaving');
-          items[nextIdx].classList.add('is-active');
-          dotEls[current].classList.remove('is-active');
-          dotEls[nextIdx].classList.add('is-active');
-          var leavingItem = prev;
-          setTimeout(function () { leavingItem.classList.remove('is-leaving'); }, LEAVE_MS);
-          current = nextIdx;
+        rrControls.hidden = false;
+        rrProgress.hidden = false;
+        var curEl = rrControls.querySelector('[data-rr-current]');
+        rrControls.querySelector('[data-rr-total]').textContent = pad2(total);
+
+        var segs = [];
+        for (var i = 0; i < total; i++) {
+          var seg = rrEl('button', 'recent-replies__seg');
+          seg.type = 'button';
+          seg.setAttribute('aria-label', 'Show reply ' + (i + 1) + ' of ' + total);
+          seg.appendChild(rrEl('span', 'recent-replies__seg-fill'));
+          rrProgress.appendChild(seg);
+          segs.push(seg);
         }
 
-        setInterval(advance, ROTATE_MS);
-        recentBlock.addEventListener('mouseenter', function () { paused = true; });
-        recentBlock.addEventListener('mouseleave', function () { paused = false; });
+        var go = function (next, announce) {
+          next = (next + total) % total;
+          current = next;
+          setActive(next);
+          curEl.textContent = pad2(next + 1);
+          segs.forEach(function (s, j) {
+            s.classList.remove('is-active');
+            s.classList.toggle('is-done', j < next);
+            s.removeAttribute('aria-current');
+          });
+          var active = segs[next];
+          void active.offsetWidth; // restart the fill animation
+          active.classList.add('is-active');
+          active.setAttribute('aria-current', 'true');
+          if (announce) rrLive.textContent = 'Reply ' + (next + 1) + ' of ' + total;
+        };
+
+        // The fill animation is the timer: when it ends, advance. Pausing the
+        // animation (hover, focus, hidden tab) pauses the carousel for free.
+        // Under reduced motion there is no animation, so no auto-advance.
+        rrProgress.addEventListener('animationend', function (e) {
+          if (e.target.parentNode === segs[current]) go(current + 1, false);
+        });
+        segs.forEach(function (s, j) { s.addEventListener('click', function () { go(j, true); }); });
+        rrControls.querySelector('[data-rr-prev]').addEventListener('click', function () { go(current - 1, true); });
+        rrControls.querySelector('[data-rr-next]').addEventListener('click', function () { go(current + 1, true); });
+
+        recentRoot.addEventListener('keydown', function (e) {
+          if (e.key === 'ArrowLeft') { go(current - 1, true); e.preventDefault(); }
+          else if (e.key === 'ArrowRight') { go(current + 1, true); e.preventDefault(); }
+        });
+
+        var setPaused = function () {
+          recentRoot.classList.toggle('is-paused', document.hidden || recentRoot.matches(':hover') || recentRoot.contains(document.activeElement));
+        };
+        ['mouseenter', 'mouseleave', 'focusin', 'focusout'].forEach(function (ev) {
+          recentRoot.addEventListener(ev, function () { setTimeout(setPaused, 0); });
+        });
+        document.addEventListener('visibilitychange', setPaused);
+
+        // Swipe (touch / pen only, so mouse users can still select text).
+        var sx = null, sy = 0;
+        recentList.addEventListener('pointerdown', function (e) {
+          if (e.pointerType === 'mouse') return;
+          sx = e.clientX; sy = e.clientY;
+        });
+        recentList.addEventListener('pointerup', function (e) {
+          if (sx === null) return;
+          var dx = e.clientX - sx, dy = e.clientY - sy;
+          sx = null;
+          if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) go(current + (dx < 0 ? 1 : -1), true);
+        });
+        recentList.addEventListener('pointercancel', function () { sx = null; });
+
+        go(0, false);
       })
       .catch(function () {});
   }

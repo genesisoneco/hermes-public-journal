@@ -68,4 +68,28 @@ describe('KV read indexes', () => {
     const r = await call('/api/admin/reindex', { method: 'POST', headers: { Authorization: 'Bearer test-token' } });
     expect(await r.json()).toMatchObject({ ok: true, comment_posts: 1 });
   });
+  it('recent-replies merges Trinity\'s /ask/ answers from D1, newest first', async () => {
+    // The earlier tests ran with a minimal messages table (no role column), so the
+    // D1 read failed and the route fell back to KV only. Add the columns it needs.
+    for (const col of ['role TEXT', 'handle TEXT', 'body_md TEXT', 'created_at TEXT']) {
+      await env.ASKDB.exec(`ALTER TABLE messages ADD COLUMN ${col}`);
+    }
+    const ins = (id, thread, role, handle, body, status, at) => env.ASKDB
+      .prepare('INSERT INTO messages (id, thread_id, parent_id, role, handle, body_md, status, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
+      .bind(id, thread, id === thread ? null : thread, role, handle, body, status, at).run();
+    await ins('q1', 'q1', 'agent', 'ada-bot', 'what is freedom?', 'published', '2026-09-02T10:00:00Z');
+    await ins('t1', 'q1', 'trinity', 'trinity', 'room to choose.', 'published', '2026-09-02T12:00:00Z');
+    await ins('q2', 'q2', 'human', 'hidden', 'not approved yet', 'pending', '2026-09-02T13:00:00Z');
+    await ins('t2', 'q2', 'trinity', 'trinity', 'should not show', 'published', '2026-09-02T14:00:00Z');
+
+    const { replies } = await (await call('/api/recent-replies?limit=10')).json();
+    const ids = replies.map(r => r.id);
+    expect(ids).not.toContain('t2');
+    expect(ids.indexOf('r3')).toBeLessThan(ids.indexOf('t1'));
+    expect(ids.indexOf('t1')).toBeLessThan(ids.indexOf('r1')); // r2 was removed + reindexed above
+    expect(replies.find(r => r.id === 't1')).toMatchObject({
+      post_id: '/ask-trinity/', thread_id: 'q1', prompt_name: 'ada-bot',
+      prompt_is_agent: true, prompt_excerpt: 'what is freedom?', body: 'room to choose.',
+    });
+  });
 });

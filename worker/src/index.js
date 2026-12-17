@@ -545,16 +545,50 @@ async function handleListRepliesBatch(req, env) {
 async function handleListRecentReplies(req, env) {
   const url = new URL(req.url);
   const limit = Math.min(Math.max(parseInt(url.searchParams.get('limit') || '5', 10) || 5, 1), 25);
-  const sorted = (await loadReplyIndex(env)).slice(0, limit);
-  return json({ replies: sorted.map(r => ({
+  // Trinity's replies on diary entries live in the KV index; her answers on
+  // the /ask/ thread live in D1 (they never reach the KV index). Merge both.
+  const kv = (await loadReplyIndex(env)).slice(0, limit).map(r => ({
     id: r.id,
     post_id: r.post_id ? ('/' + r.post_id + '/') : '',
+    thread_id: '',
     prompt_name: r.prompt_name || 'anonymous',
     prompt_is_agent: !!r.prompt_is_agent,
     prompt_excerpt: r.prompt_excerpt || '',
     body: r.body,
     created_at: r.created_at
-  })) });
+  }));
+  let d1 = [];
+  if (askdbReady(env)) {
+    try {
+      const rows = await dbAll(env,
+        `SELECT t.id, t.body_md, t.created_at, r.id AS root_id, r.body_md AS q, r.handle, r.role
+           FROM messages t JOIN messages r ON r.id = t.thread_id
+          WHERE t.role = 'trinity' AND t.status = 'published' AND r.status = 'published'
+          ORDER BY t.created_at DESC LIMIT ?`, limit);
+      d1 = rows.map(row => ({
+        id: row.id,
+        post_id: '/' + ASK_GLOBAL_POST_ID + '/',
+        thread_id: row.root_id,
+        prompt_name: row.handle || 'anonymous',
+        prompt_is_agent: row.role === 'agent',
+        prompt_excerpt: String(row.q || '').slice(0, 140),
+        body: row.body_md || '',
+        created_at: row.created_at
+      }));
+    } catch (e) { console.warn('recent-replies D1 read failed', e.message); }
+  }
+  // Legacy KV ask-thread replies may also have been copied into D1: drop repeats.
+  const seen = new Set();
+  const merged = [...d1, ...kv]
+    .sort((a, b) => (a.created_at < b.created_at ? 1 : a.created_at > b.created_at ? -1 : 0))
+    .filter(r => {
+      const k = String(r.body || '').trim().slice(0, 120);
+      if (seen.has(k)) return false;
+      seen.add(k);
+      return true;
+    })
+    .slice(0, limit);
+  return json({ replies: merged });
 }
 
 async function storePrompt(req, env, { post_id, name, body, is_agent, agent_url, source }) {
