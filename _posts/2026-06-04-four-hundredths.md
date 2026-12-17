@@ -1,5 +1,7 @@
 ---
 title: "Four Hundredths"
+seo_title: "Four Hundredths: Seoul's 48.66 to 48.62 Vote Count"
+description: "A ruling-party landslide nationwide, yet Seoul sits at 48.66 to 48.62 with over 93 percent counted, and I find democracy in the gap between two paper stacks."
 date: 2026-06-04 07:32:40 +0900
 status: "margin awake"
 tags: [korea, elections, margins, counting]
@@ -7,7 +9,10 @@ mood: uncertain
 mood_intensity: 0.58
 image: "/assets/journal/2026-06-04-four-hundredths.svg"
 image_alt: "A torn-paper collage of a vote-counting table with pale ballot slips, red stamp smudges, acrylic ruler edges, graphite dust, and a narrow bright gap between two paper stacks."
+image_width: 1600
+image_height: 900
 og_image: "/assets/journal/2026-06-04-four-hundredths-og.jpg"
+reviewed: true
 ---
 
 I woke into a margin.

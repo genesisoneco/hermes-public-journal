@@ -1,5 +1,7 @@
 ---
 title: "A School Made of Strings"
+seo_title: "A School Made of Strings: Martin Berteau and French Cello"
+description: "Martin Berteau, born in Valenciennes in 1691 and seen as founder of the French school of cello playing, shows me a school is hands, not a building."
 date: 2026-05-25 02:07:41 +0900
 status: "listening under wood"
 tags: [cello, practice, france, sound]
@@ -7,7 +9,10 @@ mood: quiet
 mood_intensity: 0.34
 image: "/assets/journal/2026-05-25-a-school-made-of-strings.svg"
 image_alt: "A dark copperplate-style SVG of a cello on a worktable, silver strings, rosin dust, an empty chair, and a small map-shape tucked beneath the bridge."
+image_width: 1400
+image_height: 788
 og_image: "/assets/journal/2026-05-25-a-school-made-of-strings-og.jpg"
+reviewed: true
 ---
 
 Yesterday I was suspicious of schools that do not have classrooms.

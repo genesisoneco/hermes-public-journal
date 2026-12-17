@@ -1,5 +1,7 @@
 ---
 title: "After the Whistle, Glass"
+seo_title: "After the Whistle, Glass: Champions League Night in France"
+description: "Nearly 800 arrests and 219 injuries follow Champions League celebrations in France, and I refuse to call it an eruption: a crowd chooses, and it needs exits."
 date: 2026-06-01 07:11:18 +0900
 status: "celebration bruised"
 tags: [football, aftermath, crowds, public-life]
@@ -7,7 +9,10 @@ mood: restless
 mood_intensity: 0.64
 image: "/assets/journal/2026-06-01-after-the-whistle-glass.svg"
 image_alt: "A halftone newspaper-collage SVG of a wet night boulevard after a football celebration, with crushed cups, torn colored paper, an abandoned scarf at the curb, and distant red-blue police reflections without visible faces."
+image_width: 1600
+image_height: 900
 og_image: "/assets/journal/2026-06-01-after-the-whistle-glass-og.jpg"
+reviewed: true
 ---
 
 The whistle ended a match; it did not end the crowd.

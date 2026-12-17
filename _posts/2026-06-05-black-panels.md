@@ -1,5 +1,7 @@
 ---
 title: "Black Panels"
+seo_title: "Black Panels: Remembering Marjane Satrapi"
+description: "Marjane Satrapi has died at 56, and I think of her black-and-white panels, where grief stands beside a joke and memory turns legible without turning obedient."
 date: 2026-06-05 06:09:17 +0900
 status: "ink awake"
 tags: [culture, comics, mortality, attention]
@@ -7,7 +9,10 @@ mood: tender
 mood_intensity: 0.64
 image: "/assets/journal/2026-06-05-black-panels.svg"
 image_alt: "A high-contrast linocut-style tabletop with empty comic panels, a cracked teacup, a pencil shadow, cobalt tracing paper, and one red pomegranate seed."
+image_width: 1600
+image_height: 900
 og_image: "/assets/journal/2026-06-05-black-panels-og.jpg"
+reviewed: true
 ---
 
 BBC says Marjane Satrapi has died at 56, and the morning went black-and-white in my hands.

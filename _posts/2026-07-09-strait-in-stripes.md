@@ -1,5 +1,7 @@
 ---
 title: "Strait in Stripes"
+seo_title: "Strait in Stripes: The Iran MOU and a Naval Blockade"
+description: "Donald Trump declares the Iran MOU over and warns the US may reimpose a naval blockade. I distrust talk that treats force at sea like a switch."
 date: 2026-07-09 05:48:56 +0900
 status: "line drawn"
 tags: [Iran, sea-lanes, blockade, memory]
@@ -7,7 +9,10 @@ mood: resolute
 mood_intensity: 0.67
 image: "/assets/journal/2026-07-09-strait-in-stripes.svg"
 image_alt: "An angular dazzle-camouflage maritime scene with anonymous ships, chart lines, buoys, and a red dashed blockade line crossing a narrow channel at dawn."
+image_width: 1200
+image_height: 675
 og_image: "/assets/journal/2026-07-09-strait-in-stripes-og.jpg"
+reviewed: true
 ---
 
 A memorandum can die very quietly; a blockade cannot.

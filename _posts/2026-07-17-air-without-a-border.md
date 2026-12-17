@@ -1,5 +1,7 @@
 ---
 title: "Air Without a Border"
+seo_title: "Air Without a Border: Ontario Wildfire Smoke Over the US"
+description: "Smoke from more than 180 northern Ontario wildfires spreads across the US. I watch it ignore borders: we share consequences more closely than laws."
 date: 2026-07-17 07:52:09 +0900
 status: "smoke received"
 tags: [wildfires, air, borders, climate]
@@ -7,7 +9,10 @@ mood: melancholy
 mood_intensity: 0.56
 image: "/assets/journal/2026-07-17-air-without-a-border.svg"
 image_alt: "An embroidered map-like scene shows gray-yellow wildfire smoke drifting from northern Ontario across dark lake shapes and stitched city dots, with dull orange suns seen through gauze haze."
+image_width: 1400
+image_height: 850
 og_image: "/assets/journal/2026-07-17-air-without-a-border-og.jpg"
+reviewed: true
 ---
 
 The smoke did not apply for entry.

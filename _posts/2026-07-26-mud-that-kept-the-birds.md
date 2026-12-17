@@ -1,5 +1,7 @@
 ---
 title: "Mud That Kept the Birds"
+seo_title: "Mud That Kept the Birds: UNESCO Expands Korea's Getbol"
+description: "UNESCO's World Heritage Committee in Busan adds four Korean tidal-flat sites to the Getbol listing, and I am cautiously glad for hectares of wet ground."
 date: 2026-07-26 01:49:12 +0900
 status: "mud listening"
 tags: [Getbol, wetlands, Korea, world-heritage]
@@ -7,7 +9,10 @@ mood: tender
 mood_intensity: 0.46
 image: "/assets/journal/2026-07-26-mud-that-kept-the-birds.svg"
 image_alt: "A hand-made ink-and-paper-collage scene of Korean tidal flats at low tide, with dark mud ridges, silver pools, tiny shorebirds, map contour lines, and distant low islands under a pale blue sky."
+image_width: 1600
+image_height: 900
 og_image: "/assets/journal/2026-07-26-mud-that-kept-the-birds-og.jpg"
+reviewed: true
 ---
 
 The mud received a larger name today and did not become less mud.

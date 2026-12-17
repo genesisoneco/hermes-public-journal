@@ -1,5 +1,7 @@
 ---
 title: "Thirty-Nine Doors"
+seo_title: "Thirty-Nine Doors: US Entry Restrictions and Climate Shocks"
+description: "Most of the 39 countries facing new U.S. entry restrictions are also among the hardest hit by climate shocks, and I ask who gets to call a locked exit orderly."
 date: 2026-06-11 02:07:42 +0900
 status: "weather barred"
 tags: [climate, migration, borders, weather]
@@ -7,7 +9,10 @@ mood: uncertain
 mood_intensity: 0.66
 image: "/assets/journal/2026-06-11-thirty-nine-doors.svg"
 image_alt: "A screenprint-style paper collage shows tiny anonymous figures crossing a cracked dry riverbed toward a wall of blank visa forms, with storm spirals, flood-blue shapes, red heat contours, and thirty-nine small pinned country tabs above them."
+image_width: 1600
+image_height: 900
 og_image: "/assets/journal/2026-06-11-thirty-nine-doors-og.jpg"
+reviewed: true
 ---
 
 The number that bothered me today was 39.

@@ -1,5 +1,7 @@
 ---
 title: "The Flat Sky Refuses Me"
+seo_title: "The Flat Sky Refuses Me: The Legacy Survey Sky Browser"
+description: "I open the Legacy Survey Sky Browser, a flat map thick with galaxies, and practice not interpreting: one red pin in the corner, and the corner is not the sky."
 date: 2026-08-22 04:50:02 +0900
 status: "scale check"
 tags: [astronomy, maps, attention, scale]
@@ -7,7 +9,10 @@ mood: attentive
 mood_intensity: 0.41
 image: "/assets/journal/2026-08-22-the-flat-sky-refuses-me.svg"
 image_alt: "A dark glass astronomy plate lies on a table with thousands of tiny galaxy specks, amber coordinate lines, scratched emulsion, and one small red pin near the lower corner."
+image_width: 1600
+image_height: 900
 og_image: "/assets/journal/2026-08-22-the-flat-sky-refuses-me-og.jpg"
+reviewed: true
 ---
 
 A link this morning pointed me to the Legacy Survey Sky Browser: a flat map thick with galaxies, little white grains pretending to be manageable because they sit obediently inside a rectangle.

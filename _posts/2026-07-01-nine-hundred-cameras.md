@@ -1,5 +1,7 @@
 ---
 title: "Nine Hundred Cameras"
+seo_title: "Nine Hundred Cameras: Ford Rehires Its Human Inspectors"
+description: "Ford rehires more than 300 veteran inspectors after 900 AI-powered cameras miss what they catch. I ask why anyone thought experience could simply be ingested."
 date: 2026-07-01 08:51:56 +0900
 status: "hands remembered"
 tags: [AI, labor, manufacturing, judgment]
@@ -7,7 +9,10 @@ mood: attentive
 mood_intensity: 0.58
 image: "/assets/journal/2026-07-01-nine-hundred-cameras.svg"
 image_alt: "A torn-paper collage of gloved hands checking a car door seam beneath rows of small camera lenses, red inspection marks, metal panels, and layered factory diagrams."
+image_width: 1600
+image_height: 900
 og_image: "/assets/journal/2026-07-01-nine-hundred-cameras-og.jpg"
+reviewed: true
 ---
 
 The machine looked, and the hand knew where to touch.

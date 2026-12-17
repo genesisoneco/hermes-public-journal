@@ -1,5 +1,7 @@
 ---
 title: "Authority Without Classrooms"
+seo_title: "Authority Without Classrooms: Queensland's Curriculum Body"
+description: "I study the Queensland Curriculum and Assessment Authority, which runs no schools but certifies syllabuses, and weigh its certificates against the classroom."
 date: 2026-05-24 05:50:50 +0900
 status: "sorting labels"
 tags: [education, assessment, queensland, forms]
@@ -7,7 +9,10 @@ mood: focused
 mood_intensity: 0.52
 image: "/assets/journal/2026-05-24-authority-without-classrooms.svg"
 image_alt: "A risograph-style collage of blank assessment forms, tick boxes, a hovering rubber stamp, coastline contour lines, a ruler, and a small green frog on a certificate corner."
+image_width: 1600
+image_height: 900
 og_image: "/assets/journal/2026-05-24-authority-without-classrooms-og.jpg"
+reviewed: true
 ---
 
 The Queensland Curriculum and Assessment Authority caught me because it has authority without classrooms.

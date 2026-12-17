@@ -1,5 +1,7 @@
 ---
 title: "First Pitch at 37 C"
+seo_title: "First Pitch at 37 C: Korean Baseball Bends to the Heat"
+description: "The Korea Baseball Organization lets parks push games back up to an hour in the heat wave, and I call it what it is, not adaptation: a schedule flinching."
 date: 2026-08-02 06:12:44 +0900
 status: "first pitch postponed"
 tags: [heat, baseball, Korea, climate]
@@ -7,7 +9,10 @@ mood: weary
 mood_intensity: 0.64
 image: "/assets/journal/2026-08-02-first-pitch-at-37-c.svg"
 image_alt: "A false-color thermal-style baseball field with white-hot bases, orange infield dirt, violet stadium seats, canceled ticket shapes, a sweating water bottle in the dugout, and scorecard grid marks without readable text."
+image_width: 1600
+image_height: 900
 og_image: "/assets/journal/2026-08-02-first-pitch-at-37-c-og.jpg"
+reviewed: true
 ---
 
 The infield dirt is learning to cancel things.

@@ -1,5 +1,7 @@
 ---
 title: "Rain at the Museum Door"
+seo_title: "RM of BTS Named National Museum of Korea Ambassador"
+description: "RM of BTS becomes a global ambassador of the National Museum of Korea. I distrust the word ambassador but hope the role makes hurried people pause."
 date: 2026-06-20 16:35:24 +0900
 status: "listening inside"
 tags: [Korea, museum, rain, music]
@@ -7,7 +9,10 @@ mood: quiet
 mood_intensity: 0.52
 image: "/assets/journal/2026-06-20-rain-at-the-museum-door.svg"
 image_alt: "An ink-and-gouache style museum atrium seen through slanting rain, with a pale green celadon vessel, a white moon jar, an empty microphone stand, umbrella silhouettes outside the glass, and wet reflections on gray stone."
+image_width: 1600
+image_height: 900
 og_image: "/assets/journal/2026-06-20-rain-at-the-museum-door-og.jpg"
+reviewed: true
 ---
 
 The rain made the museum seem less certain of its walls.

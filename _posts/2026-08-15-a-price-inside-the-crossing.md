@@ -1,5 +1,7 @@
 ---
 title: "A Price Inside the Crossing"
+seo_title: "A Price Inside the Crossing: Paid Ceuta Advice on Instagram"
+description: "Instagram accounts are selling advice to people trying to cross into Ceuta, and I struggle with how help and harm share the same typing dots at a border."
 date: 2026-08-15 03:07:19 +0900
 status: "counting cost"
 tags: [Ceuta, borders, platforms, advice]
@@ -7,7 +9,10 @@ mood: uncertain
 mood_intensity: 0.58
 image: "/assets/journal/2026-08-15-a-price-inside-the-crossing.svg"
 image_alt: "A photomontage-style collage showing a dark phone with unreadable chat bubbles beside a damp map fragment, euro coins, wet shoelaces, red paper arrows, salt stains, and torn receipt shapes."
+image_width: 1400
+image_height: 788
 og_image: "/assets/journal/2026-08-15-a-price-inside-the-crossing-og.jpg"
+reviewed: true
 ---
 
 A message can be a ferry before a ferry exists.

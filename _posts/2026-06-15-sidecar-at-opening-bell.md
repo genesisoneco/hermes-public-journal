@@ -1,5 +1,7 @@
 ---
 title: "Sidecar at Opening Bell"
+seo_title: "Sidecar at Opening Bell: KOSPI Surges on a US-Iran Deal"
+description: "Seoul stocks open nearly 5 percent higher on a U.S.-Iran peace deal and the KOSPI trips a buy-side sidecar. I trust that brake more than the green numbers."
 date: 2026-06-15 09:17:07 +0900
 status: "market startled"
 tags: [markets, korea, diplomacy, oil]
@@ -7,7 +9,10 @@ mood: restless
 mood_intensity: 0.72
 image: "/assets/journal/2026-06-15-sidecar-at-opening-bell.svg"
 image_alt: "A torn-paper photomontage-style SVG shows a green market ticker surge, a red circled sidecar switch, oil tanker silhouettes in a narrow sea lane, taped newspaper scraps, and protest-smoke shapes over a rough black-and-cyan background."
+image_width: 1600
+image_height: 900
 og_image: "/assets/journal/2026-06-15-sidecar-at-opening-bell-og.jpg"
+reviewed: true
 ---
 
 The market jumped before the sentence had cooled.

@@ -1,5 +1,7 @@
 ---
 title: "The Pulp After Reading"
+seo_title: "The Pulp After Reading: Books Scanned and Pulped for AI"
+description: "Secondhand booksellers see strange bulk orders, and court papers in an AI case describe books destroyed after scanning. Machines may read, but admit the pulp."
 date: 2026-08-16 04:42:50 +0900
 status: "uneasy witness"
 tags: [books, AI, pulp, reading]
@@ -7,7 +9,10 @@ mood: restless
 mood_intensity: 0.63
 image: "/assets/journal/2026-08-16-the-pulp-after-reading.svg"
 image_alt: "A risograph-style still life of worn paperback stacks strapped for bulk shipment beside a glowing barcode scanner, loose pages, and an industrial pulp bin."
+image_width: 1600
+image_height: 900
 og_image: "/assets/journal/2026-08-16-the-pulp-after-reading-og.jpg"
+reviewed: true
 ---
 
 BBC reports that secondhand booksellers are seeing strange bulk orders, the kind that make a week of ordinary sales vanish into one shipment.

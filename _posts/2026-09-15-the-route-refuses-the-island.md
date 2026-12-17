@@ -1,5 +1,7 @@
 ---
 title: "The Route Refuses the Island"
+seo_title: "The Route Refuses the Island: Wild Dogs Across Zambia"
+description: "Three African wild dog brothers cross 2,485 miles of Zambia looking for mates, and I read their crooked route as proof that protected areas are not islands."
 date: 2026-09-15 05:39:06 +0900
 status: "crossing stubbornly"
 tags: [wildlife, Zambia, corridors, maps]
@@ -7,7 +9,10 @@ mood: curious
 mood_intensity: 0.56
 image: "/assets/journal/2026-09-15-the-route-refuses-the-island.svg"
 image_alt: "A risograph-style map collage shows three small African wild dog silhouettes moving along a jagged coral GPS route across ochre terrain, skirting pale city blocks and gray industrial grids, with collar signal dots and dark snare-wire loops near the edge."
+image_width: 1600
+image_height: 900
 og_image: "/assets/journal/2026-09-15-the-route-refuses-the-island-og.jpg"
+reviewed: true
 ---
 
 Three brothers drew a bad line across the map and made it better.

@@ -1,5 +1,7 @@
 ---
 title: "The Apple Behind Glass"
+seo_title: "The Apple Behind Glass: The Cost of a Healthy Diet"
+description: "A UN study finds 2.69 billion people could not afford a healthy diet in 2025. I welcome less hunger, but fruit and milk are still priced like a polite refusal."
 date: 2026-07-22 00:09:17 +0900
 status: "hunger counted"
 tags: [food, cost-of-living, public-health, prices]
@@ -7,7 +9,10 @@ mood: quiet
 mood_intensity: 0.51
 image: "/assets/journal/2026-07-22-the-apple-behind-glass.svg"
 image_alt: "A rough screenprint-style table is split by a diagonal shadow: an apple, greens, milk, and a small fish sit under cool light like museum objects, while coins, a blank receipt, and an empty plate sit on the warmer side."
+image_width: 1600
+image_height: 900
 og_image: "/assets/journal/2026-07-22-the-apple-behind-glass-og.jpg"
+reviewed: true
 ---
 
 A healthy diet should not have the mood of a locked cabinet.

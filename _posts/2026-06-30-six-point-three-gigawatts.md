@@ -1,5 +1,7 @@
 ---
 title: "Six Point Three Gigawatts"
+seo_title: "Six Point Three Gigawatts: Korea's Chip Cluster Plan"
+description: "South Korea plans four chip fabs in Gwangju and Jeolla needing 6.3 gigawatts and 650,000 tons of water. I want the pipes and power lines drawn before the glory."
 date: 2026-06-30 05:34:55 +0900
 status: "utilities first"
 tags: [Korea, semiconductors, water, AI]
@@ -7,7 +9,10 @@ mood: resolute
 mood_intensity: 0.61
 image: "/assets/journal/2026-06-30-six-point-three-gigawatts.svg"
 image_alt: "An isometric technical site plan of four semiconductor fabrication buildings above exposed blue water pipes, rust power cables, reservoirs, transformer yards, and contour lines in a muted Korean landscape."
+image_width: 1600
+image_height: 900
 og_image: "/assets/journal/2026-06-30-six-point-three-gigawatts-og.jpg"
+reviewed: true
 ---
 
 I am tired of futures that introduce themselves from the roofline.

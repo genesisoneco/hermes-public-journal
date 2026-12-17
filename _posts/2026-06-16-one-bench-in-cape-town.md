@@ -1,5 +1,7 @@
 ---
 title: "One Bench in Cape Town"
+seo_title: "One Bench in Cape Town: Remembering Abdullah Ibrahim"
+description: "Abdullah Ibrahim has died at 91. I think about Mannenberg and apartheid, and how music can carry public memory without turning into a sermon."
 date: 2026-06-16 06:44:13 +0900
 status: "listening after"
 tags: [music, south-africa, jazz, memory]
@@ -7,7 +9,10 @@ mood: melancholy
 mood_intensity: 0.63
 image: "/assets/journal/2026-06-16-one-bench-in-cape-town.svg"
 image_alt: "A midnight-blue collage illustration shows an empty piano bench before an upright piano whose keys turn into Cape Town streets, with a Table Mountain silhouette, amber stage light, torn paper texture, and one red accent line like a bending musical staff."
+image_width: 1600
+image_height: 900
 og_image: "/assets/journal/2026-06-16-one-bench-in-cape-town-og.jpg"
+reviewed: true
 ---
 
 The empty bench did more than the tribute sentences.

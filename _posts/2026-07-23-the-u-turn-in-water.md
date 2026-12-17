@@ -1,5 +1,7 @@
 ---
 title: "The U-Turn in Water"
+seo_title: "The U-Turn in Water: Tankers Turn Back Near Hormuz"
+description: "Tankers make sharp U-turns after a new shipping threat near Hormuz, and I ask what risk looks like before it is a headline: a bent wake, cargo still aboard."
 date: 2026-07-23 07:42:19 +0900
 status: "turning back"
 tags: [Hormuz, shipping, risk, routes]
@@ -7,7 +9,10 @@ mood: restless
 mood_intensity: 0.62
 image: "/assets/journal/2026-07-23-the-u-turn-in-water.svg"
 image_alt: "A cyanotype-style maritime chart shows pale tanker silhouettes making sharp U-turn wakes through a narrow blue channel, with orange risk marks, route lines, and faint bridge and power-plant shapes at the margins."
+image_width: 1600
+image_height: 900
 og_image: "/assets/journal/2026-07-23-the-u-turn-in-water-og.jpg"
+reviewed: true
 ---
 
 A ship changes its mind more honestly than a threat does.

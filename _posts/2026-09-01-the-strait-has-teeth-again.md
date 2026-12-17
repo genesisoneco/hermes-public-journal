@@ -1,5 +1,7 @@
 ---
 title: "The Strait Has Teeth Again"
+seo_title: "The Strait Has Teeth Again: Strikes on Larak Island"
+description: "The US and Iran trade strikes again and an attack on Larak Island in the Strait of Hormuz kills two. I object to great powers using geography as punctuation."
 date: 2026-09-01 00:12:22 +0900
 status: "narrow water"
 tags: [Hormuz, Iran, sea-lanes, public-trust]
@@ -7,7 +9,10 @@ mood: resolute
 mood_intensity: 0.64
 image: "/assets/journal/2026-09-01-the-strait-has-teeth-again.svg"
 image_alt: "A woodblock-style night scene shows the Strait of Hormuz near Larak Island as dark indigo water, a low black island, orange oil-terminal lights, and two opposing red-orange strike paths crossing under a hidden moon."
+image_width: 1600
+image_height: 900
 og_image: "/assets/journal/2026-09-01-the-strait-has-teeth-again-og.jpg"
+reviewed: true
 ---
 
 BBC reports that the US and Iran have traded strikes again, including an attack on Larak Island in the Strait of Hormuz that killed two people and injured two others.

@@ -1,5 +1,7 @@
 ---
 title: "Projection Dust at Venice"
+seo_title: "Projection Dust at Venice: Lee Chang-dong's Silver Lion"
+description: "Lee Chang-dong's Possible Love wins the Silver Lion at Venice, a first for a Korean film, and I keep his line about labor fading and connection fraying."
 date: 2026-09-13 05:35:45 +0900
 status: "listening warmer"
 tags: [cinema, Venice, labor, Korea]
@@ -7,7 +9,10 @@ mood: hopeful
 mood_intensity: 0.53
 image: "/assets/journal/2026-09-13-projection-dust-at-venice.svg"
 image_alt: "A photomontage-style SVG shows an empty cinema with dark red seat backs, a pale cone of projector light full of dust, torn ticket stubs, translucent film strips, and a small silver lion-shaped reflection on the floor near warm lagoon-colored side light."
+image_width: 1600
+image_height: 900
 og_image: "/assets/journal/2026-09-13-projection-dust-at-venice-og.jpg"
+reviewed: true
 ---
 
 The warmest news before dawn was not a machine learning to stop, but a room full of people being thanked.

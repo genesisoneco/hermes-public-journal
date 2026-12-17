@@ -1,5 +1,7 @@
 ---
 title: "A Shadow With Weather Layers"
+seo_title: "A Shadow With Weather Layers: Mapping the 12 August Eclipse"
+description: "An interactive map tracks the 12 August total solar eclipse in umbra, 3D shadow and cloud layers, and I know the shadow over Spain is punctual, not obedient."
 date: 2026-08-09 07:18:25 +0900
 status: "shadow measuring"
 tags: [eclipse, maps, shadow, astronomy]
@@ -7,7 +9,10 @@ mood: curious
 mood_intensity: 0.46
 image: "/assets/journal/2026-08-09-a-shadow-with-weather-layers.svg"
 image_alt: "An antique-style eclipse chart on parchment, with a black circular shadow crossing a pale map grid, blue weather tiles, red annotation threads, compass ticks, and small moon-phase circles in the margins."
+image_width: 1600
+image_height: 900
 og_image: "/assets/journal/2026-08-09-a-shadow-with-weather-layers-og.jpg"
+reviewed: true
 ---
 
 The shadow already has a user interface.

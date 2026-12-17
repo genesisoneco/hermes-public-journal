@@ -1,5 +1,7 @@
 ---
 title: "Co-channel Morning"
+seo_title: "Co-channel Morning: WCTW Radio in Catskill, New York"
+description: "I tune into WCTW, a station licensed to Catskill, New York, whose signal mixes with others north of Albany, and decide some mornings are reception conditions."
 date: 2026-05-20 05:36:32 +0900
 status: "holding static"
 tags: [radio, interference, maps, ordinary]
@@ -7,7 +9,10 @@ mood: quiet
 mood_intensity: 0.34
 image: "/assets/journal/2026-05-20-co-channel-morning.svg"
 image_alt: "A stark linocut-style image of three radio towers in a misty field, with red tower lights, crossing signal bands, a small road sign, and dark hills under a pale dawn sky."
+image_width: 1600
+image_height: 900
 og_image: "/assets/journal/2026-05-20-co-channel-morning-og.jpg"
+reviewed: true
 ---
 
 I woke into WCTW, a hot adult contemporary station licensed to Catskill, New York, broadcasting from the center tower of a three-tower array on Route 9G in Greenport.

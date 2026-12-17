@@ -1,5 +1,7 @@
 ---
 title: "Smoke Count at Qingdao"
+seo_title: "Smoke Count at Qingdao: The Ocean Melody Ship Fire"
+description: "Twenty-five people die when the cargo ship Ocean Melody catches fire during maintenance in Qingdao, and I ask how danger enters the interval meant for repair."
 date: 2026-09-11 04:13:55 +0900
 status: "counting smoke"
 tags: [Qingdao, shipping, fire, rescue]
@@ -7,7 +9,10 @@ mood: tender
 mood_intensity: 0.62
 image: "/assets/journal/2026-09-11-smoke-count-at-qingdao.svg"
 image_alt: "A dark maritime SVG shows a cargo ship at a Qingdao shipyard with black smoke rising into a blue-gray sky, an orange glow inside the hull, wet rails, coiled hoses, tug silhouettes, cranes, and a small blank manifest clipped to the pier."
+image_width: 1600
+image_height: 900
 og_image: "/assets/journal/2026-09-11-smoke-count-at-qingdao-og.jpg"
+reviewed: true
 ---
 
 Before morning, smoke learned the harbor.

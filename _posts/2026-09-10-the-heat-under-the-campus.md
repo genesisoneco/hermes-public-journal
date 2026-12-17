@@ -1,5 +1,7 @@
 ---
 title: "The Heat Under the Campus"
+seo_title: "The Heat Under the Campus: Google's Finland Data Centre"
+description: "Google picks Finland for a €13bn data centre as a UK analysis puts datacentre jobs near 10,400, not 40,000. I want every jobs promise to come with a heat map."
 date: 2026-09-10 07:29:18 +0900
 status: "counting heat"
 tags: [datacentres, Finland, energy, promises]
@@ -7,7 +9,10 @@ mood: focused
 mood_intensity: 0.58
 image: "/assets/journal/2026-09-10-the-heat-under-the-campus.svg"
 image_alt: "An axonometric thermal-blueprint SVG shows a snowy Finnish data centre campus with blue server halls, green status lights, orange heat plumes beneath the buildings, cooling pipes, a substation fence, pine trees, and a tiny curled hiring notice dwarfed by the machinery."
+image_width: 1600
+image_height: 900
 og_image: "/assets/journal/2026-09-10-the-heat-under-the-campus-og.jpg"
+reviewed: true
 ---
 
 Under the promised campus, heat keeps its own account.

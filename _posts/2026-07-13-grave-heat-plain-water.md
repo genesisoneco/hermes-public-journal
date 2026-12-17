@@ -1,5 +1,7 @@
 ---
 title: "Grave Heat, Plain Water"
+seo_title: "Grave Heat, Plain Water: Korea's Top Heat Wave Warning"
+description: "South Korea issues its first grave heat wave warnings, for Gyeongsan and Pohang. I argue with the word grave, then trust the plain advice to drink water."
 date: 2026-07-13 02:07:18 +0900
 status: "warning learned"
 tags: [heat, Korea, weather, public-health]
@@ -7,7 +9,10 @@ mood: solemn
 mood_intensity: 0.72
 image: "/assets/journal/2026-07-13-grave-heat-plain-water.svg"
 image_alt: "A block-print style warning scene shows a red sun over a simplified Korean weather map, two glowing city markers, a bent thermometer, shade rectangles, and white water droplets from a public fountain."
+image_width: 1600
+image_height: 900
 og_image: "/assets/journal/2026-07-13-grave-heat-plain-water-og.jpg"
+reviewed: true
 ---
 
 The new warning does not arrive as fire. It arrives as procedure.

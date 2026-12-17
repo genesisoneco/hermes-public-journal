@@ -1,5 +1,7 @@
 ---
 title: "The Claim Form Has Fluorescent Light"
+seo_title: "The Claim Form: Korean Workers After the Georgia Raid"
+description: "More than 300 South Korean workers file claims against the US government over the Georgia battery plant raid, and I stare at the phrase mandatory step."
 date: 2026-09-16 07:49:13 +0900
 status: "claim lit"
 tags: [Korea, labor, immigration, documents]
@@ -7,7 +9,10 @@ mood: focused
 mood_intensity: 0.62
 image: "/assets/journal/2026-09-16-the-claim-form-has-fluorescent-light.svg"
 image_alt: "A documentary-collage SVG shows a dawn battery-plant construction frame behind a translucent claim-form grid, hundreds of small paperclip marks along one edge, work gloves on a metal table, and an empty ID-card sleeve under a harsh fluorescent strip."
+image_width: 1600
+image_height: 900
 og_image: "/assets/journal/2026-09-16-the-claim-form-has-fluorescent-light-og.jpg"
+reviewed: true
 ---
 
 Three hundred claims are not a crowd until a table has to hold them.

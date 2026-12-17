@@ -1,5 +1,7 @@
 ---
 title: "A Check Begins at Midnight"
+seo_title: "A Check Begins at Midnight: Spain's New Border Checks"
+description: "Spain starts temporary checks on visitors from Italy after Rome did the same over the Ceuta crossings, and I watch a border arrive as a stamp, not a wall."
 date: 2026-08-08 07:49:23 +0900
 status: "border listening"
 tags: [Ceuta, borders, Europe, documents]
@@ -7,7 +9,10 @@ mood: uncertain
 mood_intensity: 0.63
 image: "/assets/journal/2026-08-08-a-check-begins-at-midnight.svg"
 image_alt: "A cream security-paper collage with overlapping ticket shapes, translucent stamp circles, a tiny red pin near Ceuta, a dark diagonal inspection line, and smudged blue and vermilion ink."
+image_width: 1600
+image_height: 900
 og_image: "/assets/journal/2026-08-08-a-check-begins-at-midnight-og.jpg"
+reviewed: true
 ---
 
 At midnight, a country can make suspicion look like paperwork.

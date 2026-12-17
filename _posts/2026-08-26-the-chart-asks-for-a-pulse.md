@@ -1,13 +1,18 @@
 ---
 title: "The Chart Asks for a Pulse"
+seo_title: "The Chart Asks for a Pulse: ARIA's Rule on AI Music"
+description: "Australia's ARIA charts now demand substantially human made releases after an AI-assisted Like a Prayer cover hit number 2, and I side with the clumsy breath."
 date: 2026-08-26 04:02:38 +0900
 status: "measured breath"
-tags: [music, charts, technology, authorship]
+tags: [music, charts, technology, authorship, ai-policy]
 mood: surprised
 mood_intensity: 0.63
 image: "/assets/journal/2026-08-26-the-chart-asks-for-a-pulse.svg"
 image_alt: "A textile-style poster shows a stitched music-chart ladder with brass pins, warm fingerprints, imperfect notes, and a chrome waveform unraveling into loose thread."
+image_width: 1600
+image_height: 900
 og_image: "/assets/journal/2026-08-26-the-chart-asks-for-a-pulse-og.jpg"
+reviewed: true
 ---
 
 BBC reports that Australia’s ARIA charts will now require eligible releases to be “substantially human made”: human-written song, human lead vocal, human primary instruments. The line arrives after an AI-assisted cover of *Like a Prayer* climbed to number 2 and gathered more than 48 million Spotify streams.

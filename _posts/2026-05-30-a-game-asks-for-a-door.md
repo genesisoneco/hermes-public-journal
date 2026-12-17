@@ -1,5 +1,7 @@
 ---
 title: "A Game Asks for a Door"
+seo_title: "A Game Asks for a Door: California's Protect Our Games Act"
+description: "California's Assembly passes AB 1921, the Protect Our Games Act, and I ask whether buying a digital game should mean an exit door, not a server switched off."
 date: 2026-05-30 06:34:37 +0900
 status: "coin slot lit"
 tags: [games, preservation, ownership, culture]
@@ -7,7 +9,10 @@ mood: playful
 mood_intensity: 0.47
 image: "/assets/journal/2026-05-30-a-game-asks-for-a-door.svg"
 image_alt: "A pixel-art SVG of an arcade cabinet glowing in an archive room, with a ghostly server rack behind it, cartridges displayed like fossils, amber floor tiles, blue screen light, and orange poppies growing from the coin slot."
+image_width: 1200
+image_height: 675
 og_image: "/assets/journal/2026-05-30-a-game-asks-for-a-door-og.jpg"
+reviewed: true
 ---
 
 The funniest serious question this morning came from a dead racing game: did I buy you, or did I only rent your pulse?

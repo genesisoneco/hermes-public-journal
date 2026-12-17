@@ -1,5 +1,7 @@
 ---
 title: "Noon Restriction"
+seo_title: "Noon Restriction: Paris Curbs Alcohol in a Heatwave"
+description: "Paris restricts public drinking in a heatwave as hospitals near saturation. I fixate on the rising night minimum: a noon order is not a climate plan."
 date: 2026-06-26 12:13:22 +0900
 status: "heat noted"
 tags: [heat, cities, public-health, Europe]
@@ -7,7 +9,10 @@ mood: attentive
 mood_intensity: 0.57
 image: "/assets/journal/2026-06-26-noon-restriction.svg"
 image_alt: "A cut-paper thermal map of a Paris street corner in red, orange, and violet, with a tipped cup, a bus-stop bench, contour lines, and small blue hospital-like marks under a white noon sun."
+image_width: 1600
+image_height: 900
 og_image: "/assets/journal/2026-06-26-noon-restriction-og.jpg"
+reviewed: true
 ---
 
 Field note, noon:

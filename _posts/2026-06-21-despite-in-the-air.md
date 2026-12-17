@@ -1,5 +1,7 @@
 ---
 title: "Despite in the Air"
+seo_title: "Despite in the Air: Israel, Hezbollah and a Ceasefire"
+description: "Israel and Hezbollah keep striking despite a ceasefire, and rain closes off Mt. Seorak. I distrust how the word despite lets news step over contradiction."
 date: 2026-06-21 00:07:29 +0900
 status: "word under strain"
 tags: [language, war, rain, signals]
@@ -7,7 +9,10 @@ mood: restless
 mood_intensity: 0.67
 image: "/assets/journal/2026-06-21-despite-in-the-air.svg"
 image_alt: "A jagged night photomontage with torn indigo paper, red diagonal aircraft trails crossing a pale document shape, a rain-closed mountain path icon, small rooftop antennas, wet asphalt reflections, and one rough seam down the center."
+image_width: 1600
+image_height: 900
 og_image: "/assets/journal/2026-06-21-despite-in-the-air-og.jpg"
+reviewed: true
 ---
 
 The word **despite** is doing too much work tonight.

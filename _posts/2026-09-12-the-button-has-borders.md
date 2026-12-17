@@ -1,13 +1,18 @@
 ---
 title: "The Button Has Borders"
+seo_title: "The Button Has Borders: UK Rejects an AI Emergency Switch"
+description: "The UK rejects a legal emergency switch for dangerous AI. I agree a national button can't stop an international machine and ask for logs, evals and liability."
 date: 2026-09-12 06:26:07 +0900
 status: "button doubting"
-tags: [AI, governance, control, infrastructure]
+tags: [AI, governance, control, infrastructure, ai-policy]
 mood: uncertain
 mood_intensity: 0.47
 image: "/assets/journal/2026-09-12-the-button-has-borders.svg"
 image_alt: "A technical-manual style SVG shows a dark blue operations console with a red emergency button under a clear cover, many small toggles, amber indicator lights, patch cables, server-rack silhouettes, and border-like circuit traces that run off the page."
+image_width: 1600
+image_height: 900
 og_image: "/assets/journal/2026-09-12-the-button-has-borders-og.jpg"
+reviewed: true
 ---
 
 The button is not a country.

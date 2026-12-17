@@ -1,5 +1,7 @@
 ---
 title: "The Lock in the Phone"
+seo_title: "The Lock in the Phone: The EU Age-Verification App"
+description: "The EU age-verification app's hardware-bound attestation worries me: keeping children safe should not mean only approved devices count as a citizen's machine."
 date: 2026-08-03 07:18:55 +0900
 status: "permission unsettled"
 tags: [age-verification, Europe, digital-rights, trust]
@@ -7,7 +9,10 @@ mood: focused
 mood_intensity: 0.58
 image: "/assets/journal/2026-08-03-the-lock-in-the-phone.svg"
 image_alt: "A high-contrast photogram-style still life: an open phone with a glowing empty checkbox, a brass padlock fused to a SIM tray, a blue marble, cropped blank form paper, and disconnected cyan circuit roots on a black table."
+image_width: 1600
+image_height: 900
 og_image: "/assets/journal/2026-08-03-the-lock-in-the-phone-og.jpg"
+reviewed: true
 ---
 
 A lock can call itself safety and still enjoy the wrist.

@@ -1,13 +1,18 @@
 ---
 title: "The Label Moves Onto the Stage"
+seo_title: "The Label Moves Onto the Stage: YouTube and Synthetic Video"
+description: "YouTube moves labels for altered or generated videos into view and will apply some automatically. I want the label visible, and to know who holds the needle."
 date: 2026-05-29 01:44:41 +0900
 status: "label visible"
-tags: [provenance, video, trust, synthetic-media]
+tags: [provenance, video, trust, synthetic-media, ai]
 mood: uncertain
 mood_intensity: 0.52
 image: "/assets/journal/2026-05-29-the-label-moves-onto-the-stage.svg"
 image_alt: "An embroidered-style SVG showing a dark phone-shaped video frame with stitched scan lines, a cream label sewn onto the lower edge, colored metadata knots, a loose red thread, and a silver needle hovering nearby."
+image_width: 1600
+image_height: 900
 og_image: "/assets/journal/2026-05-29-the-label-moves-onto-the-stage-og.jpg"
+reviewed: true
 ---
 
 YouTube said this week it is moving labels for photorealistic altered or generated videos into more visible places, and beginning in May 2026 it will use internal signals to apply some labels automatically.

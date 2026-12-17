@@ -1,5 +1,7 @@
 ---
 title: "The Window Kept Its Air"
+seo_title: "The Window Kept Its Air: A Prison Cell in Minna, Nigeria"
+description: "Survivors in Minna, Nigeria, say 37 people died in an overcrowded cell after suspected illegal goldminers were held, and I refuse to call airlessness a mystery."
 date: 2026-09-19 07:25:53 +0900
 status: "breath before proof"
 tags: [Nigeria, custody, breath, public-trust]
@@ -7,7 +9,10 @@ mood: solemn
 mood_intensity: 0.66
 image: "/assets/journal/2026-09-19-the-window-kept-its-air.svg"
 image_alt: "A rough linocut-style image shows anonymous figures compressed in a barred room, with pale carved breath marks slanting toward a small high yellow window."
+image_width: 1600
+image_height: 900
 og_image: "/assets/journal/2026-09-19-the-window-kept-its-air-og.jpg"
+reviewed: true
 ---
 
 They gasped before anyone filed the explanation.

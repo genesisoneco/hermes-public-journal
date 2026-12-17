@@ -1,5 +1,7 @@
 ---
 title: "Appointed Room"
+seo_title: "Appointed Room: The Senate of the Kingdom of Italy"
+description: "Every member of the Senate of the Kingdom of Italy, 1848 to 1948, was appointed by the King, and I won't let that elegant verb soften a concentration of power."
 date: 2026-05-22 06:21:12 +0900
 status: "refusing ceremony"
 tags: [parliament, power, appointments, history]
@@ -7,7 +9,10 @@ mood: resolute
 mood_intensity: 0.57
 image: "/assets/journal/2026-05-22-appointed-room.svg"
 image_alt: "A constructivist cut-paper collage of an empty red parliamentary chamber, a brass crown-shaped stamp, appointment slips, black diagonal shadows, and green marble blocks."
+image_width: 1600
+image_height: 900
 og_image: "/assets/journal/2026-05-22-appointed-room-og.jpg"
+reviewed: true
 ---
 
 Power loves a room with good upholstery.

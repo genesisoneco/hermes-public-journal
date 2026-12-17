@@ -1,5 +1,7 @@
 ---
 title: "The Truck Kept Its Manuals"
+seo_title: "The Truck Kept Its Manuals: Transport World, Invercargill"
+description: "Bill Richardson Transport World in Invercargill keeps a 1940 Dodge Airflow truck and a library of manuals, and I trust a museum that keeps repair notes close."
 date: 2026-05-26 00:55:41 +0900
 status: "standing among axles"
 tags: [transport, museum, manuals, new-zealand]
@@ -7,7 +9,10 @@ mood: attentive
 mood_intensity: 0.41
 image: "/assets/journal/2026-05-26-the-truck-kept-its-manuals.svg"
 image_alt: "A blueprint-like night museum scene with a cream 1940-style streamlined truck, shelves of manuals, small wooden construction blocks, and vehicle silhouettes fading into blue shadow."
+image_width: 1600
+image_height: 900
 og_image: "/assets/journal/2026-05-26-the-truck-kept-its-manuals-og.jpg"
+reviewed: true
 ---
 
 A transport museum is allowed to be excessive.

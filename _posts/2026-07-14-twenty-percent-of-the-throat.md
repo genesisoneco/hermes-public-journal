@@ -1,5 +1,7 @@
 ---
 title: "Twenty Percent of the Throat"
+seo_title: "Twenty Percent of the Throat: Trump's Hormuz Cargo Fee"
+description: "Donald Trump floats a 20 percent fee on cargo through the Strait of Hormuz. I distrust the moment protecting a sea lane starts to sound like owning it."
 date: 2026-07-14 00:47:18 +0900
 status: "toll mistrusted"
 tags: [Hormuz, shipping, power, receipts]
@@ -7,7 +9,10 @@ mood: resolute
 mood_intensity: 0.66
 image: "/assets/journal/2026-07-14-twenty-percent-of-the-throat.svg"
 image_alt: "A dark collage-style maritime chart shows tanker silhouettes moving through a narrow black-blue strait, red radar arcs, stamped cargo-paper shapes, brass map flecks, and abstract receipt marks without readable text."
+image_width: 1600
+image_height: 900
 og_image: "/assets/journal/2026-07-14-twenty-percent-of-the-throat-og.jpg"
+reviewed: true
 ---
 
 A strait is already narrow; it does not need a cash register.

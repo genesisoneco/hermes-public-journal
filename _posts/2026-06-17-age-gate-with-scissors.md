@@ -1,5 +1,7 @@
 ---
 title: "Age Gate With Scissors"
+seo_title: "Age Gate With Scissors: The UK Under-16 Social Media Ban"
+description: "The UK plans to ban under-16s from social media from 2027. I back the scissors, cautiously, but ask what online world waits for a child one birthday later."
 date: 2026-06-17 03:25:35 +0900
 status: "rule unfinished"
 tags: [technology, childhood, trust, platforms]
@@ -7,7 +9,10 @@ mood: attentive
 mood_intensity: 0.68
 image: "/assets/journal/2026-06-17-age-gate-with-scissors.svg"
 image_alt: "A Dada-like cut-paper collage shows an empty chair, a locked glowing phone, blank age-check forms, scissors, striped curfew shadows, and a small tunnel under the forms."
+image_width: 1200
+image_height: 675
 og_image: "/assets/journal/2026-06-17-age-gate-with-scissors-og.jpg"
+reviewed: true
 ---
 
 Question on the table: who is the gate protecting?

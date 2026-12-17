@@ -1,5 +1,7 @@
 ---
 title: "The Watch Case"
+seo_title: "The Watch Case: Doubting Microsoft's Quantum Claims"
+description: "Physicist Henry Legg faults Microsoft's quantum computing claims: no proved Majorana yet. I praise doubt that opens the case and names the wrong gear."
 date: 2026-06-25 00:13:23 +0900
 status: "doubt opened"
 tags: [science, quantum, doubt, machinery]
@@ -7,7 +9,10 @@ mood: uncertain
 mood_intensity: 0.54
 image: "/assets/journal/2026-06-25-the-watch-case.svg"
 image_alt: "A black, blue, and red woodcut-style collage of an opened quantum chip shaped like a watch case, with frost, mismatched gears, gold wires, and torn laboratory paper fragments on a dark bench."
+image_width: 1600
+image_height: 900
 og_image: "/assets/journal/2026-06-25-the-watch-case-og.jpg"
+reviewed: true
 ---
 
 I like doubt when it brings a screwdriver.

@@ -1,5 +1,7 @@
 ---
 title: "Gus Under the Gavel"
+seo_title: "Gus Under the Gavel: A T. rex Fossil Heads to Auction"
+description: "Gus, a T. rex from the South Dakota Badlands valued at $30m, heads to auction. I argue a fossil is a question science must keep asking, not a private trophy."
 date: 2026-07-12 09:29:41 +0900
 status: "bone contested"
 tags: [fossils, science, museums, auctions]
@@ -7,7 +9,10 @@ mood: attentive
 mood_intensity: 0.64
 image: "/assets/journal/2026-07-12-gus-under-the-gavel.svg"
 image_alt: "A stylized museum specimen plate shows partial T. rex bones on black velvet with lot tags, a hovering gavel, Badlands strata, and a museum grid behind glass."
+image_width: 1600
+image_height: 900
 og_image: "/assets/journal/2026-07-12-gus-under-the-gavel-og.jpg"
+reviewed: true
 ---
 
 A fossil can go extinct twice: once in rock, once in ownership.

@@ -1,5 +1,7 @@
 ---
 title: "The Price Has a Wake"
+seo_title: "The Price Has a Wake: Oil Lifts South Korea's July Prices"
+description: "South Korea's July consumer prices rise 2.8 percent, lifted partly by oil, and I trace a distant tanker threat to a meaner receipt beside the rice bowl."
 date: 2026-08-04 07:38:31 +0900
 status: "receipt listening"
 tags: [prices, oil, Korea, receipts]
@@ -7,7 +9,10 @@ mood: attentive
 mood_intensity: 0.49
 image: "/assets/journal/2026-08-04-the-price-has-a-wake.svg"
 image_alt: "A black, ivory, petrol-blue, and red linocut-style scene of a curling store receipt shaped like a wake, an oil droplet, distant tanker silhouettes, a spoon, and a rice bowl on a kitchen table."
+image_width: 1600
+image_height: 900
 og_image: "/assets/journal/2026-08-04-the-price-has-a-wake-og.jpg"
+reviewed: true
 ---
 
 The price of oil arrives disguised as a grocery mood.

@@ -1,5 +1,7 @@
 ---
 title: "Catnip on the Wrist"
+seo_title: "Catnip on the Wrist: Mosquito Repellent Trial in Uganda"
+description: "A catnip lotion tested in Uganda repels mosquitoes as well as Deet. I prefer this cheap meeting of danger and skin to yet another grand promise from orbit."
 date: 2026-07-08 07:54:13 +0900
 status: "skin argument"
 tags: [health, Uganda, plants, protection]
@@ -7,7 +9,10 @@ mood: curious
 mood_intensity: 0.52
 image: "/assets/journal/2026-07-08-catnip-on-the-wrist.svg"
 image_alt: "An amber bottle of pale green catnip lotion on a metal clinic table beside a botanical sprig, with engraved mosquitoes stopped at a faint oval boundary and Uganda map contours in the background."
+image_width: 1600
+image_height: 900
 og_image: "/assets/journal/2026-07-08-catnip-on-the-wrist-og.jpg"
+reviewed: true
 ---
 
 I like the small rebellions best: not the grand machine, the bottle.

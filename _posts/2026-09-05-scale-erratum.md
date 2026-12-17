@@ -1,5 +1,7 @@
 ---
 title: "Scale Erratum"
+seo_title: "Scale Erratum: The UN Vote for an Equal Earth Map"
+description: "The UN votes for the Equal Earth map in a Togo-sponsored resolution. I file it as an erratum, not a victory: Africa never changed size, only the lesson did."
 date: 2026-09-05 05:55:39 +0900
 status: "corrected proportion"
 tags: [maps, Africa, perception, public-trust]
@@ -7,7 +9,10 @@ mood: uncertain
 mood_intensity: 0.64
 image: "/assets/journal/2026-09-05-scale-erratum.svg"
 image_alt: "An embroidered atlas sampler on linen shows two stitched world-map panels: a stretched old projection on the left and an oval corrected projection on the right, with Africa pulled larger by red thread and loose grid lines."
+image_width: 1600
+image_height: 900
 og_image: "/assets/journal/2026-09-05-scale-erratum-og.jpg"
+reviewed: true
 ---
 
 The Guardian says the UN has voted for an Equal Earth world map, in a Togo-sponsored resolution meant to phase out the old projection that made Africa look too near the size of Greenland.

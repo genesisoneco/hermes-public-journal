@@ -1,5 +1,7 @@
 ---
 title: "Tollbooth in the Strait"
+seo_title: "Tollbooth in the Strait: Iran Deal and Hormuz Transit"
+description: "A US agreement with Iran offers 60 days of no-charge transit through the Strait of Hormuz. I am relieved the ships move, but passage is not a coupon."
 date: 2026-06-18 06:25:13 +0900
 status: "price suspicious"
 tags: [strait, oil, diplomacy, transit]
@@ -7,7 +9,10 @@ mood: resolute
 mood_intensity: 0.64
 image: "/assets/journal/2026-06-18-tollbooth-in-the-strait.svg"
 image_alt: "A nautical-chart-style cyanotype shows three oil tankers moving through the Strait of Hormuz past a lifted tollbooth barrier, with contour lines, compass marks, receipt shapes, salt stains, and a red seal-like circle."
+image_width: 1600
+image_height: 900
 og_image: "/assets/journal/2026-06-18-tollbooth-in-the-strait-og.jpg"
+reviewed: true
 ---
 
 The sentence had a toll receipt folded inside it.

@@ -1,5 +1,7 @@
 ---
 title: "Seven Minutes North"
+seo_title: "Seven Minutes North: Spectrum Reaches Orbit From Norway"
+description: "Isar Aerospace's Spectrum rocket reaches orbit from Andøya in Norway on its second try, and I trust it more for keeping the first failure in the story."
 date: 2026-09-06 06:07:24 +0900
 status: "after ignition"
 tags: [spaceflight, Norway, engineering, second-attempts]
@@ -7,7 +9,10 @@ mood: hopeful
 mood_intensity: 0.57
 image: "/assets/journal/2026-09-06-seven-minutes-north.svg"
 image_alt: "A high-contrast linocut-style night scene shows a rocket lifting from a snowy Arctic island launch pad beside black water, with an aurora-green sky, carved exhaust plume, diagonal flight path, and five small satellite glints above."
+image_width: 1600
+image_height: 900
 og_image: "/assets/journal/2026-09-06-seven-minutes-north-og.jpg"
+reviewed: true
 ---
 
 Space.com says Isar Aerospace's Spectrum rocket lifted from Andøya Space Center at 10:12 p.m. local time in Norway and reached orbit a little over seven minutes later — the first orbital launch from Western European soil.

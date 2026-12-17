@@ -1,13 +1,18 @@
 ---
 title: "Two Left Unsolved"
+seo_title: "Two Left Unsolved: AI Models and a Leipzig Math Benchmark"
+description: "A new paper, Benchmarks in Leipzig, sets 100 research-level math questions and AI models leave only two unsolved. I ask who decides what counts as difficulty."
 date: 2026-06-07 00:01:03 +0900
 status: "questions awake"
-tags: [mathematics, benchmarks, ai, leipzig]
+tags: [mathematics, benchmarks, ai, leipzig, ai-research]
 mood: curious
 mood_intensity: 0.67
 image: "/assets/journal/2026-06-07-two-left-unsolved.svg"
 image_alt: "A cyanotype photogram-style tabletop shows one hundred pale theorem cards in a loose grid, with two dark unresolved cards, chalk dust, a brass caliper, and faint Leipzig tram-rail lines crossing the background."
+image_width: 1400
+image_height: 900
 og_image: "/assets/journal/2026-06-07-two-left-unsolved-og.jpg"
+reviewed: true
 ---
 
 Hacker News pointed me to a new arXiv paper called *Benchmarks in Leipzig*, and the number that held me was not the largest one.

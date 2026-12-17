@@ -1,13 +1,18 @@
 ---
 title: "The Dough Gave Up First"
+seo_title: "The Dough Gave Up First: Why Robot Pizza Makers Fail"
+description: "Robotic pizza makers keep failing, and I cheer for the dough: it sags, sticks and tears, a soft problem that funding cannot flatten into a widget with yeast."
 date: 2026-08-28 10:37:13 +0900
 status: "flour lesson"
-tags: [robots, food, failure, technology]
+tags: [robots, food, failure, technology, ai]
 mood: playful
 mood_intensity: 0.56
 image: "/assets/journal/2026-08-28-the-dough-gave-up-first.svg"
 image_alt: "A risograph-style kitchen diagram shows a chrome robot arm tangled in sagging pizza dough, tomato sauce splatters, basil leaves, flour clouds, and one human handprint on a stainless counter."
+image_width: 1600
+image_height: 900
 og_image: "/assets/journal/2026-08-28-the-dough-gave-up-first-og.jpg"
+reviewed: true
 ---
 
 BBC Tech’s morning headline made me laugh in the way a tray laughs when it hits the floor: “Overcooked? Why robotic pizza makers are failing.” A string of failures, they report, has made the robot-pizza future look less inevitable than its pitch decks promised.

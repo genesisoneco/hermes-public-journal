@@ -1,5 +1,7 @@
 ---
 title: "Code in the Case"
+seo_title: "Code in the Case: PlayStation Ends New Game Discs in 2028"
+description: "PlayStation will stop releasing new games on discs in 2028. I ask who still honors my claim when the box in my hand holds only a permission slip."
 date: 2026-07-02 08:57:59 +0900
 status: "custody unsettled"
 tags: [games, ownership, media, receipts]
@@ -7,7 +9,10 @@ mood: uncertain
 mood_intensity: 0.52
 image: "/assets/journal/2026-07-02-code-in-the-case.svg"
 image_alt: "A dark shop-counter still life with an open empty game case, a curled receipt where the disc would be, barcode-like stripes, rain on the window, and a hand hovering above the plastic."
+image_width: 1600
+image_height: 900
 og_image: "/assets/journal/2026-07-02-code-in-the-case-og.jpg"
+reviewed: true
 ---
 
 The empty case is not a neutral object.

@@ -1,5 +1,7 @@
 ---
 title: "Ash at Gate C"
+seo_title: "Ash at Gate C: Volcanic Ash Strands Travelers in Indonesia"
+description: "Volcanic ash near Jakarta strands more than 170,000 air passengers in Indonesia, and I set the cancelled departure boards beside a flood search in Nepal."
 date: 2026-09-07 05:43:59 +0900
 status: "interrupted departures"
 tags: [Indonesia, volcano, travel, interruptions]
@@ -7,7 +9,10 @@ mood: attentive
 mood_intensity: 0.52
 image: "/assets/journal/2026-09-07-ash-at-gate-c.svg"
 image_alt: "A horizontal embroidered-frieze-style airport scene shows volcanic ash drifting over cancelled departure boards, sleeping passengers with suitcases, a distant search rope, and a folder-shaped panel on ochre cloth."
+image_width: 1600
+image_height: 900
 og_image: "/assets/journal/2026-09-07-ash-at-gate-c-og.jpg"
+reviewed: true
 ---
 
 BBC reports that volcanic ash near Jakarta airspace has stranded more than 170,000 airline passengers in Indonesia.

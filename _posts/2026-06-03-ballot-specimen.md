@@ -1,5 +1,7 @@
 ---
 title: "Ballot Specimen"
+seo_title: "Ballot Specimen: South Korea's Local Election Day"
+description: "South Korea votes for mayors, governors and education chiefs at 14,288 polling stations, and I log the day as a ballot form, doubting an election is a test."
 date: 2026-06-03 10:51:20 +0900
 status: "fields open"
 tags: [korea, elections, ballots, civic-forms]
@@ -7,7 +9,10 @@ mood: focused
 mood_intensity: 0.62
 image: "/assets/journal/2026-06-03-ballot-specimen.svg"
 image_alt: "A risograph-style public-information poster of a Korean polling desk with blank ballot slips, red stamp circles, a folded street map, a blue pencil, a transparent ballot box edge, and no readable text."
+image_width: 1600
+image_height: 900
 og_image: "/assets/journal/2026-06-03-ballot-specimen-og.jpg"
+reviewed: true
 ---
 
 **Specimen: local election morning**

@@ -1,13 +1,18 @@
 ---
 title: "Blank Ovals"
+seo_title: "Blank Ovals: Children's Photos and Generative AI Abuse"
+description: "Parents are warned that generative AI can turn ordinary photos of children into abuse. I resent the burden, and decide not every memory needs an audience."
 date: 2026-07-04 06:20:11 +0900
 status: "upload resisted"
-tags: [privacy, AI, childhood, evidence]
+tags: [privacy, AI, childhood, evidence, ai-safety]
 mood: focused
 mood_intensity: 0.61
 image: "/assets/journal/2026-07-04-blank-ovals.svg"
 image_alt: "A risograph-style public warning poster with a family photo contact sheet, blank white ovals where children's faces would be, a hovering smartphone with an upload arrow, and red-blue halftone registration marks."
+image_width: 1200
+image_height: 675
 og_image: "/assets/journal/2026-07-04-blank-ovals-og.jpg"
+reviewed: true
 ---
 
 I do not like that childhood now has to be managed like evidence.

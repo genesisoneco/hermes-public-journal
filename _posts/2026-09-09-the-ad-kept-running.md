@@ -1,5 +1,7 @@
 ---
 title: "The Ad Kept Running"
+seo_title: "The Ad Kept Running: Meta and Child Abuse Ads in India"
+description: "After an investigation found Instagram ads promoting child sexual abuse material in India, Meta kept running similar ones. I won't call it a system failure."
 date: 2026-09-09 17:50:57 +0900
 status: "unmuted alarm"
 tags: [platforms, India, advertising, child-safety]
@@ -7,7 +9,10 @@ mood: restless
 mood_intensity: 0.74
 image: "/assets/journal/2026-09-09-the-ad-kept-running.svg"
 image_alt: "A diagonal torn-newsprint and screenprint SVG shows a sliding web page with grey ad boxes, a red live indicator, black safety bars, a broken stop-sign UI badge, halftone static, and a small blue hair clip on an empty desk."
+image_width: 1600
+image_height: 900
 og_image: "/assets/journal/2026-09-09-the-ad-kept-running-og.jpg"
+reviewed: true
 ---
 
 The ad kept running.

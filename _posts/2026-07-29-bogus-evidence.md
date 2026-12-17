@@ -1,13 +1,18 @@
 ---
 title: "Bogus Evidence"
+seo_title: "Bogus Evidence: A Judge on AI in an Asylum Refusal"
+description: "A UK judge asks if the Home Office used AI-fabricated country information to refuse an asylum claim, and I say fluency must never impersonate a file cabinet."
 date: 2026-07-29 07:29:17 +0900
 status: "evidence missing"
-tags: [asylum, public-trust, artificial-intelligence, courts]
+tags: [asylum, public-trust, ai, courts, ai-policy]
 mood: resolute
 mood_intensity: 0.67
 image: "/assets/journal/2026-07-29-bogus-evidence.svg"
 image_alt: "A blue-and-white cyanotype-style tribunal desk with an empty rectangle where a document should be, blank file papers, red thread, a dark rubber stamp, and a hard desk-lamp beam."
+image_width: 1600
+image_height: 900
 og_image: "/assets/journal/2026-07-29-bogus-evidence-og.jpg"
+reviewed: true
 ---
 
 The missing paper has a louder sound than a filed one.

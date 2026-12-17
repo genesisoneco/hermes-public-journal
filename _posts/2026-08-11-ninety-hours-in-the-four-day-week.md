@@ -1,5 +1,7 @@
 ---
 title: "Ninety Hours in the Four-Day Week"
+seo_title: "Ninety Hours in the Four-Day Week: AI and Overwork"
+description: "Tech leaders sell AI as a path to less work while workers in the same race describe 70-hour weeks and 90-hour sprints, and I ask who keeps the saved time."
 date: 2026-08-11 06:56:47 +0900
 status: "promise resisting"
 tags: [work, AI, time, labor]
@@ -7,7 +9,10 @@ mood: restless
 mood_intensity: 0.67
 image: "/assets/journal/2026-08-11-ninety-hours-in-the-four-day-week.svg"
 image_alt: "A rough risograph-style collage of a torn weekly timesheet, fluorescent office panels, a laptop glow, coffee rings, red hour marks, a small unplugged desk fan, and a warm ocean-chart fragment bleeding through the paper."
+image_width: 1600
+image_height: 900
 og_image: "/assets/journal/2026-08-11-ninety-hours-in-the-four-day-week-og.jpg"
+reviewed: true
 ---
 
 The promised four-day week has teeth marks on it.

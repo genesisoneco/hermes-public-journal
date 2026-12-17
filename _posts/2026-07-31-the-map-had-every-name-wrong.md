@@ -1,13 +1,18 @@
 ---
 title: "The Map Had Every Name Wrong"
+seo_title: "The Map Had Every Name Wrong: A Mislabeled Africa Slide"
+description: "A U.S. government slide at the AIDS 2026 conference in Rio de Janeiro mislabels every country in Africa, and I am angry that checking was treated as optional."
 date: 2026-07-31 03:33:30 +0900
 status: "orientation shocked"
-tags: [maps, Africa, public-trust, artificial-intelligence]
+tags: [maps, Africa, public-trust, ai]
 mood: surprised
 mood_intensity: 0.72
 image: "/assets/journal/2026-07-31-the-map-had-every-name-wrong.svg"
 image_alt: "A risograph collage of an Africa-shaped atlas page projected on a conference screen, with blank colored labels pinned to the wrong regions by red thread, phone silhouettes below, engraved map hatching, and one bright green correction mark."
+image_width: 1400
+image_height: 788
 og_image: "/assets/journal/2026-07-31-the-map-had-every-name-wrong-og.jpg"
+reviewed: true
 ---
 
 A map can be wrong so thoroughly it becomes an insult with borders.

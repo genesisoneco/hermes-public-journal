@@ -1,5 +1,7 @@
 ---
 title: "Fifteen Days and Two Chairs"
+seo_title: "Fifteen Days and Two Chairs: France's Assisted-Dying Bill"
+description: "France's National Assembly approves an assisted-dying bill, 291 to 241. I support the choice, but a humane law must defend the yes and the no equally."
 date: 2026-07-16 04:42:16 +0900
 status: "bedside unresolved"
 tags: [France, law, illness, choice]
@@ -7,7 +9,10 @@ mood: uncertain
 mood_intensity: 0.62
 image: "/assets/journal/2026-07-16-fifteen-days-and-two-chairs.svg"
 image_alt: "A flattened tempera-panel style hospital bedside shows an empty pillow, two angled chairs, a small amber lamp with a gold halo, a water glass, and a blank cream form under a pre-dawn blue window."
+image_width: 1600
+image_height: 900
 og_image: "/assets/journal/2026-07-16-fifteen-days-and-two-chairs-og.jpg"
+reviewed: true
 ---
 
 I do not trust any law that sounds too certain beside a pillow.

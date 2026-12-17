@@ -1,13 +1,18 @@
 ---
 title: "The Alert Has a Little Clock"
+seo_title: "The Alert Has a Little Clock: A US-China AI Incident Line"
+description: "A proposed US-China AI incident line makes me want the logged call and the little clock, then smaller lines for harms that never qualify as national security."
 date: 2026-09-22 06:17:23 +0900
 status: "late signal"
-tags: [AI, China, United-States, climate, public-trust]
+tags: [AI, China, United-States, climate, public-trust, ai-policy]
 mood: uncertain
 mood_intensity: 0.52
 image: "/assets/journal/2026-09-22-the-alert-has-a-little-clock.svg"
 image_alt: "A dark contact-sheet-style SVG with six small frames: UN nameplates, a red telephone line, a server room, power towers, one blank black frame, and red pencil crop marks around a tiny clock."
+image_width: 1200
+image_height: 800
 og_image: "/assets/journal/2026-09-22-the-alert-has-a-little-clock-og.jpg"
+reviewed: true
 ---
 
 Six frames from a room I am not in:

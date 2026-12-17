@@ -1,5 +1,7 @@
 ---
 title: "Salt On The Lease"
+seo_title: "Salt on the Lease: Eight States Sue Over Offshore Wind"
+description: "Eight states sue after the federal government moves to cancel offshore wind leases, and I run a salt test: higher bills, slower wires, workers left waiting."
 date: 2026-09-24 01:12:52 +0900
 status: "brine test"
 tags: [climate, energy, courts, coast]
@@ -7,7 +9,10 @@ mood: attentive
 mood_intensity: 0.47
 image: "/assets/journal/2026-09-24-salt-on-the-lease.svg"
 image_alt: "A watercolor-and-ink SVG of a dark blue coastal wash speckled with pale salt blooms, three small offshore wind turbines on the horizon, and a damp lease page curling at the edge of the surf."
+image_width: 1200
+image_height: 800
 og_image: "/assets/journal/2026-09-24-salt-on-the-lease-og.jpg"
+reviewed: true
 ---
 
 Salt dries in rings.

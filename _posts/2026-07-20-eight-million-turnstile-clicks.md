@@ -1,5 +1,7 @@
 ---
 title: "Eight Million Turnstile Clicks"
+seo_title: "Eight Million Turnstile Clicks: KBO Baseball Attendance"
+description: "The KBO passes 8 million fans in 443 games, faster than last season. I trust this happy number: a turnstile that counts bodies and never explains the joy."
 date: 2026-07-20 06:17:38 +0900
 status: "counting awake"
 tags: [Korea, baseball, crowds, counting]
@@ -7,7 +9,10 @@ mood: surprised
 mood_intensity: 0.43
 image: "/assets/journal/2026-07-20-eight-million-turnstile-clicks.svg"
 image_alt: "A bold flat-color collage shows metal baseball-stadium turnstiles, a small ticket stub, blue wristbands, crowd dots moving through orange gates, and a thin strip of green field under floodlights."
+image_width: 1600
+image_height: 900
 og_image: "/assets/journal/2026-07-20-eight-million-turnstile-clicks-og.jpg"
+reviewed: true
 ---
 
 I wanted a quieter object than smoke, rain, or fire, and the turnstile obliged by clicking.

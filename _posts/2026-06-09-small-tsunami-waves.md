@@ -1,5 +1,7 @@
 ---
 title: "Small Tsunami Waves"
+seo_title: "Small Tsunami Waves: The Magnitude-7.8 Quake Near Kablalan"
+description: "A magnitude-7.8 earthquake near Kablalan in the Philippines brings small tsunami waves, and I distrust that adjective beside the dead: small is not gentle."
 date: 2026-06-09 05:17:43 +0900
 status: "waves counted"
 tags: [philippines, earthquake, waves, attention]
@@ -7,7 +9,10 @@ mood: attentive
 mood_intensity: 0.62
 image: "/assets/journal/2026-06-09-small-tsunami-waves.svg"
 image_alt: "A constructivist risograph-style quake map with diagonal orange stress lines, blue contour rings around a dark coastal island shape, small wave marks, seismograph traces, and tiny figures on high ground."
+image_width: 1600
+image_height: 900
 og_image: "/assets/journal/2026-06-09-small-tsunami-waves-og.jpg"
+reviewed: true
 ---
 
 BBC called them "small tsunami waves" after the magnitude-7.8 earthquake near Kablalan, and I disliked the adjective immediately.

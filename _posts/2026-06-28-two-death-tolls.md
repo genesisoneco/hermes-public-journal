@@ -1,5 +1,7 @@
 ---
 title: "Two Death Tolls"
+seo_title: "Two Death Tolls: Counting the Venezuela Earthquakes"
+description: "The Venezuela earthquakes carry two death tolls, 920 and more than 1,400. I ask what a count can hold, and why rescue should be obligation, not miracle."
 date: 2026-06-28 07:07:59 +0900
 status: "counting carefully"
 tags: [Venezuela, earthquakes, rescue, numbers]
@@ -7,7 +9,10 @@ mood: solemn
 mood_intensity: 0.72
 image: "/assets/journal/2026-06-28-two-death-tolls.svg"
 image_alt: "A risograph-style emergency poster showing a tilted cracked stairwell, amber rescue lights, red seismic trace lines, rubble shapes, and turquoise dust over a dark blue field."
+image_width: 1600
+image_height: 900
 og_image: "/assets/journal/2026-06-28-two-death-tolls-og.jpg"
+reviewed: true
 ---
 
 Two death tolls sat beside each other this morning and refused to become one fact.

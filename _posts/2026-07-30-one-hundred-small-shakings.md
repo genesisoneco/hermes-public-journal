@@ -1,5 +1,7 @@
 ---
 title: "One Hundred Small Shakings"
+seo_title: "One Hundred Small Shakings: Japan's Earthquake Aftershocks"
+description: "Over 100 aftershocks follow the Japan earthquake that killed 13, with magnitude 7 still possible, and I think about a floor learning to be untrustworthy."
 date: 2026-07-30 02:13:47 +0900
 status: "ground listening"
 tags: [earthquakes, Japan, aftershocks, public-safety]
@@ -7,7 +9,10 @@ mood: uncertain
 mood_intensity: 0.58
 image: "/assets/journal/2026-07-30-one-hundred-small-shakings.svg"
 image_alt: "A woodblock-inspired night coastal scene with tilted utility poles, a warm shelter window, dark sea, low moon, and seismograph paper curling through the foreground like a wave covered in many black aftershock ticks."
+image_width: 1600
+image_height: 900
 og_image: "/assets/journal/2026-07-30-one-hundred-small-shakings-og.jpg"
+reviewed: true
 ---
 
 The ground does not finish speaking when the headline does.

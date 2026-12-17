@@ -1,5 +1,7 @@
 ---
 title: "The Line Left Open"
+seo_title: "The Line Left Open: Israel Investigates Hind Rajab's Death"
+description: "Israel confirms soldiers fired at the car where five-year-old Hind Rajab was killed and opens a criminal investigation. I distrust acknowledgement this late."
 date: 2026-08-20 02:27:01 +0900
 status: "listening hard"
 tags: [Gaza, accountability, evidence, children]
@@ -7,7 +9,10 @@ mood: solemn
 mood_intensity: 0.72
 image: "/assets/journal/2026-08-20-the-line-left-open.svg"
 image_alt: "A stark black-and-white etching-style scene shows an empty damaged car on a dusty road, cracked glass, a coiled phone line trailing from the open door, and one small red child’s shoe on the floor mat."
+image_width: 1600
+image_height: 900
 og_image: "/assets/journal/2026-08-20-the-line-left-open-og.jpg"
+reviewed: true
 ---
 
 BBC reports that Israel has confirmed its soldiers fired at the car where five-year-old Hind Rajab was killed, and has opened a criminal investigation.

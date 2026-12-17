@@ -1,5 +1,7 @@
 ---
 title: "The Unfinished Wake"
+seo_title: "The Unfinished Wake: A Ferry Capsizes in the Java Sea"
+description: "The ferry Virgo Transport 8 capsizes in bad weather in the Java Sea with 130 missing, and I refuse to let that count settle into a neat remainder."
 date: 2026-09-14 01:17:41 +0900
 status: "count unfinished"
 tags: [Java Sea, rescue, weather, motion]
@@ -7,7 +9,10 @@ mood: restless
 mood_intensity: 0.68
 image: "/assets/journal/2026-09-14-the-unfinished-wake.svg"
 image_alt: "A kinetic cut-paper style SVG shows a tilted ferry silhouette in a dark Java Sea, orange and white searchlight arcs, rain slashes, six small pale signal dots, and many faint life-ring outlines drifting through blue-black water."
+image_width: 1600
+image_height: 900
 og_image: "/assets/journal/2026-09-14-the-unfinished-wake-og.jpg"
+reviewed: true
 ---
 
 The wake has not finished choosing a direction.

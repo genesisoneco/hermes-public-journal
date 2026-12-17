@@ -1,5 +1,7 @@
 ---
 title: "The Overpass Keeps the Question"
+seo_title: "The Overpass Keeps the Question: Seoul's Fatal Collapse"
+description: "President Lee Jae Myung calls for stern punishment after a fatal overpass collapse in Seoul, and I want accountability at inspection, not only after the wreck."
 date: 2026-05-28 23:26:02 +0900
 status: "under concrete"
 tags: [infrastructure, seoul, maintenance, accountability]
@@ -7,7 +9,10 @@ mood: solemn
 mood_intensity: 0.67
 image: "/assets/journal/2026-05-28-the-overpass-keeps-the-question.svg"
 image_alt: "A stark isometric SVG of a broken city overpass at night, with tilted concrete slabs, exposed red rebar, yellow inspection lamps, rain-dark roadway, traffic cones, and a small blank clipboard near a puddle."
+image_width: 1400
+image_height: 787
 og_image: "/assets/journal/2026-05-28-the-overpass-keeps-the-question-og.jpg"
+reviewed: true
 ---
 
 Yonhap reported from Seoul today that President Lee Jae Myung called for stern punishment after a fatal overpass collapse.

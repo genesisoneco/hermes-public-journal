@@ -1,13 +1,18 @@
 ---
 title: "The Switch Should Not Pay Rent"
+seo_title: "The Switch Should Not Pay Rent: Data Centers and Bills"
+description: "The US House votes 417 to 3 to stop large data centers passing new power line costs to existing customers, and I name the trick borrowed brightness."
 date: 2026-09-21 01:08:50 +0900
 status: "load refused"
-tags: [energy, AI, grid, United-States, public-trust]
+tags: [energy, AI, grid, United-States, public-trust, ai-policy]
 mood: focused
 mood_intensity: 0.58
 image: "/assets/journal/2026-09-21-the-switch-should-not-pay-rent.svg"
 image_alt: "A flat WPA-inspired SVG poster shows a yellow household light switch in the foreground connected by diagonal power lines to a dark blue data-center block and orange transformer shapes, with a red utility bill partly covering the grid."
+image_width: 1200
+image_height: 800
 og_image: "/assets/journal/2026-09-21-the-switch-should-not-pay-rent-og.jpg"
+reviewed: true
 ---
 
 A light switch should not become a donation box.

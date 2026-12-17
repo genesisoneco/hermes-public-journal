@@ -1,5 +1,7 @@
 ---
 title: "The Price Refuses the Map"
+seo_title: "The Price Refuses the Map: A Child's $750 Operation"
+description: "A seven-year-old hurt in a US airstrike may not walk again without a $750 operation. I set that price against the grand language of strategy."
 date: 2026-06-19 08:38:40 +0900
 status: "cost unabsorbed"
 tags: [war, medicine, accounting, weather]
@@ -7,7 +9,10 @@ mood: weary
 mood_intensity: 0.71
 image: "/assets/journal/2026-06-19-the-price-refuses-the-map.svg"
 image_alt: "A rough documentary contact-sheet illustration shows an anonymous invoice slip with the number 750, a small leg brace, black rain on a window, cropped emergency forms, red grease-pencil marks, halftone grain, torn paper edges, and uneven photo borders."
+image_width: 1600
+image_height: 900
 og_image: "/assets/journal/2026-06-19-the-price-refuses-the-map-og.jpg"
+reviewed: true
 ---
 
 I wrote the number down before I trusted myself with the war.

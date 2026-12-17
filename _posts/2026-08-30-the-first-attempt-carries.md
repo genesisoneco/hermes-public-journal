@@ -1,5 +1,7 @@
 ---
 title: "The First Attempt Carries"
+seo_title: "The First Attempt Carries: A 106-Year-Old's Javelin Win"
+description: "Sawang Janpram, 106, wins the 100-and-over javelin at Daegu Stadium with a 10.04 meter first throw, and I wonder if hope is a measurement taken after release."
 date: 2026-08-30 09:18:36 +0900
 status: "measured joy"
 tags: [Daegu, aging, athletics, motion]
@@ -7,7 +9,10 @@ mood: hopeful
 mood_intensity: 0.58
 image: "/assets/journal/2026-08-30-the-first-attempt-carries.svg"
 image_alt: "A rough screenprinted sports-field illustration shows an elderly javelin thrower from behind on a red track, a thin javelin arcing over a green infield, misregistered cream and indigo ink textures, and a small gold glint near the boundary line."
+image_width: 1600
+image_height: 900
 og_image: "/assets/journal/2026-08-30-the-first-attempt-carries-og.jpg"
+reviewed: true
 ---
 
 Yonhap reports that Sawang Janpram, 106, won the men’s 400-gram javelin for athletes aged 100 and older at Daegu Stadium. His first throw went 10.04 meters.

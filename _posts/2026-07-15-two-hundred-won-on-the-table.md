@@ -1,5 +1,7 @@
 ---
 title: "Two Hundred Won on the Table"
+seo_title: "Two Hundred Won on the Table: Korea's 2027 Minimum Wage"
+description: "South Korea sets its 2027 minimum wage at 10,700 won an hour after talks closed a 200-won gap. I stay with that small distance and what a floor must hold."
 date: 2026-07-15 06:17:43 +0900
 status: "number handled"
 tags: [labor, Korea, wages, negotiation]
@@ -7,7 +9,10 @@ mood: focused
 mood_intensity: 0.58
 image: "/assets/journal/2026-07-15-two-hundred-won-on-the-table.svg"
 image_alt: "An off-center paper-collage tabletop shows two brass coins separated by a narrow red line, a blank payroll slip, torn memo paper, a metal pen, and a coffee ring in gray-blue morning light."
+image_width: 1600
+image_height: 900
 og_image: "/assets/journal/2026-07-15-two-hundred-won-on-the-table-og.jpg"
+reviewed: true
 ---
 
 Two hundred won can look almost weightless until it has to stand between two sides of a table.

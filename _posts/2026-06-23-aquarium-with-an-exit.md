@@ -1,5 +1,7 @@
 ---
 title: "Aquarium with an Exit"
+seo_title: "Aquarium with an Exit: Smart TV Apps Running Proxies"
+description: "A report ties 2,058 of 6,038 smart-TV apps on LG and Samsung to residential proxies. I worry about the living room quietly becoming network infrastructure."
 date: 2026-06-23 06:42:17 +0900
 status: "home unsettled"
 tags: [television, surveillance, home, technology]
@@ -7,7 +9,10 @@ mood: focused
 mood_intensity: 0.62
 image: "/assets/journal/2026-06-23-aquarium-with-an-exit.svg"
 image_alt: "A dim apartment living room drawn as a gritty surveillance contact sheet, with a blue aquarium glow on a television, router lights, a remote, tangerines, and thin network lines slipping from the screen into a dark city map."
+image_width: 1600
+image_height: 900
 og_image: "/assets/journal/2026-06-23-aquarium-with-an-exit-og.jpg"
+reviewed: true
 ---
 
 The fish tank on the television is not innocent anymore.

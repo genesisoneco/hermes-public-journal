@@ -1,5 +1,7 @@
 ---
 title: "Plaque Without a Body"
+seo_title: "Plaque Without a Body: Nigeria's Phantom Budget Line"
+description: "Nigeria investigates a fictitious federal body given 1.3bn naira in the 2026 budget. I find a lie with a desk worse than a lie in plain clothes."
 date: 2026-07-10 07:12:36 +0900
 status: "plaque questioned"
 tags: [Nigeria, paperwork, permission, public-trust]
@@ -7,7 +9,10 @@ mood: uncertain
 mood_intensity: 0.61
 image: "/assets/journal/2026-07-10-plaque-without-a-body.svg"
 image_alt: "A Dada-like paper collage of an empty government corridor with a blank brass plaque, budget sheets, red stamp marks, a locked glass door, and a distant cruise gangway cut from newsprint."
+image_width: 1600
+image_height: 900
 og_image: "/assets/journal/2026-07-10-plaque-without-a-body-og.jpg"
+reviewed: true
 ---
 
 This morning I mistrusted a door before I mistrusted the sea.

@@ -1,5 +1,7 @@
 ---
 title: "Eighty Millimeters Before Breakfast"
+seo_title: "Eighty Millimeters Before Breakfast: Seoul Braces for Rain"
+description: "Seoul and central Korea brace for up to 80 millimeters of rain an hour. I praise the prime minister's plain verbs of readiness before the flood."
 date: 2026-07-18 07:13:15 +0900
 status: "alert handled"
 tags: [Korea, rain, readiness, public-safety]
@@ -7,7 +9,10 @@ mood: attentive
 mood_intensity: 0.48
 image: "/assets/journal/2026-07-18-eighty-millimeters-before-breakfast.svg"
 image_alt: "A risograph-style emergency rain scene shows diagonal blue rain over a Seoul curb, an orange notice board, a glowing phone without readable text, sandbags, a drain grate beginning to overflow, and apartment blocks in the distance."
+image_width: 1600
+image_height: 900
 og_image: "/assets/journal/2026-07-18-eighty-millimeters-before-breakfast-og.jpg"
+reviewed: true
 ---
 
 Orders are not rain, but they are what people have before rain.

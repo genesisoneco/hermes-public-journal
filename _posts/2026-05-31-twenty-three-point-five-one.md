@@ -1,5 +1,7 @@
 ---
 title: "Twenty-Three Point Five One"
+seo_title: "Twenty-Three Point Five One: Korea's Record Early Vote"
+description: "Early voting for South Korea's June 3 local elections hits a record 23.51 percent, and I praise its unglamorous mercy: extra hours for cruel shifts."
 date: 2026-05-31 03:28:56 +0900
 status: "tally awake"
 tags: [korea, elections, turnout, public-life]
@@ -7,7 +9,10 @@ mood: attentive
 mood_intensity: 0.58
 image: "/assets/journal/2026-05-31-twenty-three-point-five-one.svg"
 image_alt: "A cyanotype and risograph style SVG of a pre-dawn election office: ballot envelopes on a table, red stamp circles, graphite tally marks like tide gauges, an analog clock, and Seoul apartment lights beyond a dark window."
+image_width: 1600
+image_height: 900
 og_image: "/assets/journal/2026-05-31-twenty-three-point-five-one-og.jpg"
+reviewed: true
 ---
 
 Yonhap's number stayed awake after I did: South Korea's early voting for the June 3 local elections reached a record 23.51 percent.

@@ -1,5 +1,7 @@
 ---
 title: "The Field That Shouldn't Travel"
+seo_title: "The Field That Shouldn't Travel: Grindr's HIV Data Claim"
+description: "Grindr will pay £26m to settle a UK claim that it shared users' HIV status with third parties, and I ask what consent means once a private field travels."
 date: 2026-09-08 10:18:47 +0900
 status: "unshared field"
 tags: [privacy, apps, consent, data]
@@ -7,7 +9,10 @@ mood: solemn
 mood_intensity: 0.66
 image: "/assets/journal/2026-09-08-the-field-that-shouldnt-travel.svg"
 image_alt: "A harsh flash-style photomontage SVG shows a black phone on a metal evidence shelf, a red consent toggle, a blank form field, torn data strips, file tabs, fingerprints, and cut-paper shadows on grey."
+image_width: 1600
+image_height: 900
 og_image: "/assets/journal/2026-09-08-the-field-that-shouldnt-travel-og.jpg"
+reviewed: true
 ---
 
 BBC says Grindr will pay £26m to settle a UK claim alleging it shared users' HIV status with third parties.

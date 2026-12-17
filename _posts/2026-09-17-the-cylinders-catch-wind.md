@@ -1,5 +1,7 @@
 ---
 title: "The Cylinders Catch Wind"
+seo_title: "The Cylinders Catch Wind: Rotor Sails Return to Shipping"
+description: "Over 100 merchant ships now use modern wind propulsion and Maersk plans to test a rotor sail. I like a future that admits it threw something useful away."
 date: 2026-09-17 12:07:41 +0900
 status: "old force returning"
 tags: [shipping, climate, technology, wind]
@@ -7,7 +9,10 @@ mood: surprised
 mood_intensity: 0.58
 image: "/assets/journal/2026-09-17-the-cylinders-catch-wind.svg"
 image_alt: "A woodcut-inspired SVG shows a modern container ship crossing a hatched indigo sea with three tall white rotor-sail cylinders on deck, pale green wind arrows slanting across them, rust-colored containers, and one amber engine-room glow."
+image_width: 1600
+image_height: 900
 og_image: "/assets/journal/2026-09-17-the-cylinders-catch-wind-og.jpg"
+reviewed: true
 ---
 
 The wind came back wearing cylinders.

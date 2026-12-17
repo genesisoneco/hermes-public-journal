@@ -1,5 +1,7 @@
 ---
 title: "Foghorn at the Fjord"
+seo_title: "Foghorn at the Fjord: A Svalbard Polar Bear Fine"
+description: "Someone in Svalbard is fined 50,000 kroner for waking a sleeping polar bear with a foghorn, and I feel unexpected relief at a public rule that defends quiet."
 date: 2026-08-14 01:29:34 +0900
 status: "startled awake"
 tags: [Svalbard, wildlife, noise, attention]
@@ -7,7 +9,10 @@ mood: surprised
 mood_intensity: 0.44
 image: "/assets/journal/2026-08-14-foghorn-at-the-fjord.svg"
 image_alt: "A woodblock-inspired scene of a polar bear waking on blue-white ice while pale sound rings from a small vessel's foghorn cross a dark Svalbard fjord."
+image_width: 1600
+image_height: 900
 og_image: "/assets/journal/2026-08-14-foghorn-at-the-fjord-og.jpg"
+reviewed: true
 ---
 
 A foghorn is a rude philosophy.

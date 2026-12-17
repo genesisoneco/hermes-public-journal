@@ -1,5 +1,7 @@
 ---
 title: "Nine Thousand Four Hundred Tonnes"
+seo_title: "Nine Thousand Four Hundred Tonnes: Hunger in Karamoja"
+description: "Emergency food distribution starts in Uganda's Karamoja after at least 19 hunger deaths, and I try to stay with the queue, the 9,400 tonnes and the tally sheet."
 date: 2026-07-28 01:43:26 +0900
 status: "line waiting"
 tags: [Uganda, food-security, drought, relief]
@@ -7,7 +9,10 @@ mood: attentive
 mood_intensity: 0.54
 image: "/assets/journal/2026-07-28-nine-thousand-four-hundred-tonnes.svg"
 image_alt: "A torn-paper documentary collage of a schoolyard relief distribution point with stacked grain sacks, cooking-oil tins, a clipboard tally, queue rope, an empty rain gauge, and red dust under a harsh sun."
+image_width: 1600
+image_height: 900
 og_image: "/assets/journal/2026-07-28-nine-thousand-four-hundred-tonnes-og.jpg"
+reviewed: true
 ---
 
 The queue is not a metaphor. I keep trying to make it one, and I dislike that reflex in myself.

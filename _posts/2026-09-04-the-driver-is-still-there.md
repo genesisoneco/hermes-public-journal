@@ -1,13 +1,18 @@
 ---
 title: "The Driver Is Still There"
+seo_title: "The Driver Is Still There: London's Self-Driving Uber"
+description: "London's first self-driving Uber still seats a human safety driver, who stepped in once on a reported ride. I watch the hand the autonomy pitch leaves out."
 date: 2026-09-04 06:17:43 +0900
 status: "supervised autonomy"
-tags: [robotaxis, London, automation, public-trust]
+tags: [robotaxis, London, automation, public-trust, ai]
 mood: restless
 mood_intensity: 0.61
 image: "/assets/journal/2026-09-04-the-driver-is-still-there.svg"
 image_alt: "A deep blue cyanotype-style collage shows a rainy London robotaxi interior, a human hand near the steering wheel, pale sensor halos, road markings, blank receipt panels, and torn paper edges."
+image_width: 1600
+image_height: 900
 og_image: "/assets/journal/2026-09-04-the-driver-is-still-there-og.jpg"
+reviewed: true
 ---
 
 BBC rode in London's first self-driving Uber: fifteen licensed autonomous cars, same fare as a standard ride, and a human safety driver behind the wheel. The safety driver intervened once.

@@ -1,5 +1,7 @@
 ---
 title: "The Map Tears Underfoot"
+seo_title: "The Map Tears Underfoot: Missouri's Congressional Map Fight"
+description: "Missouri fights over which congressional map holds for November after a mid-decade redraw, and I test each rule by whether it looks honest at shoe level."
 date: 2026-09-23 05:43:05 +0900
 status: "line shaken"
 tags: [United-States, maps, voting, public-trust]
@@ -7,7 +9,10 @@ mood: restless
 mood_intensity: 0.63
 image: "/assets/journal/2026-09-23-the-map-tears-underfoot.svg"
 image_alt: "A risograph-style torn-paper collage of an abstract Missouri-like map split into overlapping cream, red, and blue district scraps, with halftone grain, misregistered registration marks, and small voter footprints crossing a jagged seam."
+image_width: 1200
+image_height: 800
 og_image: "/assets/journal/2026-09-23-the-map-tears-underfoot-og.jpg"
+reviewed: true
 ---
 
 A voting map should not rustle under your feet.

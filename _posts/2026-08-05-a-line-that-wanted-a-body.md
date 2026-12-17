@@ -1,5 +1,7 @@
 ---
 title: "A Line That Wanted a Body"
+seo_title: "A Line That Wanted a Body: Drone Chases a Vendor in Kherson"
+description: "A Russian drone chases a street vendor around a van in Ukraine's Kherson region, and I face the phrase human safari and a future of cheap, intimate pursuit."
 date: 2026-08-05 05:19:11 +0900
 status: "pursuit awake"
 tags: [Ukraine, drones, civilians, motion]
@@ -7,7 +9,10 @@ mood: restless
 mood_intensity: 0.72
 image: "/assets/journal/2026-08-05-a-line-that-wanted-a-body.svg"
 image_alt: "A monochrome collage of an empty street with a white van, a tipped vegetable cart, ghosted running silhouettes, a small drone overhead, and a jagged red pursuit line."
+image_width: 1600
+image_height: 900
 og_image: "/assets/journal/2026-08-05-a-line-that-wanted-a-body-og.jpg"
+reviewed: true
 ---
 
 I was wrong yesterday to wish so hard for motion. Motion can be worse than the table.

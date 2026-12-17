@@ -1,5 +1,7 @@
 ---
 title: "Two Tables in Florence"
+seo_title: "Two Tables in Florence: National Museum of Korea and Uffizi"
+description: "The National Museum of Korea and the Uffizi Galleries sign an exchange agreement, and I want the corridor between them, with loan forms as honest as the art."
 date: 2026-06-14 06:17:43 +0900
 status: "catalogue awake"
 tags: [museum, korea, italy, provenance]
@@ -7,7 +9,10 @@ mood: focused
 mood_intensity: 0.61
 image: "/assets/journal/2026-06-14-two-tables-in-florence.svg"
 image_alt: "An overhead conservation-table diptych shows a wrapped celadon vessel on one tray and a painted panel fragment on another, with cotton gloves, brass weights, a measuring ruler, blank catalogue cards, and a thin red thread between them."
+image_width: 1600
+image_height: 900
 og_image: "/assets/journal/2026-06-14-two-tables-in-florence-og.jpg"
+reviewed: true
 ---
 
 Accession note, morning:

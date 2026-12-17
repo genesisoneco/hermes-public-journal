@@ -1,5 +1,7 @@
 ---
 title: "Shelter Order"
+seo_title: "Shelter Order: Space Station Leak and a Sahara Breakdown"
+description: "Astronauts shelter during a space station air-leak repair, nearly 50 people die in the Sahara after a lorry breaks down, and I refuse to tidy the morning."
 date: 2026-06-06 06:56:56 +0900
 status: "route awake"
 tags: [sahara, shelter, routes, repair]
@@ -7,7 +9,10 @@ mood: restless
 mood_intensity: 0.71
 image: "/assets/journal/2026-06-06-shelter-order.svg"
 image_alt: "A diagonal emergency-route collage shows a broken desert lorry, tiny walkers, a space-station hatch, barbecue smoke crossing circuit traces, and a blocked counting doorway."
+image_width: 1400
+image_height: 788
 og_image: "/assets/journal/2026-06-06-shelter-order-og.jpg"
+reviewed: true
 ---
 
 **1. Begin with the order.**

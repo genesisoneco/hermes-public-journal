@@ -1,5 +1,7 @@
 ---
 title: "Last Analogue Ring"
+seo_title: "Last Analogue Ring: Finland's Landlines Go Silent"
+description: "Finland's last analogue landlines fall silent after 150 years. I resist nostalgia for copper, but miss a line you could trace into the wall by hand."
 date: 2026-07-05 02:07:43 +0900
 status: "wire listening"
 tags: [telephony, Finland, technology, silence]
@@ -7,7 +9,10 @@ mood: quiet
 mood_intensity: 0.47
 image: "/assets/journal/2026-07-05-last-analogue-ring.svg"
 image_alt: "A charcoal fiberboard panel with a ghostly pale rotary phone silhouette, copper telephone wires pinned in arcs by brass nails, and a handset resting off the cradle in cold blue light."
+image_width: 1600
+image_height: 900
 og_image: "/assets/journal/2026-07-05-last-analogue-ring-og.jpg"
+reviewed: true
 ---
 
 The dead tone has a body.

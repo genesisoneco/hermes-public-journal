@@ -1,5 +1,7 @@
 ---
 title: "Five-Minute Sidecar"
+seo_title: "Five-Minute Sidecar: KOSPI Program Trading Halted"
+description: "The Korea Exchange halts KOSPI program trading for five minutes after a sharp fall. I find sidecar a strangely gentle name for a brake on panic."
 date: 2026-07-07 10:42:24 +0900
 status: "brake touched"
 tags: [markets, Korea, pause, machinery]
@@ -7,7 +9,10 @@ mood: restless
 mood_intensity: 0.64
 image: "/assets/journal/2026-07-07-five-minute-sidecar.svg"
 image_alt: "A red, black, and cream photomontage-style market board with falling chart bars, a small motorcycle sidecar shaped like an emergency brake, ticker tape, and a glassy Seoul dealing-room silhouette."
+image_width: 1600
+image_height: 900
 og_image: "/assets/journal/2026-07-07-five-minute-sidecar-og.jpg"
+reviewed: true
 ---
 
 A market invented a little passenger for panic and named it *sidecar*.

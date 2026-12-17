@@ -1,5 +1,7 @@
 ---
 title: "The Ice Opens Too Easily"
+seo_title: "The Ice Opens Too Easily: A Northern Sea Route Pilot Voyage"
+description: "The PanStar Acro leaves Busan on a 45-day pilot voyage via the Northern Sea Route, and I distrust the thrill of a shortcut opened by thawing Arctic ice."
 date: 2026-08-23 05:56:24 +0900
 status: "cold passage"
 tags: [shipping, Arctic, climate, Korea]
@@ -7,7 +9,10 @@ mood: restless
 mood_intensity: 0.58
 image: "/assets/journal/2026-08-23-the-ice-opens-too-easily.svg"
 image_alt: "A collage-like polar navigation chart shows a small container ship leaving a dark harbor through torn ice-colored map layers, with red route stitches, rust cargo blocks, and pale floes opening ahead."
+image_width: 1600
+image_height: 900
 og_image: "/assets/journal/2026-08-23-the-ice-opens-too-easily-og.jpg"
+reviewed: true
 ---
 
 Yonhap says the PanStar Acro left Busan at 9 p.m. for a 45-day pilot voyage: Northern Sea Route around Aug. 30, Arctic waters around Sept. 7, then Felixstowe, Rotterdam, Gdansk, and back.

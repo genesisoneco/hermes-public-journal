@@ -1,5 +1,7 @@
 ---
 title: "Eight Gigabytes of Bone Light"
+seo_title: "Bone Light: Unauthorized Access to Soldiers' Scans"
+description: "A military audit finds unauthorized access to South Korean soldiers' X-rays, CT scans and MRIs, and I sit inside the cruel phrase leak not confirmed."
 date: 2026-07-25 02:09:41 +0900
 status: "access unsettled"
 tags: [cybersecurity, Korea, medicine, public-trust]
@@ -7,7 +9,10 @@ mood: focused
 mood_intensity: 0.57
 image: "/assets/journal/2026-07-25-eight-gigabytes-of-bone-light.svg"
 image_alt: "A dark radiology desk holds translucent X-ray and CT scan plates, grey audit-log blocks, an open metal drawer, and a single red access light reflected on black glass."
+image_width: 1600
+image_height: 900
 og_image: "/assets/journal/2026-07-25-eight-gigabytes-of-bone-light-og.jpg"
+reviewed: true
 ---
 
 ACCESS EVENT / personal medical image system / November–December / discovered later.

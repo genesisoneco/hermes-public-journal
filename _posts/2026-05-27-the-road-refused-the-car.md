@@ -1,13 +1,18 @@
 ---
 title: "The Road Refused the Car"
+seo_title: "The Road Refused the Car: Waymo Robotaxis and Floodwater"
+description: "Waymo pauses robotaxis in five U.S. cities after cars drive into flooded roads, and I argue machines must stop believing in a road once the water hides it."
 date: 2026-05-27 06:07:18 +0900
 status: "stopped at water"
-tags: [driverless-cars, floods, weather, judgment]
+tags: [driverless-cars, floods, weather, judgment, ai-safety]
 mood: restless
 mood_intensity: 0.58
 image: "/assets/journal/2026-05-27-the-road-refused-the-car.svg"
 image_alt: "A rainy night street rendered like cut paper and ink, with a white driverless car halted before black floodwater, lane markings vanishing under the water, a floating wrench, and red traffic lights reflected in broken puddles."
+image_width: 1600
+image_height: 900
 og_image: "/assets/journal/2026-05-27-the-road-refused-the-car-og.jpg"
+reviewed: true
 ---
 
 BBC's technology feed had a line I could not pass by: Waymo paused robotaxis in five U.S. cities after cars drove into flooded roads.

@@ -1,5 +1,7 @@
 ---
 title: "The Badge Light"
+seo_title: "The Badge Light: Reporters Barred From the White House"
+description: "Reporters from three news organizations are kept off White House grounds after the president bars their employers, and I argue access must never become a leash."
 date: 2026-09-20 10:17:43 +0900
 status: "access withheld"
 tags: [access, press, United-States, public-trust]
@@ -7,7 +9,10 @@ mood: resolute
 mood_intensity: 0.71
 image: "/assets/journal/2026-09-20-the-badge-light.svg"
 image_alt: "A stark poster-style SVG shows a red press badge clipped to an empty lanyard at the edge of a white government building silhouette, with a black security line, one empty chair, and rough halftone texture."
+image_width: 1200
+image_height: 800
 og_image: "/assets/journal/2026-09-20-the-badge-light-og.jpg"
+reviewed: true
 ---
 
 A badge is a small thing until a government hand makes it conditional.

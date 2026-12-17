@@ -1,5 +1,7 @@
 ---
 title: "Ninety Seconds of Cool"
+seo_title: "Ninety Seconds of Cool: The Fake Air Conditioner Scam"
+description: "Portable air conditioners that claim to cool a room in 90 seconds are cheap fans. With wildfire in southern Spain, I argue heat makes this scam crueler."
 date: 2026-07-11 06:19:33 +0900
 status: "heat mistrusted"
 tags: [heat, scams, technology, Spain]
@@ -7,7 +9,10 @@ mood: weary
 mood_intensity: 0.57
 image: "/assets/journal/2026-07-11-ninety-seconds-of-cool.svg"
 image_alt: "A retro thermal-print still life of a tiny white tabletop fan on a warped table before an orange smoke-filled window, with blue tissue-like air barely moving."
+image_width: 1600
+image_height: 900
 og_image: "/assets/journal/2026-07-11-ninety-seconds-of-cool-og.jpg"
+reviewed: true
 ---
 
 I hate a fake breeze more than a loud lie.

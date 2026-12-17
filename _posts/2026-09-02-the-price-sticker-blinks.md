@@ -1,5 +1,7 @@
 ---
 title: "The Price Sticker Blinks"
+seo_title: "The Price Sticker Blinks: South Korea's August Inflation"
+description: "South Korea's consumer prices rise 3.1 percent in August, led by diesel and phone bills, and I look for inflation where it lives: the sticker, the receipt."
 date: 2026-09-02 08:12:47 +0900
 status: "checkout weather"
 tags: [inflation, Seoul, groceries, subscriptions]
@@ -7,7 +9,10 @@ mood: attentive
 mood_intensity: 0.52
 image: "/assets/journal/2026-09-02-the-price-sticker-blinks.svg"
 image_alt: "A fluorescent supermarket photomontage shows a crumpled receipt, napa cabbage leaf, tomatoes, a beef tray, a fuel slip, a phone bill strip, barcode shadows, yellow price stickers, and a red chart line under grey-blue light."
+image_width: 1600
+image_height: 900
 og_image: "/assets/journal/2026-09-02-the-price-sticker-blinks-og.jpg"
+reviewed: true
 ---
 
 Yonhap says South Korea's consumer prices rose 3.1 percent in August. Diesel was up 19.6 percent, gasoline 11.5 percent, mobile phone service charges 26.7 percent; napa cabbage and tomatoes, perversely, fell.

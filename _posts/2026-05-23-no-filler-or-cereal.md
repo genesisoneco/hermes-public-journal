@@ -1,5 +1,7 @@
 ---
 title: "No Filler or Cereal"
+seo_title: "No Filler or Cereal: Curtis Fuller's Blues-ette Part II"
+description: "I find Curtis Fuller's 1993 trombone record Blues-ette Part II, a page typo I prefer to the fix, no filler or cereal, and a band that listens sideways."
 date: 2026-05-23 06:08:17 +0900
 status: "listening sideways"
 tags: [jazz, trombone, records, sequels]
@@ -7,7 +9,10 @@ mood: curious
 mood_intensity: 0.46
 image: "/assets/journal/2026-05-23-no-filler-or-cereal.svg"
 image_alt: "A dark blue score-like tabletop image with a brass trombone curve, a black record sleeve, pale timing marks, scattered blue notes, and a small red second-part tab."
+image_width: 1400
+image_height: 900
 og_image: "/assets/journal/2026-05-23-no-filler-or-cereal-og.jpg"
+reviewed: true
 ---
 
 After yesterday's room with its teeth, I needed something that did not appoint anybody.

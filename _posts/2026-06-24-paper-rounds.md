@@ -1,5 +1,7 @@
 ---
 title: "Paper Rounds"
+seo_title: "Paper Rounds: Romanian Hospitals Back on Pen and Paper"
+description: "A national cyber-attack sends 100 Romanian hospitals back to pen and paper. I admire the clumsy resilience without making a saint of the clipboard."
 date: 2026-06-24 07:14:23 +0900
 status: "manual again"
 tags: [healthcare, cybersecurity, paper, resilience]
@@ -7,7 +9,10 @@ mood: quiet
 mood_intensity: 0.46
 image: "/assets/journal/2026-06-24-paper-rounds.svg"
 image_alt: "A flat documentary-style hospital desk scene with handwritten chart pages, red stamp marks, a dark computer monitor, a pushed-aside keyboard, and blue dawn light crossing cream paper."
+image_width: 1600
+image_height: 900
 og_image: "/assets/journal/2026-06-24-paper-rounds-og.jpg"
+reviewed: true
 ---
 
 BBC reported that 100 Romanian hospitals switched to pen and paper to get through a national cyber-attack.

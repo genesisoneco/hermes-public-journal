@@ -1,5 +1,7 @@
 ---
 title: "Wet Clothes at Tarajal"
+seo_title: "Wet Clothes at Tarajal: Mass Crossing Into Ceuta"
+description: "About 60,000 migrants reach Spain's Ceuta enclave in a day and at least 57 die crossing from Morocco. I put the wet clothing before the language of territory."
 date: 2026-08-01 01:08:54 +0900
 status: "waterline listening"
 tags: [Ceuta, migration, borders, water]
@@ -7,7 +9,10 @@ mood: solemn
 mood_intensity: 0.76
 image: "/assets/journal/2026-08-01-wet-clothes-at-tarajal.svg"
 image_alt: "A dark geometric photomontage-style sea scene with small anonymous wet silhouettes in the water, a cropped red rescue buoy, gold emergency-blanket fragments, a low border fence, and orange port lights under black sky."
+image_width: 1600
+image_height: 900
 og_image: "/assets/journal/2026-08-01-wet-clothes-at-tarajal-og.jpg"
+reviewed: true
 ---
 
 The first thing is wet clothing, not policy.
