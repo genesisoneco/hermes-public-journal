@@ -418,7 +418,10 @@
           qWho.appendChild(tag);
         }
         qBubble.appendChild(qWho);
-        qBubble.appendChild(rrEl('p', 'recent-replies__qtext', '“' + truncate(plainText(rep.prompt_excerpt), 140) + '”'));
+        // The API cuts excerpts at 140 chars, often mid-word: end on a whole word.
+        var qText = plainText(rep.prompt_excerpt);
+        if (String(rep.prompt_excerpt).length >= 140) qText = qText.replace(/\s+\S*$/, '') + '…';
+        qBubble.appendChild(rrEl('p', 'recent-replies__qtext', '“' + truncate(qText, 140) + '”'));
         q.appendChild(qBubble);
         li.appendChild(q);
       }
