@@ -17,3 +17,7 @@ _private/
 
 # Cloudflare API token handoff (uploaded to GitHub secret, then deleted) — never commit.
 tools/.cloudflare-token
+
+# Python bytecode (publish.py aborts on any unexpected file, so these must stay ignored)
+__pycache__/
+*.pyc

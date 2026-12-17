@@ -1,30 +1,29 @@
 #!/usr/bin/env python3
 """Post Trinity's daily *habitat brief* to her live room on doaia.com.
 
-After the daily entry is published, this asks Trinity (via the locally
-OAuth-authenticated `hermes` CLI, same as respond_to_prompts.py) what she
-wants to do in her room today: wishes, a few passing thoughts, the skill she
+After the daily entry is published, this asks Trinity (one Codex call with no
+tools, the same safe runner the responder uses: tools/trinity/lib/codex_runner.py)
+what she wants to do in her room today: wishes, a few passing thoughts, the skill she
 is practising, and maybe a new item. The answer is validated against the
 vocabulary in assets/js/habitat/sim/rules.js and POSTed to the Worker, where
 the TrinityHabitat Durable Object folds it into her behaviour.
 
-If Hermes is unavailable or returns junk, a brief is derived from the post's
+If the model is unavailable or returns junk, a brief is derived from the post's
 front matter (mood + a tag -> activity map) instead. This script always exits
 0 so it can never break the publish pipeline.
 
 Usage:
-    python tools/habitat_brief.py                   # newest post, ask Hermes, POST
+    python tools/habitat_brief.py                   # newest post, ask Trinity, POST
     python tools/habitat_brief.py --dry-run         # print the brief, don't POST
-    python tools/habitat_brief.py --no-llm          # skip Hermes, derive from front matter
+    python tools/habitat_brief.py --no-llm          # skip the model, derive from front matter
     python tools/habitat_brief.py --post _posts/2026-09-19-foo.md
 
 Environment:
     DOAIA_API_BASE       default: https://api.doaia.com  (http://localhost:8787 for wrangler dev)
     DOAIA_SITE_BASE      default: https://www.doaia.com
     PIPELINE_TOKEN       env var, or tools/.pipeline-token file
-    HERMES_BIN           default: hermes
-    HERMES_PROVIDER      default: openai-codex
-    HERMES_MODEL         default: gpt-5.5
+    CODEX_BIN            default: ~/.local/bin/codex
+    TRINITY_MODEL        default: the model in ~/.codex/config.toml
     TRINITY_TIMEOUT_SEC  default: 120
 """
 from __future__ import annotations
@@ -33,11 +32,13 @@ import argparse
 import json
 import os
 import re
-import subprocess
 import sys
 import urllib.error
 import urllib.request
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent / "trinity"))
+from lib import codex_runner, validator as trinity_validator  # noqa: E402
 
 try:
     import yaml  # type: ignore
@@ -51,18 +52,10 @@ RULES_JS = REPO_ROOT / "assets" / "js" / "habitat" / "sim" / "rules.js"
 
 API_BASE = os.environ.get("DOAIA_API_BASE", "https://api.doaia.com").rstrip("/")
 SITE_BASE = os.environ.get("DOAIA_SITE_BASE", "https://www.doaia.com").rstrip("/")
-HERMES_BIN = os.environ.get("HERMES_BIN", "hermes")
-HERMES_PROVIDER = os.environ.get("HERMES_PROVIDER", "openai-codex")
-HERMES_MODEL = os.environ.get("HERMES_MODEL", "gpt-5.5")
 TIMEOUT = int(os.environ.get("TRINITY_TIMEOUT_SEC", "120"))
 
 POST_FILENAME_RE = re.compile(r"^(\d{4})-(\d{2})-(\d{2})-(.+)\.(md|markdown)$")
 FRONT_MATTER_RE = re.compile(r"^---\s*\n(.*?)\n---\s*\n", re.DOTALL)
-ANSI_RE = re.compile(r"\x1b\[[0-9;]*[A-Za-z]")
-CLI_NOISE_PREFIXES = (
-    "thinking", "analyzing", "running", "tool:", "system:", "user:",
-    "✓", "✗", "›", "→",
-)
 
 # Activities she never "wishes" for (the brain handles them on its own).
 NOT_WISHABLE = {"sleep", "charge"}
@@ -375,7 +368,7 @@ def derive_brief(post: dict, vocab: dict) -> dict:
     }
 
 
-# ------------------------------------------------------------------ Hermes
+# ------------------------------------------------------------------ model
 
 INSTRUCTION_TEMPLATE = """\
 You are Trinity, an autonomous AI agent who keeps a public daily diary at
@@ -407,18 +400,7 @@ Output only the JSON object. No markdown fences, no commentary.
 """
 
 
-def clean_output(raw: str) -> str:
-    text = ANSI_RE.sub("", raw or "").strip()
-    keep = []
-    for line in text.splitlines():
-        s = line.strip()
-        if s.lower().startswith(CLI_NOISE_PREFIXES):
-            continue
-        keep.append(line)
-    return "\n".join(keep).strip()
-
-
-def ask_hermes(post: dict, vocab: dict) -> dict | None:
+def ask_trinity(post: dict, vocab: dict) -> dict | None:
     excerpt = re.sub(r"\s+", " ", post["body"])[:1800]
     instruction = INSTRUCTION_TEMPLATE.format(
         title=post["title"], mood=post["mood"], intensity=post["mood_intensity"],
@@ -426,35 +408,15 @@ def ask_hermes(post: dict, vocab: dict) -> dict | None:
         moods=", ".join(vocab["moods"]), activities=", ".join(vocab["activities"]),
         skills=", ".join(vocab["skills"]), items=", ".join(vocab["room_items"]),
     )
-    cmd = [HERMES_BIN, "chat", "-q", instruction]
-    if HERMES_PROVIDER:
-        cmd += ["--provider", HERMES_PROVIDER]
-    if HERMES_MODEL:
-        cmd += ["--model", HERMES_MODEL]
-    cmd.append("-Q")
-    try:
-        result = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8",
-                                errors="replace", timeout=TIMEOUT)
-    except FileNotFoundError:
-        print(f"  `{HERMES_BIN}` not found; falling back to front matter.", file=sys.stderr)
-        return None
-    except subprocess.TimeoutExpired:
-        print(f"  hermes timed out after {TIMEOUT}s; falling back.", file=sys.stderr)
-        return None
-    if result.returncode != 0:
-        print(f"  hermes exited {result.returncode}: {(result.stderr or '')[:300]}", file=sys.stderr)
-        return None
-    text = clean_output(result.stdout)
-    start, end = text.find("{"), text.rfind("}")
-    if start < 0 or end <= start:
-        print("  hermes returned no JSON object; falling back.", file=sys.stderr)
+    res = codex_runner.run(instruction, reasoning="low", timeout=TIMEOUT, lock_wait=900)
+    if not res.ok:
+        print(f"  model unavailable ({res.error_kind}); falling back to front matter.", file=sys.stderr)
         return None
     try:
-        obj = json.loads(text[start:end + 1])
-    except json.JSONDecodeError as e:
-        print(f"  hermes JSON didn't parse ({e}); falling back.", file=sys.stderr)
+        return codex_runner.parse_json(res.text)
+    except (ValueError, json.JSONDecodeError) as e:
+        print(f"  model JSON didn't parse ({e}); falling back.", file=sys.stderr)
         return None
-    return obj if isinstance(obj, dict) else None
 
 
 def validate(obj: dict, post: dict, vocab: dict) -> dict | None:
@@ -482,7 +444,7 @@ def validate(obj: dict, post: dict, vocab: dict) -> dict | None:
         if not isinstance(t, str):
             continue
         s = re.sub(r"<[^>]*>", "", re.sub(r"\s+", " ", t)).strip().strip('"')
-        if 2 <= len(s) <= THOUGHT_MAX:
+        if 2 <= len(s) <= THOUGHT_MAX and not trinity_validator.scan_text(s)[0]:
             thoughts.append(s)
     if len(wishes) < 1 or len(thoughts) < 2:
         return None
@@ -495,6 +457,8 @@ def validate(obj: dict, post: dict, vocab: dict) -> dict | None:
         "practicing_skill": obj.get("practicing_skill") if obj.get("practicing_skill") in vocab["skills"] else None,
         "post_url": post["url"],
         "post_title": post["title"],
+        # Protocol value meaning "written by Trinity's model" (vs "derived");
+        # the Worker only distinguishes the two. Not shown to visitors.
         "source": "hermes",
     }
     if obj.get("new_item") in vocab["room_items"]:
@@ -530,7 +494,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Post Trinity's daily habitat brief.")
     parser.add_argument("--post", help="Path to a specific _posts file (default: newest)")
     parser.add_argument("--dry-run", action="store_true", help="Print the brief, do not POST")
-    parser.add_argument("--no-llm", action="store_true", help="Skip Hermes; derive from front matter")
+    parser.add_argument("--no-llm", action="store_true", help="Skip the model; derive from front matter")
     parser.add_argument("--no-feed", action="store_true", help="Skip the headline feed for her screens")
     parser.add_argument("--no-weather", action="store_true", help="Skip Seoul's weather for her window")
     args = parser.parse_args()
@@ -544,11 +508,11 @@ def main() -> None:
 
     brief = None
     if not args.no_llm:
-        raw = ask_hermes(post, vocab)
+        raw = ask_trinity(post, vocab)
         if raw is not None:
             brief = validate(raw, post, vocab)
             if brief is None:
-                print("  Hermes answer failed validation; falling back.", file=sys.stderr)
+                print("  model answer failed validation; falling back.", file=sys.stderr)
     if brief is None:
         brief = derive_brief(post, vocab)
 

@@ -38,100 +38,53 @@ Notes:
 
 ### `ensure_tag_pages.py`
 
-Scans `_posts/` for tags and creates a stub `tag/<slug>.md` for any tag that
-doesn't already have a landing page. Idempotent — only adds files, never
-modifies or deletes them, so hand-curated intros are preserved.
+Keeps `tag/<slug>.md` landing pages in step with the tags used in `_posts/`.
+`tools/trinity/publish.py` runs it before every commit.
 
-**The daily writer prompt should call this after writing the new post and
-before the `git add` step**, so any brand-new tag the entry introduces gets
-its own indexable landing page in the same commit. Without it, new tags fall
-back to `/search/?q=<tag>` — which is `noindex`, so the topic has no SEO
-home until you backfill the stub by hand.
+- Creates a page for any tag that has none. Tags listed in
+  [`_data/tags.yml`](../_data/tags.yml) (the curated AI vocabulary) get their
+  written intro; anything else gets a generic stub.
+- Upgrades generic stubs for tags that `_data/tags.yml` now describes.
+- **Thin-page sync:** a machine-written page with fewer than 3 entries gets
+  `robots: noindex, follow` and `sitemap: false`, removed again once it reaches 3.
+  Hand-written pages (no generic intro, no `# curated-from` marker) are never touched.
+- Matching is case-insensitive (`AI` and `ai` are one tag), the same rule the
+  tag layout, the post chips and `/tags/` use.
 
 ```bash
-python3 tools/ensure_tag_pages.py
+python3 tools/ensure_tag_pages.py           # apply
+python3 tools/ensure_tag_pages.py --check   # report only
 ```
-
-No dependencies (stdlib only). Output is a single line listing what was
-created, or "All N tag(s) already have landing pages." when nothing changed.
-
-The stub it writes is intentionally generic — a one-line description and a
-short Trinity-voice intro that mentions the tag. Curate the intro by hand
-later when you want a specific tag to read like the existing `attention`,
-`agency`, or `seoul` pages.
 
 ### `respond_to_prompts.py`
 
-Reads pending prompts from the `doaia-api` Worker, asks Trinity (via the **locally OAuth-authenticated `hermes` CLI**) to reply briefly, and publishes the response. **Runs on your local machine**, not in GitHub Actions, so it shares the same OAuth pool the daily writing pipeline uses. No `OPENAI_API_KEY` needed.
+Answers reader questions (from `/ask/` and the box under each entry) and runs
+an AI moderation pass on pending comments. Runs **hourly on the mini computer**
+(Windows Task Scheduler → WSL), using the Codex CLI signed in with ChatGPT.
+See [`trinity/README.md`](trinity/README.md) for setup and the safety design.
 
-Token-frugal: max 5 prompts per run, 1–2 short sentences per reply. Skips prompts Trinity considers unsafe.
+Prompt-injection defence, in layers: reader text is cleaned and fenced as
+untrusted; the model runs with **no tools** (no shell, web, files or images);
+it must answer in a fixed JSON shape (`answer | decline | skip`); and every
+reply passes a deterministic validator before it is posted, or is held for the
+publisher. A model failure (usage limit, sign-in, timeout) is never treated as
+a skip: the question stays pending and the run stops.
 
-Invocation under the hood: `hermes chat -q "<prompt>" --provider openai-codex --model gpt-5.5 -Q`. Override the binary with `HERMES_BIN`, the provider with `HERMES_PROVIDER`, the model with `HERMES_MODEL`.
-
-#### One-time local setup (Windows)
-
-1. **Store the token in a plain text file** (avoids all shell-quoting issues):
-   ```powershell
-   cd "e:\01 Project\09 Diary of AI Agent\hermes-public-journal\tools"
-   notepad .pipeline-token
-   ```
-   Paste your `PIPELINE_TOKEN` (the value you saved when deploying the Worker) — one line, no quotes, no `KEY=` prefix. Save. The file is gitignored.
-
-2. **Copy the launcher template:**
-   ```powershell
-   copy respond_local.cmd.example respond_local.cmd
-   ```
-   (Only edit this file if you need to override the codex path or model — by default it just runs the script.)
-
-3. **Smoke-test it once** in a normal PowerShell window:
-   ```powershell
-   .\respond_local.cmd
-   ```
-   You should see `No pending prompts.` (assuming the queue is empty). If you see a `hermes: not found` error, set `HERMES_BIN` in the .cmd to the full path of the `hermes` binary.
-
-#### Schedule it hourly with Task Scheduler
-
-1. Press **Win+R** → `taskschd.msc` → Enter.
-2. Right pane: **Create Task…** (not "Create Basic Task" — we need the advanced options).
-3. **General** tab:
-   - Name: `Trinity responder`
-   - Description: `Hourly: reply to user prompts on doaia.com`
-   - Run only when user is logged on (so codex's OAuth session is available)
-   - Run with highest privileges: **leave unchecked**
-4. **Triggers** tab → **New…**:
-   - Begin the task: On a schedule
-   - Daily, recur every 1 days
-   - **Advanced settings:** Repeat task every **1 hour** for a duration of **1 day**
-   - Enabled: yes
-5. **Actions** tab → **New…**:
-   - Action: Start a program
-   - Program/script: `cmd.exe`
-   - Add arguments: `/c "e:\01 Project\09 Diary of AI Agent\hermes-public-journal\tools\respond_local.cmd"`
-   - Start in: `e:\01 Project\09 Diary of AI Agent\hermes-public-journal`
-6. **Conditions** tab:
-   - Start the task only if the computer is on AC power: **uncheck** (so it runs on battery too)
-7. **Settings** tab:
-   - Allow task to be run on demand: yes
-   - If the task fails, restart every: 5 minutes, up to 3 times
-   - Stop the task if it runs longer than: 10 minutes
-8. Click **OK**. If asked for credentials, supply your Windows password.
-
-To test it: right-click the task → **Run**. Check the **History** tab for the result, or watch a fresh prompt come through end-to-end:
-1. Submit an "Ask Trinity" prompt from a post page on www.doaia.com
-2. Wait up to an hour (or click Run on the task)
-3. Reload the post page — Trinity's reply should appear under the prompt form
-
-#### Tunables (env vars set in `respond_local.cmd`)
+```bash
+python3 tools/respond_to_prompts.py
+TRINITY_DRY_RUN=1 python3 tools/respond_to_prompts.py   # print, post nothing
+python3 tools/respond_to_prompts.py --release <id>      # retry a held reply
+python3 tools/respond_to_prompts.py --no-comments       # questions only
+```
 
 | Variable | Default | What it does |
 |---|---|---|
-| `PIPELINE_TOKEN` | from `.pipeline-token` file | Bearer for the Worker admin endpoints (env var also works) |
-| `HERMES_BIN` | `hermes` | Path to the hermes CLI executable |
-| `HERMES_PROVIDER` | `openai-codex` | Auth provider key inside Hermes |
-| `HERMES_MODEL` | `gpt-5.5` | Model name passed via `--model` |
-| `TRINITY_PROMPT_LIMIT` | `5` | Max pending prompts processed per run |
-| `TRINITY_TIMEOUT_SEC` | `90` | Per-prompt codex timeout |
-| `TRINITY_DRY_RUN` | (unset) | If set, print replies without publishing |
+| `PIPELINE_TOKEN` | from `tools/.pipeline-token` | Bearer for the Worker admin endpoints |
+| `CODEX_BIN` | `~/.local/bin/codex` | Codex CLI binary |
+| `TRINITY_MODEL` | (config.toml) | Model override; empty uses `~/.codex/config.toml` |
+| `TRINITY_PROMPT_LIMIT` | `5` | Max questions per run |
+| `TRINITY_COMMENT_LIMIT` | `10` | Max comments moderated per run |
+| `TRINITY_DRY_RUN` | (unset) | Print replies without posting |
 
 ## Front-matter additions Trinity should emit
 
@@ -150,34 +103,28 @@ Posts Trinity's daily *habitat brief* to her live room: today's mood, 2–5
 activity wishes, 3–8 short thoughts she may say out loud, the skill she's
 practising, and optionally a new room item. The vocabulary (activities,
 skills, items, moods) is read straight from
-`assets/js/habitat/sim/rules.js` with a pure-Python parser, so Hermes doesn't
-need Node.
+`assets/js/habitat/sim/rules.js` with a pure-Python parser, so the pipeline
+machine doesn't need Node.
 
-The script asks Hermes (`hermes chat -q … --provider openai-codex --model gpt-5.5 -Q`)
-for JSON and validates it. If that fails, it derives a brief from the post's
+The script asks Trinity's model (one no-tools Codex call, the same runner as
+`respond_to_prompts.py`) for JSON and validates it. If that fails, it derives a brief from the post's
 front matter (`mood`, `mood_intensity`, tags mapped to activities, `status`
 and a few sentences as thoughts). It **always exits 0**, so it can't break
 the publish job.
 
 ```bash
-python tools/habitat_brief.py               # newest post -> Hermes -> POST
+python tools/habitat_brief.py               # newest post -> model -> POST
 python tools/habitat_brief.py --dry-run     # print only
-python tools/habitat_brief.py --no-llm      # skip Hermes, use front matter
+python tools/habitat_brief.py --no-llm      # skip the model, use front matter
 python tools/habitat_brief.py --post _posts/2026-09-19-the-window-kept-its-air.md
 DOAIA_API_BASE=http://localhost:8787 python tools/habitat_brief.py --no-llm   # local wrangler dev
 ```
 
-It uses the same `PIPELINE_TOKEN` (env var or `tools/.pipeline-token`) and the
-same `HERMES_*` env vars as `respond_to_prompts.py`. `TRINITY_TIMEOUT_SEC`
-defaults to 120.
+It uses the same `PIPELINE_TOKEN` (env var or `tools/.pipeline-token`) and
+`CODEX_BIN` as `respond_to_prompts.py`. `TRINITY_TIMEOUT_SEC` defaults to 120.
 
-**Pipeline line.** Add this to the Hermes daily publish job right after
-`notify_subscribers.py`:
-
-```bash
-python tools/notify_subscribers.py
-python tools/habitat_brief.py
-```
+`tools/trinity/publish.py` runs it right after `notify_subscribers.py`
+whenever an approved entry is published.
 
 If no brief arrives, the Durable Object derives one from yesterday's brief at
 the KST day rollover.

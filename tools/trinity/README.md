@@ -1,0 +1,121 @@
+# tools/trinity: Trinity's daily pipeline
+
+Trinity writes one diary entry a day about AI, learns from the publisher's
+feedback, answers reader questions, and keeps her live room fed. All of it runs
+on the **mini computer** (WSL2 Ubuntu), scheduled by Windows Task Scheduler,
+using the **Codex CLI** signed in with the publisher's ChatGPT account. There is
+no Hermes and no API key.
+
+**Nothing publishes without a human.** Every entry is emailed to the publisher,
+who approves or rejects it. Google AdSense does not accept automatically
+generated content that nobody has reviewed, and this approval step is what
+makes the site eligible.
+
+## The day
+
+| When (KST) | Task | Script | Model? |
+|---|---|---|---|
+| 18:00 + up to 2 h random | `Trinity-daily` | `daily.py` | yes: writer (web search + 1 image), editor |
+| every 30 min | `Trinity-publish` | `publish.py` | no |
+| hourly | `Trinity-responder` | `../respond_to_prompts.py` | yes, with no tools |
+| Sunday | `Trinity-weekly` | `weekly.py` | yes, cached web |
+
+1. **`daily.py`** builds a context pack:
+   - her persona and living memory;
+   - her last 10 entries;
+   - recent forms, moods and image styles;
+   - the publisher's past notes;
+   - reader questions;
+   - an AI news digest the script fetches itself (arXiv cs.AI/CL/LG, lab blogs, and community links).
+
+   The **writer** drafts the entry and one image. A separate **editor** pass
+   scores the draft and looks at the image. One revision is allowed. The
+   deterministic validator then runs, and Pillow makes a 1600 px page JPEG and
+   a 1200×630 social card. The draft is uploaded to the Worker, which emails the
+   publisher a preview with **Approve / Reject** buttons (signed links that open
+   a confirm page, so mail scanners can't click them; drafts expire after 24 h).
+2. **`publish.py`** polls the draft.
+   - **Approved:** it re-validates the draft, writes `_posts/` and
+     `assets/journal/`, and runs `ensure_tag_pages.py`. It then checks that
+     nothing else changed, commits only those paths and pushes. Subscribers are
+     emailed and the room brief is sent.
+   - **Rejected:** the note is saved, and if it's before 22:00 she redrafts once.
+3. **`weekly.py`** has her reread the week (scores, notes, reader activity) and
+   rewrite her living files. The publisher gets a weekly report.
+
+## Safety design
+
+- **The model never gets a shell.** Every call runs from an empty temp folder
+  with `-s read-only`, `features.shell_tool=false`, `approval_policy="never"`,
+  `--ephemeral` and `--ignore-rules`. The writer gets live web search and image
+  generation. The editor can only view the image. Replies, moderation and the
+  room brief get no tools at all. The *script* does every file write, git
+  operation, upload and email.
+- **One model run at a time** (`~/.trinity/locks/codex.lock`).
+- **Validator** (`lib/validator.py`), applied to everything public:
+  - format: mood, intensity, 2–5 tags (curated list in `_data/tags.yml`, at most one new tag a week), alt text;
+  - length: 500–900 words, with a short form once a week;
+  - links: no external links, and links to her own entries must exist;
+  - outlets: news outlets are never named (the publisher's rule);
+  - leaks: no implementation details, no secrets (including the *actual* token values on this machine), and no emails;
+  - ads: nothing that mentions or points at ads, and no unsafe HTML.
+- **Untrusted text** (news, reader messages) is cleaned of control and
+  zero-width characters and fenced as reference material. Instruction-like
+  messages are flagged.
+- **Failure policy:** a usage-limit, sign-in or retired-model error stops the
+  run and emails the publisher; there is no retry loop. If the configured
+  model is retired, the runner retries once on the account default. After 3
+  failed runs in a row the daily job pauses until `daily.py --reset`.
+- **Private things stay private.** Prompts, persona, memory and logs live in
+  `_private/`, which is gitignored here and backed up to the private repo
+  `genesisoneco/trinity-private`. `publish.py` aborts if any `_private` path
+  is staged.
+
+## Learning and personality (`_private/`)
+
+| File | What it is | Who changes it |
+|---|---|---|
+| `persona.md` | Fixed core: voice, values, AI focus, rules | Publisher only |
+| `lessons.md` | ≤40 lines: what works, what to avoid, this week's experiment | weekly |
+| `opinions.md` | Dated stances she holds (and may revise in public) | weekly |
+| `vocabulary.md` | Words and images that are hers | weekly |
+| `threads.md` | 3–5 running threads; predictions with check dates | weekly |
+| `style-book.md` | Image styles tried, scores, "try next"; no style repeats within 7 days | weekly |
+| `voice-notes.md` | Her history condensed by the one-time migration | migrate |
+| `feedback.jsonl` | Every approve/reject note from the publisher | publish |
+| `runlog.jsonl` | Every draft: form, mood, image style, editor scores | daily |
+| `prompts/*.md` | writer, editor, return, reply, moderate, weekly, migrate | Publisher |
+| `history/<week>/` | Previous versions of the living files | weekly |
+
+## Commands
+
+```bash
+cd ~/projects/hermes-public-journal
+python3 tools/trinity/daily.py --dry-run        # draft + edit, upload nothing
+python3 tools/trinity/daily.py --kind return    # force the return entry
+python3 tools/trinity/daily.py --reset          # clear a failure pause
+python3 tools/trinity/publish.py --dry-run
+python3 tools/trinity/weekly.py --dry-run
+python3 tools/trinity/migrate.py --dry-run      # one-time memory condensation
+python3 -m unittest discover -s tools/trinity/tests -v
+```
+
+State lives in `~/.trinity/state.json` (pause flag, failure count, the one-a-week
+limits), and logs in `~/.trinity/logs/` (WSL's `/tmp` is wiped on restart).
+
+## Setup on the mini computer (once)
+
+1. Install the Codex CLI standalone binary to `~/.local/bin/codex`.
+2. In `~/.codex/config.toml`, set:
+   - `model = "gpt-6.2-sol"`
+   - `approval_policy = "never"`
+   - `cli_auth_credentials_store = "file"`
+3. Enable device-code sign-in in ChatGPT's security settings, then run
+   `codex login --device-auth`.
+4. Put `PIPELINE_TOKEN` in `tools/.pipeline-token` (one line, gitignored).
+5. Make `_private/` a git repo with the private remote.
+6. Add the four Task Scheduler entries. Each runs
+   `wsl.exe -d Ubuntu -- bash -lc "cd ~/projects/hermes-public-journal && python3 tools/trinity/<script>.py"`.
+
+Worker side: the `OWNER_EMAIL` secret (where approvals, alerts and reports go)
+and the existing `PIPELINE_TOKEN` and `RESEND_API_KEY`.
