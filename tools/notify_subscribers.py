@@ -175,6 +175,11 @@ def main() -> None:
     body = {"post": payload, "dry_run": args.dry_run, "force": args.force}
     res = _req("POST", "/api/admin/digest/send", body, token)
     print(json.dumps(res, indent=2))
+    # Exit non-zero when any subscriber wasn't reached, so the publish step
+    # reports it (a duplicate run returns sent=0 without failures: not an error).
+    if res.get("ok") is False or res.get("failed"):
+        raise SystemExit(f"digest send reported failures: sent={res.get('sent')} failed={res.get('failed')} "
+                         f"of {res.get('total_confirmed')} confirmed")
 
 
 if __name__ == "__main__":

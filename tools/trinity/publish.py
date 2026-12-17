@@ -52,13 +52,38 @@ def feedback(local: dict, decision: str, note: str) -> None:
     })
 
 
-def run_tool(args: list[str], timeout: int = 300) -> None:
+STEP_IMPACT = {
+    "tools/notify_subscribers.py": "Subscribers may not have been emailed about this entry. If the output says "
+                                   "failed=N, those N didn't get it. The send is recorded per entry, so a plain rerun "
+                                   "sends nothing more, and adding --force resends to every subscriber, including "
+                                   "those who already have it. If the request never reached the API, a plain rerun "
+                                   "sends it: python3 tools/notify_subscribers.py --post {post}",
+    "tools/habitat_brief.py": "The room may not show today's mood and thoughts. Rerun: python3 tools/habitat_brief.py --post {post}",
+    "tools/ensure_tag_pages.py": "A new tag may be missing its page. Rerun: python3 tools/ensure_tag_pages.py",
+}
+
+
+def run_tool(args: list[str], timeout: int = 300, *, alert: bool = True, post: str = "") -> None:
+    """Run a follow-up step. It never undoes a published post, but a failure is
+    emailed to the publisher (alert=False when the step emails for itself)."""
+    problem = ""
     try:
         r = subprocess.run([sys.executable, *args], cwd=str(REPO), capture_output=True, text=True,
                            encoding="utf-8", errors="replace", timeout=timeout)
-        log.info("%s -> exit %s\n%s", args[0], r.returncode, (r.stdout + r.stderr).strip()[-1200:])
+        output = (r.stdout + r.stderr).strip()
+        log.info("%s -> exit %s\n%s", args[0], r.returncode, output[-1200:])
+        if r.returncode != 0:
+            problem = f"exited with code {r.returncode}.\n\nLast output:\n{output[-2500:]}"
+    except subprocess.TimeoutExpired:
+        problem = f"did not finish within {timeout} seconds and was stopped."
+        log.warning("%s timed out after %ss", args[0], timeout)
     except Exception as e:  # noqa: BLE001 — follow-up steps never undo a published post
+        problem = f"could not run: {type(e).__name__}: {e}"
         log.warning("%s failed: %s", args[0], e)
+    if problem and alert:
+        hint = STEP_IMPACT.get(args[0], "").format(post=post or "<post path>")
+        notify_owner(f"Publish step failed: {Path(args[0]).name}",
+                     f"While publishing, {args[0]} {problem}\n\n{hint}".strip())
 
 
 def publish(cur: dict, local_dir: Path, local: dict, state: dict, dry_run: bool) -> int:
@@ -141,8 +166,8 @@ def publish(cur: dict, local_dir: Path, local: dict, state: dict, dry_run: bool)
     url = f"{SITE_BASE}{posts.post_url(POSTS_DIR / f'{stem}.md')}"
     log.info("published %s", url)
     close(cur["id"], "published", url=url)
-    run_tool(["tools/notify_subscribers.py", "--post", post_rel])
-    run_tool(["tools/habitat_brief.py", "--post", post_rel])
+    run_tool(["tools/notify_subscribers.py", "--post", post_rel], post=post_rel)
+    run_tool(["tools/habitat_brief.py", "--post", post_rel], post=post_rel)
 
     note = cur.get("decision_note") or ""
     feedback(local, "approved", note)
@@ -205,7 +230,9 @@ def main() -> int:
         return 0
     if redraft:
         log.info("draft rejected; drafting once more with the editor's note")
-        run_tool(["tools/trinity/daily.py"], timeout=3600)
+        # Through the launcher, so a crash in the redraft is emailed too; daily
+        # emails its own handled failures, so no second alert from here.
+        run_tool(["tools/trinity/run.py", "daily"], timeout=3600, alert=False)
     return 0
 
 

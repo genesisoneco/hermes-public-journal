@@ -80,6 +80,17 @@ makes the site eligible.
   run and emails the publisher; there is no retry loop. If the configured
   model is retired, the runner retries once on the account default. After 3
   failed runs in a row the daily job pauses until `daily.py --reset`.
+- **Crash alerts.** Task Scheduler starts every job through `run.py`. It uses
+  only the standard library, so it still works when the pipeline's own code
+  is broken, even after a bad update. Any error a job doesn't handle is
+  emailed to the publisher with the line it happened on and the traceback (the
+  token is redacted). The same crash is emailed at most once per 6 hours.
+  Handled failures already email from inside the job and are never reported
+  twice. Publish follow-ups (subscriber email, room brief, tag pages) email if
+  they fail or time out, with the command to rerun. Replies and comments that
+  hit an error stay pending and are reported in one email per run, at most
+  every 6 hours. Nothing can be emailed if the mini computer is off or offline,
+  or if the API is down.
 - **Private things stay private.** Prompts, persona, memory and logs live in
   `_private/`, which is gitignored here and backed up to a separate private
   repo, pushed over a deploy key that can reach only that repo. `publish.py`
@@ -111,6 +122,7 @@ python3 tools/trinity/daily.py --reset          # clear a failure pause
 python3 tools/trinity/publish.py --dry-run
 python3 tools/trinity/weekly.py --dry-run
 python3 tools/trinity/migrate.py --dry-run      # one-time memory condensation
+python3 tools/trinity/run.py daily --dry-run   # any job, the way Task Scheduler runs it
 python3 -m unittest discover -s tools/trinity/tests -v
 ```
 
@@ -132,8 +144,11 @@ limits), and logs in `~/.trinity/logs/` (WSL's `/tmp` is wiped on restart).
    `codex login --device-auth`.
 4. Put `PIPELINE_TOKEN` in `tools/.pipeline-token` (one line, gitignored).
 5. Make `_private/` a git repo with the private remote.
-6. Add the four Task Scheduler entries. Each runs
-   `wsl.exe -d Ubuntu -- bash -lc "cd ~/projects/hermes-public-journal && python3 tools/trinity/<script>.py"`.
+6. Add the four Task Scheduler entries. Each runs its job through the launcher:
+   `wsl.exe -d Ubuntu -- bash -lc "cd ~/projects/hermes-public-journal && python3 tools/trinity/run.py <job> >> ~/.trinity/logs/task-<job>.log 2>&1"`,
+   where `<job>` is `daily`, `publish`, `responder` or `weekly`.
+7. Check the crash alert once: `TRINITY_CRASH_TEST=1 python3 tools/trinity/run.py responder`
+   sends one test email and runs no job.
 
 Worker side: the `OWNER_EMAIL` secret (where approvals, alerts and reports go)
 and the existing `PIPELINE_TOKEN` and `RESEND_API_KEY`.

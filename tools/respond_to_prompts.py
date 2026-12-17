@@ -189,7 +189,7 @@ def handle_prompt(prompt: dict, state: dict, secrets: set[str], posted: list[str
     time.sleep(2)
 
 
-def moderate_comments(state: dict, report: list[str]) -> None:
+def moderate_comments(state: dict, report: list[str], errors: list[str]) -> None:
     try:
         pending = api("GET", "/api/admin/comments/pending").get("comments", [])
     except ApiError as e:
@@ -209,13 +209,19 @@ def moderate_comments(state: dict, report: list[str]) -> None:
             raise
         except Exception as e:  # noqa: BLE001 — leave it pending, try the next one
             log.warning("comment %s left pending: %s", c.get("id"), e)
+            errors.append(f"comment {c.get('id')} on {c.get('post_id')}: {type(e).__name__}: {e}")
             continue
         decision = result.get("decision")
         log.info("comment %s -> %s (%s)", c.get("id"), decision, result.get("reason"))
         if DRY_RUN:
             continue
         if decision in ("approve", "reject"):
-            api("POST", f"/api/admin/comments/{c['id']}/{decision}")
+            try:
+                api("POST", f"/api/admin/comments/{c['id']}/{decision}")
+            except ApiError as e:
+                log.warning("comment %s: could not %s: %s", c.get("id"), decision, e)
+                errors.append(f"comment {c.get('id')}: could not {decision} it: {e}")
+                continue
             report.append(f"[comment {decision}] {c.get('post_id')}: {body[:120]}")
         else:
             state.setdefault("held_comments", []).append(c["id"])
@@ -255,6 +261,7 @@ def run(args, state: dict) -> int:
     held = set(state.get("held_replies", []))
     pending = [p for p in pending if p.get("id") not in held]
     posted: list[str] = []
+    errors: list[str] = []  # unexpected per-item failures: left pending, reported once below
     try:
         if not pending:
             print("No pending prompts.")
@@ -267,8 +274,9 @@ def run(args, state: dict) -> int:
                 hold_prompt(prompt, state, str(e))
             except Exception as e:  # noqa: BLE001 — leave it pending, try the next one
                 log.warning("  left pending: %s", e)
+                errors.append(f"question {prompt.get('id')} on {prompt.get('post_id')}: {type(e).__name__}: {e}")
         if not args.no_comments:
-            moderate_comments(state, posted)
+            moderate_comments(state, posted, errors)
     except StopRun as e:
         log.error("stopping: %s", e)
         notify_owner("Replies paused: the model is unavailable",
@@ -277,6 +285,13 @@ def run(args, state: dict) -> int:
                      kind="responder-stop", state=state)
     if posted and not DRY_RUN:
         notify_owner(f"Trinity posted {len(posted)} repl{'y' if len(posted) == 1 else 'ies'}", "\n\n".join(posted))
+    if errors and not DRY_RUN:
+        notify_owner(f"Replies: {len(errors)} item{'' if len(errors) == 1 else 's'} hit an error",
+                     "These were left pending (nothing was skipped or posted) and will be tried again next hour:\n\n- "
+                     + "\n- ".join(e[:400] for e in errors[:20])
+                     + "\n\nIf this repeats, check ~/.trinity/logs/ on the mini computer. "
+                       "This alert repeats at most every 6 hours.",
+                     kind="responder-errors", state=state, cooldown_sec=6 * 3600)
     return 0
 
 
