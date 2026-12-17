@@ -2,17 +2,30 @@
 
 Every call:
   * runs `codex exec` from an empty temp directory, read-only sandbox,
+    approvals "never" (so any write is rejected, never asked about),
   * switches OFF every feature that gives the model a capability (shell,
-    exec, browser, computer use, apps, plugins, sub-agents, hooks...; see
-    DENY_FEATURES), so text the model reads (web pages, reader questions)
-    cannot make it run commands, read files or act anywhere. It can only
-    answer, search (when allowed), draw (when allowed) and look at an image
-    it was given (when allowed),
+    browser, computer use, apps, plugins, hooks...; see DENY_FEATURES), so
+    text the model reads (web pages, reader questions) cannot make it run
+    commands, read files or act anywhere. It can only answer, search (when
+    allowed), draw (when allowed) and look at an image it was given (when
+    allowed),
+  * turns "code mode" on only for calls that need a tool. On current models
+    web search, image generation and image viewing are reached through code
+    mode: a bare JavaScript cell with no require/fetch/process/file access
+    whose only callables are the enabled tools (verified 2026-12-17). Calls
+    that need no tool (replies, moderation, room brief, migration) run with
+    code mode off, so they have nothing to call at all,
+  * reads Codex's JSON event stream and fails the call if the model used
+    anything outside the allowlist for that call (a sub-agent, a command, a
+    file change, an MCP tool), and throws its output away. Codex can't turn
+    sub-agent tools off; a spawned sub-agent gets the parent's tools and
+    sandbox (verified 2026-12-17: no shell, writes rejected, couldn't read a
+    canary file), and the guard fails the run whenever one is spawned,
   * takes the prompt on stdin and writes the final message to a file,
   * holds ~/.trinity/locks/codex.lock so two runs never share auth.json at once.
 
 Failures are classified so callers can stop cleanly instead of looping:
-usage_limit, model_unsupported, auth, timeout, other.
+usage_limit, model_unsupported, auth, timeout, policy, other.
 """
 from __future__ import annotations
 
@@ -37,8 +50,18 @@ DENY_FEATURES = [
     "browser_use", "browser_use_external", "browser_use_full_cdp_access", "in_app_browser",
     "browser_annotation_api", "computer_use", "in_app_local_automation",
     "apps", "plugins", "remote_plugin", "plugin_sharing", "skill_mcp_dependency_install",
-    "multi_agent", "code_mode_host", "hooks", "goals", "tool_suggest", "sleep_tool",
+    "multi_agent", "multi_agent_v2", "runtime_agent_instances", "collaboration_modes",
+    "hooks", "goals", "defer_goal_tools", "tool_suggest", "sleep_tool",
 ]
+
+# Toggled per call: on only when the call needs web search, drawing or viewing.
+CODE_MODE_FEATURE = "code_mode_host"
+
+# What a call may do, judged from `codex exec --json` events. Anything not
+# listed (collab_tool_call, command_execution, file_change, mcp_tool_call,
+# an unknown tool name...) fails the call and its output is thrown away.
+SAFE_ITEM_TYPES = {"agent_message", "reasoning", "error", "todo_list"}
+CODE_MODE_TOOLS = {"exec", "wait"}
 
 CODEX_BIN = os.environ.get("CODEX_BIN", str(Path.home() / ".local" / "bin" / "codex"))
 MODEL = os.environ.get("TRINITY_MODEL", "")  # empty: use ~/.codex/config.toml
@@ -52,6 +75,80 @@ ERROR_PATTERNS = [
 ]
 
 
+def needs_code_mode(web_search: str, image_gen: bool, view_image: bool) -> bool:
+    return web_search != "disabled" or image_gen or view_image
+
+
+def allowed_tools(web_search: str, image_gen: bool, view_image: bool) -> set[str]:
+    tools: set[str] = set()
+    if needs_code_mode(web_search, image_gen, view_image):
+        tools |= CODE_MODE_TOOLS
+    if web_search != "disabled":
+        tools.add("web_search")
+    if image_gen:
+        tools.add("image_generation")
+    if view_image:
+        tools.add("view_image")
+    return tools
+
+
+def _events(stdout: str):
+    for line in (stdout or "").splitlines():
+        line = line.strip()
+        if not line.startswith("{"):
+            continue
+        try:
+            ev = json.loads(line)
+        except ValueError:
+            continue
+        if isinstance(ev, dict):
+            yield ev
+
+
+def error_messages(stdout: str) -> list[str]:
+    """Codex's own error text from the event stream (turn.failed, error)."""
+    out: list[str] = []
+    for ev in _events(stdout):
+        t = str(ev.get("type", ""))
+        if t in ("error", "turn.failed"):
+            err = ev.get("error") if isinstance(ev.get("error"), dict) else {}
+            msg = ev.get("message") or err.get("message") or ""
+            if msg:
+                out.append(str(msg))
+        elif t == "item.completed":
+            item = ev.get("item") if isinstance(ev.get("item"), dict) else {}
+            if item.get("type") == "error" and item.get("message"):
+                out.append(str(item["message"]))
+    return out
+
+
+def audit_events(stdout: str, *, web_search: str, image_gen: bool, view_image: bool) -> tuple[list[str], list[str]]:
+    """Return (used, violations) from `codex exec --json` output."""
+    ok_tools = allowed_tools(web_search, image_gen, view_image)
+    used: list[str] = []
+    bad: list[str] = []
+    for ev in _events(stdout):
+        if not str(ev.get("type", "")).startswith("item."):
+            continue
+        item = ev.get("item")
+        if not isinstance(item, dict):
+            continue
+        kind = str(item.get("type", ""))
+        if kind in SAFE_ITEM_TYPES:
+            continue
+        if kind == "web_search":
+            name = "web_search"
+        elif kind == "tool_call":
+            name = str(item.get("tool", ""))
+        else:
+            name = f"{kind}:{item.get('tool', '')}".rstrip(":")
+        if name not in used:
+            used.append(name)
+        if name not in ok_tools and name not in bad:
+            bad.append(name)
+    return used, bad
+
+
 @dataclass
 class CodexResult:
     ok: bool
@@ -61,6 +158,7 @@ class CodexResult:
     images: list[Path] = field(default_factory=list)
     duration: float = 0.0
     fallback_model: bool = False
+    tools_used: list[str] = field(default_factory=list)
 
     def json(self) -> dict:
         return parse_json(self.text)
@@ -112,9 +210,11 @@ def build_cmd(*, cwd: Path, out_file: Path, schema_file: Path | None, web_search
         "-c", f"features.image_generation={_bool(image_gen)}",
         "-c", f"features.view_image={_bool(view_image)}",
         "-o", str(out_file),
+        "--json",
     ]
     for name in DENY_FEATURES:
         cmd += ["--disable", name]
+    cmd += ["--enable" if needs_code_mode(web_search, image_gen, view_image) else "--disable", CODE_MODE_FEATURE]
     cmd += ["--enable" if image_gen else "--disable", "image_generation"]
     cmd += ["--enable" if view_image else "--disable", "view_image"]
     if ignore_user_config:
@@ -135,6 +235,13 @@ def run(prompt: str, *, schema: dict | None = None, web_search: str = "disabled"
     """Run one model turn. attach_dir: files the model may look at (images to judge)."""
     if not Path(CODEX_BIN).exists() and not shutil.which(CODEX_BIN):
         return CodexResult(False, error_kind="other", error=f"codex binary not found at {CODEX_BIN}")
+    if needs_code_mode(web_search, image_gen, view_image):
+        host = Path(CODEX_BIN).with_name("codex-code-mode-host")
+        if not host.exists() and not shutil.which("codex-code-mode-host"):
+            # Without it every tool call fails closed and the model writes
+            # around missing facts and images. Stop instead.
+            return CodexResult(False, error_kind="other",
+                               error=f"codex-code-mode-host not found next to {CODEX_BIN} (needed for search/images)")
 
     try:
         with file_lock("codex", wait_sec=lock_wait):
@@ -181,12 +288,23 @@ def _run_once(prompt: str, *, schema, web_search, image_gen, view_image, reasoni
         after = _snapshot()
         images = sorted((p for p, m in after.items() if p not in before or m > before[p]),
                         key=lambda p: after[p])
+        used, bad = audit_events(proc.stdout, web_search=web_search, image_gen=image_gen, view_image=view_image)
+        if bad:
+            # Something in what it read pushed it outside this call's tools.
+            # Throw the output away; the caller holds/alerts like any failure.
+            log.error("codex used tools outside the allowlist: %s (allowed: %s)",
+                      ", ".join(bad), ", ".join(sorted(allowed_tools(web_search, image_gen, view_image))) or "none")
+            return CodexResult(False, error_kind="policy", error="used tools outside the allowlist: " + ", ".join(bad),
+                               images=images, duration=duration, tools_used=used)
         if proc.returncode != 0 or not text.strip():
-            blob = (proc.stderr or "") + "\n" + (proc.stdout or "")
+            # stdout is the event stream (it carries search results): classify
+            # only on stderr and Codex's own error events, never page text.
+            blob = (proc.stderr or "") + "\n" + "\n".join(error_messages(proc.stdout))
             kind = classify(blob)
             tail = blob.strip()[-600:]
             log.warning("codex exit %s (%s): %s", proc.returncode, kind, tail.replace("\n", " | ")[:400])
-            return CodexResult(False, text=text, error_kind=kind, error=tail, images=images, duration=duration)
-        return CodexResult(True, text=text, images=images, duration=duration)
+            return CodexResult(False, text=text, error_kind=kind, error=tail, images=images, duration=duration,
+                               tools_used=used)
+        return CodexResult(True, text=text, images=images, duration=duration, tools_used=used)
     finally:
         shutil.rmtree(tmp, ignore_errors=True)

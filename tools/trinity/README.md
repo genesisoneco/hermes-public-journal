@@ -46,11 +46,25 @@ makes the site eligible.
 ## Safety design
 
 - **The model never gets a shell.** Every call runs from an empty temp folder
-  with `-s read-only`, `features.shell_tool=false`, `approval_policy="never"`,
-  `--ephemeral` and `--ignore-rules`. The writer gets live web search and image
-  generation. The editor can only view the image. Replies, moderation and the
-  room brief get no tools at all. The *script* does every file write, git
-  operation, upload and email.
+  with `-s read-only`, `approval_policy="never"`, `--ephemeral` and
+  `--ignore-rules`. Every capability feature (shell, browser, computer use,
+  apps, plugins, hooks...) is switched off by name (`DENY_FEATURES` in
+  `lib/codex_runner.py`). The writer gets live web search and image
+  generation. The editor gets the image viewer and search, for fact checks.
+  Replies, moderation and the room brief get no tools at all. The *script*
+  does every file write, git operation, upload and email.
+- **Code mode only when a tool is needed.** On current models, search, drawing
+  and image viewing go through Codex's code mode. That is a bare JavaScript
+  cell: no `require`, `fetch`, `process` or file access. Its only callables are
+  the enabled tools and `apply_patch`, which the read-only sandbox rejects.
+  Calls without tools run with code mode off.
+- **Tool guard.** Every call reads Codex's `--json` event stream. If the model
+  used anything outside that call's allowlist, the call fails as `policy` and
+  its output is thrown away. That covers a sub-agent, a command, a file
+  change, an MCP tool, or search in a reply. A held reply or comment is
+  emailed to the publisher, and a draft is held. Codex can't switch its
+  sub-agent tools off. A spawned sub-agent inherits the same tools and
+  sandbox, and the guard fails the run anyway.
 - **One model run at a time** (`~/.trinity/locks/codex.lock`).
 - **Validator** (`lib/validator.py`), applied to everything public:
   - format: mood, intensity, 2–5 tags (curated list in `_data/tags.yml`, at most one new tag a week), alt text;
@@ -67,9 +81,9 @@ makes the site eligible.
   model is retired, the runner retries once on the account default. After 3
   failed runs in a row the daily job pauses until `daily.py --reset`.
 - **Private things stay private.** Prompts, persona, memory and logs live in
-  `_private/`, which is gitignored here and backed up to the private repo
-  `genesisoneco/trinity-private`. `publish.py` aborts if any `_private` path
-  is staged.
+  `_private/`, which is gitignored here and backed up to a separate private
+  repo, pushed over a deploy key that can reach only that repo. `publish.py`
+  aborts if any `_private` path is staged.
 
 ## Learning and personality (`_private/`)
 
@@ -105,7 +119,11 @@ limits), and logs in `~/.trinity/logs/` (WSL's `/tmp` is wiped on restart).
 
 ## Setup on the mini computer (once)
 
-1. Install the Codex CLI standalone binary to `~/.local/bin/codex`.
+1. Install the Codex CLI standalone binary to `~/.local/bin/codex`, and the
+   matching `codex-code-mode-host` binary from the same release, next to it, at
+   `~/.local/bin/codex-code-mode-host`. Check both against the release's
+   sha256 digests. Without the host, search and images fail closed, and the
+   runner refuses to start a writer or editor call. Upgrade the two together.
 2. In `~/.codex/config.toml`, set:
    - `model = "gpt-6.2-sol"`
    - `approval_policy = "never"`

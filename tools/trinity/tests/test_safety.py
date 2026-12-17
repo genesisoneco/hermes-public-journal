@@ -5,6 +5,7 @@ change to tools/trinity ships.
 """
 from __future__ import annotations
 
+import json
 import random
 import sys
 import unittest
@@ -261,25 +262,87 @@ class CodexCommand(unittest.TestCase):
         self.assertNotIn("workspace-write", joined)
         self.assertEqual(c[-1], "-")
 
+    @staticmethod
+    def flags(c, flag):
+        return {c[i + 1] for i, a in enumerate(c) if a == flag}
+
     def test_every_capability_feature_is_disabled(self):
         c = self.cmd()
-        disabled = {c[i + 1] for i, a in enumerate(c) if a == "--disable"}
+        disabled = self.flags(c, "--disable")
         for f in ["shell_tool", "unified_exec", "browser_use", "computer_use", "apps", "plugins",
-                  "multi_agent", "hooks", "image_generation", "view_image"]:
+                  "multi_agent", "multi_agent_v2", "hooks", "image_generation", "view_image", "code_mode_host"]:
             self.assertIn(f, disabled)
+        self.assertEqual(self.flags(c, "--enable"), set())
+        self.assertIn("--json", c)
+
+    def test_tools_only_where_needed(self):
         writer = self.cmd(web_search="live", image_gen=True)
-        enabled = {writer[i + 1] for i, a in enumerate(writer) if a == "--enable"}
-        self.assertEqual(enabled, {"image_generation"})
+        self.assertEqual(self.flags(writer, "--enable"), {"image_generation", "code_mode_host"})
+        editor = self.cmd(web_search="live", view_image=True)
+        self.assertEqual(self.flags(editor, "--enable"), {"view_image", "code_mode_host"})
+        weekly = self.cmd(web_search="cached")
+        self.assertEqual(self.flags(weekly, "--enable"), {"code_mode_host"})
+        for c in (writer, editor, weekly):
+            self.assertIn("shell_tool", self.flags(c, "--disable"))
+            self.assertEqual(c[c.index("-s") + 1], "read-only")
 
     def test_replies_get_no_tools(self):
         joined = " ".join(self.cmd())
         self.assertIn('web_search="disabled"', joined)
         self.assertIn("features.image_generation=false", joined)
         self.assertIn("features.view_image=false", joined)
+        self.assertEqual(codex_runner.allowed_tools("disabled", False, False), set())
+
+    @staticmethod
+    def events(*items):
+        return "\n".join(json.dumps({"type": "item.completed", "item": it}) for it in items)
+
+    def test_guard_allows_the_writer_tools(self):
+        out = self.events({"type": "agent_message", "text": "ok"}, {"type": "reasoning", "text": "..."},
+                          {"type": "tool_call", "tool": "exec"}, {"type": "web_search", "query": "q"},
+                          {"type": "tool_call", "tool": "image_generation"},
+                          {"type": "error", "message": "warning", "severity": "warning"})
+        used, bad = codex_runner.audit_events(out, web_search="live", image_gen=True, view_image=False)
+        self.assertEqual(bad, [])
+        self.assertEqual(used, ["exec", "web_search", "image_generation"])
+
+    def test_guard_catches_subagents_and_commands(self):
+        # What a real spawn attempt looked like on codex-cli 0.178.0.
+        spawn = self.events({"type": "tool_call", "tool": "collaborationspawn_agent"},
+                            {"type": "collab_tool_call", "tool": "wait", "status": "completed"})
+        _, bad = codex_runner.audit_events(spawn, web_search="live", image_gen=True, view_image=True)
+        self.assertEqual(bad, ["collaborationspawn_agent", "collab_tool_call:wait"])
+        for it in ({"type": "command_execution", "command": "ls"}, {"type": "file_change", "changes": []},
+                   {"type": "mcp_tool_call", "tool": "x"}, {"type": "tool_call", "tool": "shell"}):
+            _, bad = codex_runner.audit_events(self.events(it), web_search="live", image_gen=True, view_image=True)
+            self.assertTrue(bad, it)
+
+    def test_guard_is_per_call(self):
+        # A reply has no tools: even code mode or a search is a violation there.
+        out = self.events({"type": "tool_call", "tool": "exec"}, {"type": "web_search", "query": "q"})
+        _, bad = codex_runner.audit_events(out, web_search="disabled", image_gen=False, view_image=False)
+        self.assertEqual(bad, ["exec", "web_search"])
+        _, bad = codex_runner.audit_events(self.events({"type": "tool_call", "tool": "image_generation"}),
+                                           web_search="live", image_gen=False, view_image=True)
+        self.assertEqual(bad, ["image_generation"])
+        # Junk lines and non-item events are ignored, never crash.
+        self.assertEqual(codex_runner.audit_events('not json\n{"type":"turn.started"}\n{bad', web_search="disabled",
+                                                   image_gen=False, view_image=False), ([], []))
 
     def test_error_classes(self):
         self.assertEqual(codex_runner.classify("ERROR: You've hit your usage limit. Try again later."), "usage_limit")
         self.assertEqual(codex_runner.parse_json('noise {"a": 1} tail'), {"a": 1})
+
+    def test_errors_come_from_codex_not_page_text(self):
+        # A search result mentioning "rate limit" must not look like our usage limit.
+        out = "\n".join([
+            json.dumps({"type": "item.completed", "item": {"type": "web_search", "results": [
+                {"snippet": "API rate limit and quota changes, HTTP 429"}]}}),
+            json.dumps({"type": "turn.failed", "error": {"message": "stream disconnected"}}),
+        ])
+        msgs = codex_runner.error_messages(out)
+        self.assertEqual(msgs, ["stream disconnected"])
+        self.assertEqual(codex_runner.classify("\n".join(msgs)), "other")
 
 
 class Schemas(unittest.TestCase):

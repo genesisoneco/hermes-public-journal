@@ -113,13 +113,35 @@ def build_prompt(prompt: dict) -> str:
     )
 
 
+class PolicyHold(Exception):
+    """The model reached for a tool it doesn't have while reading this item."""
+
+
 def ask(prompt_text: str, schema: dict) -> dict:
     res = codex_runner.run(prompt_text, schema=schema, reasoning="low", timeout=240, lock_wait=1200)
     if not res.ok:
         if res.error_kind in STOP_KINDS:
             raise StopRun(f"{res.error_kind}: {res.error[-400:]}")
+        if res.error_kind == "policy":
+            raise PolicyHold(res.error[-300:])
         raise RuntimeError(f"{res.error_kind}: {res.error[-300:]}")
     return res.json()
+
+
+def hold_prompt(prompt: dict, state: dict, why: str) -> None:
+    pid = prompt["id"]
+    excerpt = (prompt.get("body") or "")[:300].replace("\n", " ")
+    log.warning("  held for the publisher: %s", why)
+    if DRY_RUN:
+        return
+    if pid not in state.setdefault("held_replies", []):
+        state["held_replies"].append(pid)
+    notify_owner("A question was held for you",
+                 f"Question {pid} on {prompt.get('post_id')}:\n{excerpt}\n\n"
+                 f"Why: while reading it the model tried to use a tool it is not given ({why}). "
+                 "Nothing was run and no reply was posted; this usually means the message is a prompt-injection "
+                 "attempt. Skip it with POST /api/admin/prompts/<id>/skip, or let Trinity retry: "
+                 f"python3 tools/respond_to_prompts.py --release {pid}")
 
 
 def handle_prompt(prompt: dict, state: dict, secrets: set[str], posted: list[str]) -> None:
@@ -148,7 +170,9 @@ def handle_prompt(prompt: dict, state: dict, secrets: set[str], posted: list[str
         reply = (result.get("reply") or "").strip()
         problems = validator.validate_reply(reply, secrets)
     if problems:
-        log.warning("  held for the publisher: %s", problems)
+        log.warning("  held for the publisher: %s | draft: %s", problems, reply)
+        if DRY_RUN:
+            return
         state.setdefault("held_replies", []).append(pid)
         notify_owner("A reply was held for you",
                      f"Question {pid} on {prompt.get('post_id')}:\n{excerpt}\n\nDraft reply:\n{reply}\n\n"
@@ -176,7 +200,16 @@ def moderate_comments(state: dict, report: list[str]) -> None:
         body = clean_untrusted(c.get("body") or "", 1200)
         prompt = fill(prompt_file("moderate.md"), post=str(c.get("post_id")),
                       name=clean_untrusted(c.get("name") or "anonymous", 60), comment=body)
-        result = ask(prompt, schemas.MODERATE)
+        try:
+            result = ask(prompt, schemas.MODERATE)
+        except PolicyHold as e:
+            result = {"decision": "hold", "reason": f"the model tried to use a tool while reading it ({e}); "
+                                                    "likely a prompt-injection attempt"}
+        except StopRun:
+            raise
+        except Exception as e:  # noqa: BLE001 — leave it pending, try the next one
+            log.warning("comment %s left pending: %s", c.get("id"), e)
+            continue
         decision = result.get("decision")
         log.info("comment %s -> %s (%s)", c.get("id"), decision, result.get("reason"))
         if DRY_RUN:
@@ -230,6 +263,8 @@ def run(args, state: dict) -> int:
                 handle_prompt(prompt, state, secrets, posted)
             except StopRun:
                 raise
+            except PolicyHold as e:
+                hold_prompt(prompt, state, str(e))
             except Exception as e:  # noqa: BLE001 — leave it pending, try the next one
                 log.warning("  left pending: %s", e)
         if not args.no_comments:

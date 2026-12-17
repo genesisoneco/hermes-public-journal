@@ -53,6 +53,8 @@ def record_failure(state: dict, kind: str, detail: str) -> None:
         "auth": "Codex is not signed in (or the sign-in expired). On the mini computer run: codex login --device-auth",
         "model_unsupported": "The model was rejected even on the account default.",
         "timeout": "The model run timed out.",
+        "policy": "The model tried to use a tool it is not given (something it read may have been a prompt-injection "
+                  "attempt). Its output was thrown away and nothing was run.",
     }.get(kind, "Unexpected failure.")
     paused = "\n\nShe has failed 3 runs in a row and is now PAUSED. To resume: python3 tools/trinity/daily.py --reset" if state.get("paused") else ""
     notify_owner(f"Daily entry failed ({kind})", f"{hint}\n\nDetail:\n{detail[-1500:]}{paused}",
@@ -124,6 +126,13 @@ def run_editor(entry: dict, img: Path | None, work: Path, checks) -> dict:
     # Live search so the editor can verify facts; it still has no shell and no write access.
     res = codex_runner.run(editor_prompt(entry, name, checks), schema=schemas.EDITOR, view_image=bool(img),
                            web_search="live", attach_dir=work, reasoning="medium", timeout=1200)
+    if not res.ok and res.error_kind == "policy":
+        # Something in the draft or a page it checked pushed the editor toward
+        # a tool it isn't given. Don't send that draft on; hold it.
+        log.error("editor stopped by the tool guard: %s", res.error)
+        return {"scores": {}, "problems": [f"editor run stopped by the tool guard ({res.error})"], "verdict": "hold",
+                "revision_notes": "", "regenerate_image": False, "guard": True,
+                "summary_for_editor": "The AI editor tried to use a tool it is not given while reading this draft."}
     if not res.ok:
         log.warning("editor failed (%s); continuing with automatic checks only", res.error_kind)
         return {"scores": {}, "problems": [f"editor unavailable: {res.error_kind}"], "verdict": "pass",
@@ -259,6 +268,8 @@ def draft(args, state: dict) -> int:
         revised = True
 
     errors, warnings = checks
+    if review.get("guard"):
+        errors.append("the AI editor was stopped by the tool guard while reading this draft")
     slug = validator.slugify(entry.get("slug") or entry.get("title", ""))
     record = {"date": today, "kind": kind, "slug": slug, "title": entry.get("title"),
               "form": entry.get("form"), "mood": entry.get("mood"), "tags": entry.get("tags"),
