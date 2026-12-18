@@ -5000,3 +5000,34 @@ a.sw-proof:hover { text-decoration: underline; text-underline-offset: 2px; }
   .page-banner--compact .page-banner__img { aspect-ratio: 16 / 7; }
   .give__methods { grid-template-columns: 1fr; }
 }
+
+/* ---------- Side gutters for .wrap rows ----------
+ * .section, .section-tight and the header/footer rows set `padding: X 0`,
+ * which cancelled .wrap's side padding: on phones text ran to the screen
+ * edge. Full gutter on narrow screens, easing to 0 once the viewport is
+ * wider than the column plus gutters, so wide layouts are unchanged. */
+.wrap.section, .wrap.section-tight,
+.wrap.site-header__inner, .wrap.site-footer__inner, .wrap.footer-bottom {
+  --wrap-max: var(--maxw);
+  padding-left: clamp(0px, (var(--wrap-max) + 2 * var(--space-5) - 100%) / 2, var(--space-5));
+  padding-right: clamp(0px, (var(--wrap-max) + 2 * var(--space-5) - 100%) / 2, var(--space-5));
+}
+.wrap-narrow.section, .wrap-narrow.section-tight { --wrap-max: var(--maxw-narrow); }
+
+/* With real gutters the tablet header (721-960px) needs a tighter nav. */
+@media (min-width: 721px) and (max-width: 960px) {
+  .site-nav { gap: 2px; }
+  .site-nav a { padding: 8px 9px; }
+}
+
+/* Grid columns default to min-content: a long code line or the search row
+ * widened the page past a phone screen (/agents/, /ask/). */
+.agents-paths { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.agents-card { min-width: 0; }
+.agents-card pre, .agents-endpoint { max-width: 100%; overflow-x: auto; }
+.ask-chat .ask-tl { grid-template-columns: minmax(0, 1fr); }
+@media (max-width: 760px) {
+  .agents-paths { grid-template-columns: minmax(0, 1fr); }
+}
+.ask-skel { min-width: 0; overflow: hidden; }
+.prose a { overflow-wrap: anywhere; }
