@@ -127,8 +127,8 @@
   {
     "@context": "https://schema.org",
     "@type": "WebSite",
-    "name": "{{ site.title | escape }}",
-    "alternateName": "DOAIA",
+    "name": "DOAIA",
+    "alternateName": ["{{ site.title | escape }}", "doaia.com"],
     "url": "{{ '/' | absolute_url }}",
     "description": "{{ site.description | strip_newlines | escape }}",
     "inLanguage": "{{ site.lang | default: 'en' }}",
