@@ -840,6 +840,107 @@ export function bakeRoom({ scale, tod, items, archive, feed, season, weather }) 
   return { back, props, tod, L, lampOn: items.includes("desk_lamp") && LAMP_TOD.has(tod) };
 }
 
+// --- backdrop -------------------------------------------------------------
+// Seoul at night (or a hazy day) behind the diorama, out of focus: a far and a
+// near band of towers, Namsan with N Seoul Tower on the left, Lotte World Tower
+// on the right, city bokeh, and the slab's neon edge reflected on the ground.
+// Baked once per (tod, theme, weather) at low resolution: the upscale is the
+// depth-of-field blur, and the edges fade out into the stage's CSS backdrop.
+export const BACKDROP_RECT = [-700, -450, 2300, 1350];
+const BD = {
+  dark: {
+    morning:   { far: "#241c4a", near: "#1a1438", lit: 0.25, bokeh: ["255,190,160", "183,147,255", "255,214,170"], glow: "255,170,150", a: 0.75 },
+    afternoon: { far: "#231d4e", near: "#19143a", lit: 0.1,  bokeh: ["169,196,255", "183,147,255", "230,220,255"], glow: "160,180,255", a: 0.6 },
+    evening:   { far: "#2a1640", near: "#1c0f2e", lit: 0.8,  bokeh: ["255,130,180", "255,180,120", "183,147,255"], glow: "255,110,160", a: 1 },
+    night:     { far: "#18143a", near: "#0f0c26", lit: 1,    bokeh: ["120,140,255", "255,143,200", "93,208,217", "255,214,140"], glow: "92,104,230", a: 1 },
+    sleep:     { far: "#100d2a", near: "#0a081c", lit: 0.35, bokeh: ["90,100,200", "120,100,200"], glow: "70,70,180", a: 0.6 },
+  },
+  light: {
+    morning:   { far: "#e3d6f6", near: "#d6c7f2", lit: 0, bokeh: ["255,200,170", "255,255,255"], glow: "255,176,150", a: 0.8 },
+    afternoon: { far: "#dcd6f8", near: "#cdc4f2", lit: 0, bokeh: ["200,215,255", "255,255,255"], glow: "169,196,255", a: 0.7 },
+    evening:   { far: "#e6cfee", near: "#d9bfe8", lit: 0.2, bokeh: ["255,150,190", "255,200,150"], glow: "255,120,170", a: 0.85 },
+    night:     { far: "#d2cbf2", near: "#c3b9ec", lit: 0.35, bokeh: ["130,140,240", "255,170,210"], glow: "110,110,230", a: 0.85 },
+    sleep:     { far: "#cfc8ee", near: "#c0b6e8", lit: 0.15, bokeh: ["120,120,220"], glow: "90,90,200", a: 0.7 },
+  },
+};
+const OVERCAST = new Set(["cloud", "rain", "storm", "fog", "snow"]);
+
+export function bakeBackdrop({ scale, tod, theme, weather }) {
+  const pal = (BD[theme] || BD.dark)[tod] || BD.dark.afternoon, light = theme === "light";
+  const [x0, y0, x1, y1] = BACKDROP_RECT, bs = Math.max(0.18, Math.min(0.45, scale * 0.3));
+  const cv = makeCanvas(Math.ceil((x1 - x0) * bs), Math.ceil((y1 - y0) * bs));
+  let c = cv.getContext("2d");
+  c.setTransform(bs, 0, 0, bs, -x0 * bs, -y0 * bs);
+  const r = mul(1907), dim = OVERCAST.has(weather) ? 0.55 : 1, base = 660;
+  // City glow along the horizon.
+  const hg = c.createLinearGradient(0, base - 280, 0, base + 260);
+  hg.addColorStop(0, `rgba(${pal.glow},0)`); hg.addColorStop(0.5, `rgba(${pal.glow},${0.15 * pal.a})`);
+  hg.addColorStop(0.72, `rgba(${pal.glow},${0.07 * pal.a})`); hg.addColorStop(1, `rgba(${pal.glow},0)`);
+  c.fillStyle = hg; c.fillRect(x0, base - 280, x1 - x0, 540);
+  // Bokeh: big soft discs, mostly in the upper band and the side voids.
+  c.globalCompositeOperation = light ? "source-over" : "lighter";
+  for (let k = 0; k < 46; k++) {
+    const side = r() < 0.7, x = side ? (r() < 0.5 ? x0 + r() * 900 : 1400 + r() * 900) : 200 + r() * 1200;
+    const y = -350 + r() * 900, rad = 14 + r() * 38, col = pal.bokeh[k % pal.bokeh.length], a = (0.05 + r() * 0.13) * pal.a * dim;
+    const g = c.createRadialGradient(x, y, rad * 0.55, x, y, rad); g.addColorStop(0, `rgba(${col},${a})`); g.addColorStop(1, `rgba(${col},0)`);
+    c.fillStyle = g; c.beginPath(); c.arc(x, y, rad, 0, 7); c.fill();
+  }
+  c.globalCompositeOperation = "source-over";
+  // Skyline on its own layer, so its feet can dissolve into the haze below.
+  const main = c, sk = makeCanvas(cv.width, cv.height);
+  c = sk.getContext("2d"); c.setTransform(bs, 0, 0, bs, -x0 * bs, -y0 * bs);
+  // Skyline bands: far (taller, fainter), then near.
+  const band = (col, alpha, hMin, hMax, wMin, wMax, litK) => {
+    c.globalAlpha = alpha; let x = x0;
+    while (x < x1) {
+      const bw = wMin + r() * (wMax - wMin), bh = hMin + r() * (hMax - hMin);
+      c.fillStyle = col; c.fillRect(x, base - bh, bw, bh);
+      if (litK > 0) {
+        c.fillStyle = r() < 0.2 ? "rgba(255,143,200,.7)" : "rgba(255,214,150,.75)";
+        for (let yy = base - bh + 10; yy < base - 8; yy += 14) for (let xx = x + 6; xx < x + bw - 6; xx += 10) if (r() < 0.28 * litK) c.fillRect(xx, yy, 4, 5);
+      }
+      x += bw + 2 + r() * 8;
+    }
+    c.globalAlpha = 1;
+  };
+  band(pal.far, 0.9, 140, 420, 40, 90, pal.lit * 0.6);
+  // N Seoul Tower on Namsan (left), Lotte World Tower (right).
+  c.fillStyle = pal.near;
+  c.beginPath(); c.moveTo(-420, base); c.quadraticCurveTo(-150, base - 210, 140, base - 40); c.lineTo(140, base); c.fill();
+  c.fillRect(-152, base - 470, 8, 300); c.fillRect(-166, base - 360, 36, 26); c.fillRect(-158, base - 400, 20, 14);
+  const tx = 1600;
+  c.beginPath(); c.moveTo(tx - 48, base); c.quadraticCurveTo(tx - 36, base - 380, tx - 12, base - 610); c.lineTo(tx, base - 680); c.lineTo(tx + 12, base - 610); c.quadraticCurveTo(tx + 36, base - 380, tx + 48, base); c.fill();
+  if (pal.lit > 0.3) { c.fillStyle = `rgba(255,95,159,${pal.lit})`; for (const [bx, by] of [[-148, base - 474], [tx, base - 686]]) { c.beginPath(); c.arc(bx, by, 6, 0, 7); c.fill(); } }
+  band(pal.near, 1, 60, 230, 50, 120, pal.lit);
+  c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = "destination-in";
+  const ff = c.createLinearGradient(0, (base - 260 - y0) * bs, 0, (base - y0) * bs);
+  ff.addColorStop(0, "#000"); ff.addColorStop(0.55, "rgba(0,0,0,.55)"); ff.addColorStop(1, "rgba(0,0,0,0)");
+  c.fillStyle = ff; c.fillRect(0, 0, cv.width, cv.height);
+  c = main; c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(sk, 0, 0); c.setTransform(bs, 0, 0, bs, -x0 * bs, -y0 * bs);
+  // Ground under the slab: a pool of the room's light and its neon edge reflected.
+  const T = WALL_T, ref = (pt) => { const [x, y] = P(...pt); return [x, y + SLAB * 2 + 14]; };
+  const [sx, sy] = P(10, 10);
+  c.save(); c.translate(sx, sy + 70); c.scale(1, 0.16);
+  const pg = c.createRadialGradient(0, 0, 0, 0, 0, 640); pg.addColorStop(0, `rgba(${pal.glow},${0.22 * pal.a})`); pg.addColorStop(1, `rgba(${pal.glow},0)`);
+  c.fillStyle = pg; c.beginPath(); c.arc(0, 0, 640, 0, 7); c.fill(); c.restore();
+  c.save(); c.lineCap = c.lineJoin = "round";
+  for (const [lw, a] of [[16, 0.08], [5, 0.22]]) {
+    c.strokeStyle = `rgba(93,208,217,${a * (light ? 0.7 : 1)})`; c.lineWidth = lw;
+    c.beginPath(); c.moveTo(...ref([-T, 10])); c.lineTo(...ref([10, 10])); c.lineTo(...ref([10, -T])); c.stroke();
+  }
+  c.restore();
+  // Fade every edge out so the CSS stage backdrop takes over seamlessly; the
+  // reflection fades downward like a wet floor.
+  c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = "destination-in";
+  const W = cv.width, H = cv.height, fx = c.createLinearGradient(0, 0, W, 0);
+  fx.addColorStop(0, "rgba(0,0,0,0)"); fx.addColorStop(0.12, "#000"); fx.addColorStop(0.88, "#000"); fx.addColorStop(1, "rgba(0,0,0,0)");
+  c.fillStyle = fx; c.fillRect(0, 0, W, H);
+  const fy = c.createLinearGradient(0, 0, 0, H), yr = (y) => (y - y0) / (y1 - y0);
+  fy.addColorStop(0, "rgba(0,0,0,0)"); fy.addColorStop(yr(-200), "#000"); fy.addColorStop(yr(900), "#000"); fy.addColorStop(yr(1180), "rgba(0,0,0,0)"); fy.addColorStop(1, "rgba(0,0,0,0)");
+  c.fillStyle = fy; c.fillRect(0, 0, W, H);
+  return { canvas: cv, x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
+}
+
 // Moving details, drawn every frame in design coords (camera transform set).
 export function drawLive(c, t, room, state, agents, calm) {
   const L = room.L;
@@ -945,11 +1046,28 @@ function drawWeather(c, t, code, calm) {
         c.moveTo(x, y); c.lineTo(x - 2.4, y + 9);
       }
       c.stroke();
+      // Beads clinging to the pane, and now and then one runs down.
+      const r = mul(77);
+      for (let k = 0; k < 16; k++) {
+        const bx = WIN.u0 + 4 + r() * (w - 8), by = WIN.y0 + 4 + r() * (h - 8), br = 0.9 + r() * 1.6;
+        c.fillStyle = "rgba(190,215,255,.32)"; c.beginPath(); c.arc(bx, by, br, 0, 7); c.fill();
+        c.fillStyle = "rgba(255,255,255,.55)"; c.beginPath(); c.arc(bx - br * 0.35, by - br * 0.35, br * 0.35, 0, 7); c.fill();
+      }
+      if (!calm) for (let k = 0; k < 2; k++) {
+        const u = (t * 0.11 + k * 0.5) % 1, rx = WIN.u0 + w * (0.22 + k * 0.5), ry = WIN.y0 + u * (h + 10);
+        c.strokeStyle = "rgba(190,215,255,.22)"; c.lineWidth = 1.2; c.beginPath(); c.moveTo(rx, Math.max(WIN.y0, ry - 24)); c.lineTo(rx + Math.sin(ry * 0.08) * 1.5, ry); c.stroke();
+        c.fillStyle = "rgba(220,235,255,.6)"; c.beginPath(); c.arc(rx + Math.sin(ry * 0.08) * 1.5, ry, 1.9, 0, 7); c.fill();
+      }
       if (code === "storm" && !calm) { // no lightning flash under reduced motion
         const ph = (t * 0.23) % 1, f = ph < 0.05 ? 1 - ph / 0.05 : 0;
         if (f > 0) { c.fillStyle = `rgba(206,224,255,${0.38 * f})`; c.fillRect(WIN.u0, WIN.y0, w, h); }
       }
     } else if (code === "snow") {
+      // Frost creeping in from the corners of the pane.
+      for (const [fx, fy] of [[WIN.u0, WIN.y1], [WIN.u1, WIN.y1], [WIN.u0, WIN.y0]]) {
+        const g = c.createRadialGradient(fx, fy, 2, fx, fy, 34); g.addColorStop(0, "rgba(235,242,255,.45)"); g.addColorStop(1, "rgba(235,242,255,0)");
+        c.fillStyle = g; c.fillRect(fx - 34, fy - 34, 68, 68);
+      }
       c.fillStyle = "rgba(255,255,255,.85)";
       for (let k = 0; k < 24; k++) {
         const x = WIN.u0 + ((k * 41.7) % w) + Math.sin(t * 0.6 + k) * 5;

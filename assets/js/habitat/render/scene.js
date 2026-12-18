@@ -1,6 +1,6 @@
 // Scene: canvas sizing, camera, depth-sorted drawing of the baked room,
 // Trinity, dropped items and particles. Design space is 1600x900 (CONTRACT §1).
-import { bakeRoom, drawLive, drawTop, drawPropFx, repairSpot, ROOM_BOUNDS, P, AGENT_SPOTS } from "./room.js";
+import { bakeRoom, bakeBackdrop, drawLive, drawTop, drawPropFx, repairSpot, ROOM_BOUNDS, P, AGENT_SPOTS } from "./room.js";
 import { Animator, Facing, Spring, family } from "./animator.js";
 import { drawPlaceholder, drawFrame, drawBlend } from "./trinity.js";
 import { Particles } from "./particles.js";
@@ -82,6 +82,30 @@ export class Scene {
     this.room = bakeRoom({ scale: this.cam.zoom * this.dpr, tod, items, archive: arc, feed: fd, season: this.season, weather: this.weather });
     this.bakeMs = performance.now() - tb; this.bakes = (this.bakes || 0) + 1; // debug: motion().bake
     return true;
+  }
+  // The city behind the room: a low-res bake (keyed on the site theme too),
+  // composited once under the room's back layer so a frame costs no more
+  // than before. The layer grows to cover any view wider than the room.
+  setBackdrop() {
+    const theme = typeof document !== "undefined" && document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark";
+    const s = this.cam.zoom * (this.dpr || 1), room = this.room;
+    const key = this.roomKey + "|" + theme;
+    if (!room || key === this.bdKey) return;
+    this.bdKey = key;
+    if (!room.bare) room.bare = room.back; // the room alone, as baked
+    const bd = bakeBackdrop({ scale: s, tod: this.tod, theme, weather: this.weather });
+    const B = ROOM_BOUNDS, cy = (B.y0 + B.y1) / 2, vw = this.cam.vw, vh = this.cam.vh;
+    const x0 = Math.min(B.x0, 800 - vw / 2) - 4, x1 = Math.max(B.x1, 800 + vw / 2) + 4;
+    const y0 = Math.min(B.y0, cy - vh / 2) - 4, y1 = Math.max(B.y1, cy + vh / 2) + 4;
+    const X0 = Math.round(x0 * s), Y0 = Math.round(y0 * s);
+    const cv = typeof OffscreenCanvas !== "undefined" ? new OffscreenCanvas(1, 1) : document.createElement("canvas");
+    cv.width = Math.ceil((x1 - x0) * s); cv.height = Math.ceil((y1 - y0) * s);
+    const c = cv.getContext("2d");
+    c.imageSmoothingEnabled = true; if ("imageSmoothingQuality" in c) c.imageSmoothingQuality = "high";
+    c.drawImage(bd.canvas, bd.x * s - X0, bd.y * s - Y0, bd.w * s, bd.h * s);
+    const rb = room.bare;
+    c.drawImage(rb.canvas, Math.round(rb.x * s) - X0, Math.round(rb.y * s) - Y0);
+    room.back = { canvas: cv, x: X0 / s, y: Y0 / s, w: cv.width / s, h: cv.height / s };
   }
 
   // Sub-agents at the rig. They trickle in and out one at a time so the
@@ -236,6 +260,7 @@ export class Scene {
     c.clearRect(0, 0, this.cv.width, this.cv.height);
     if (!this.room) return;
     const blit = (img) => c.drawImage(img.canvas, Math.round(img.x * s) - ox, Math.round(img.y * s) - oy);
+    this.setBackdrop();
     blit(this.room.back);
     c.setTransform(s, 0, 0, s, -ox, -oy);
     this.updateAgents(dt, (live && live.agents) || 0);
