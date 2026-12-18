@@ -3,7 +3,7 @@
 import { readFlags, makeClock, h } from "./util/flags.js";
 import { sim } from "./util/sim.js";
 import { Scene } from "./render/scene.js";
-import { seasonOf } from "./render/room.js";
+import { seasonOf, fmtPostDate, POLAROID_PX } from "./render/room.js";
 import { loadAtlas } from "./render/loader.js";
 import { Director } from "./net/sync.js";
 import { Offline } from "./net/offline.js";
@@ -30,6 +30,29 @@ function parseArchive(s) {
   return out.length ? out : null;
 }
 
+// data-recent: the newest posts as JSON [{t, u, d, m, i}] (title, url, date,
+// mood, cover image), newest first. Null when missing or malformed.
+function parseRecent(s) {
+  try {
+    const a = JSON.parse(s || "null");
+    const ok = Array.isArray(a) ? a.filter((p) => p && typeof p.t === "string" && typeof p.u === "string" && /^\//.test(p.u)).slice(0, 4) : [];
+    return ok.length ? ok : null;
+  } catch (e) { return null; }
+}
+// A centre-cropped thumbnail for a polaroid, drawn small once so the room bake
+// never scales a full-size cover. Two steps down keeps it from aliasing.
+function polaroidThumb(img) {
+  const [tw, th] = POLAROID_PX, W = img.naturalWidth, H = img.naturalHeight, r = tw / th;
+  if (!W || !H) return null;
+  let sw = W, sh = W / r; if (sh > H) { sh = H; sw = H * r; }
+  const mid = document.createElement("canvas"); mid.width = tw * 4; mid.height = th * 4;
+  const m = mid.getContext("2d"); m.imageSmoothingQuality = "high";
+  m.drawImage(img, (W - sw) / 2, (H - sh) / 2, sw, sh, 0, 0, mid.width, mid.height);
+  const out = document.createElement("canvas"); out.width = tw; out.height = th;
+  const o = out.getContext("2d"); o.imageSmoothingQuality = "high"; o.drawImage(mid, 0, 0, tw, th);
+  return out;
+}
+
 // How many sub-agents are at the rig: her own work decides it, plus one when
 // the room is busy. None while she is asleep or on the dock charging.
 const AGENTS_BY_ACTIVITY = { code: 3, research_scan: 2, repair: 2, write_journal: 1, read_archive: 1 };
@@ -45,6 +68,7 @@ export async function mount(el, opts = {}) {
   const mode = opts.mode || el.dataset.mode || "embed";
   const base = opts.base || el.dataset.base || "/assets/";
   const archive = parseArchive(el.dataset.archive);
+  const recent = parseRecent(el.dataset.recent);
   const flags = readFlags();
   const clock = makeClock(flags);
   const mq = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)");
@@ -69,6 +93,27 @@ export async function mount(el, opts = {}) {
   // Item art shared by the tray buttons and the room (assets/habitat/icons, same ?v stamp as the page).
   const icons = base + "habitat/icons/", iconV = el.dataset.v ? "?v=" + el.dataset.v : "";
   const scene = new Scene(cv, { mode, reduced, icon: (name) => icons + name + ".webp" + iconV });
+  scene.setDiary(recent);
+  // A tap on the monitor or a polaroid shows the post as a link chip; tapping
+  // the chip opens it (a stray tap never navigates away).
+  const chip = h("a.habitat-chip", { href: "#", hidden: true });
+  stage.append(chip);
+  let chipT = 0;
+  const hideChip = () => { clearTimeout(chipT); chip.classList.remove("is-on"); chipT = setTimeout(() => { chip.hidden = true; }, 200); };
+  const showChip = (post, p) => {
+    clearTimeout(chipT);
+    chip.href = post.u; chip.replaceChildren(
+      h("span.habitat-chip__kicker", { text: fmtPostDate(post.d) || "journal" }),
+      h("span.habitat-chip__title", { text: post.t }),
+      h("span.habitat-chip__go", { "aria-hidden": "true", text: "\u2192" }));
+    chip.setAttribute("aria-label", `Read "${post.t}"`);
+    chip.hidden = false; chip.style.left = "0px"; chip.style.top = "0px";
+    const W = stage.clientWidth, H = stage.clientHeight, w = chip.offsetWidth, hh = chip.offsetHeight;
+    chip.style.left = Math.round(Math.max(8, Math.min(W - w - 8, p.x - w / 2))) + "px";
+    chip.style.top = Math.round(p.y + 16 + hh > H - 8 ? Math.max(8, p.y - hh - 16) : p.y + 16) + "px";
+    requestAnimationFrame(() => chip.classList.add("is-on"));
+    chipT = setTimeout(hideChip, 6000);
+  };
   scene.resize();
 
   loadAtlas(base, Math.min(2, window.devicePixelRatio || 1), () => { dirty = true; }, { reduced, spriteScale: () => scene.spriteScale() }).then((a) => {
@@ -185,6 +230,9 @@ export async function mount(el, opts = {}) {
     enabled, iso: sim.iso, gesture, give,
     floorTap: (p) => {
       if (scene.hitPet(p.x, p.y)) { scene.pet.boop(); sound.play("pop"); return; }
+      const post = scene.hitPost(p.x, p.y);
+      if (post) { showChip(post, p); sound.play("pop"); return; }
+      if (!chip.hidden) hideChip();
       const d = scene.toDesign(p.x, p.y); scene.parts.emit("spark", d.x, d.y);
     },
     petStart: () => { gesture("pet"); scene.fx("fx_heart_small"); },
@@ -248,9 +296,20 @@ export async function mount(el, opts = {}) {
       const warm = (name) => (window.requestIdleCallback || setTimeout)(() => scene.atlas && scene.atlas.need && scene.atlas.need(name));
       { scene.smoothArmed = true; smT.push(setTimeout(() => warm("trinity-smooth-core"), 1500), setTimeout(() => warm("trinity-smooth-ext"), 12000)); }
       extT = setTimeout(() => warm("trinity-ext"), 4000);
+      if (recent) smT.push(setTimeout(() => (window.requestIdleCallback || setTimeout)(loadPhotos), 2500));
     }
     dirty = false;
     if (running) raf = requestAnimationFrame(frame);
+  }
+  // Covers for the polaroids: once, after the room is up, never on Save-Data or 2G.
+  function loadPhotos() {
+    const cn = navigator.connection;
+    if (cn && (cn.saveData || /2g/.test(cn.effectiveType || ""))) return;
+    Promise.all(recent.map((p) => (typeof p.i === "string" && /^\/[^?#]*\.(jpe?g|png|webp|svg)$/i.test(p.i) ? new Promise((res) => {
+      const im = new Image(); im.decoding = "async";
+      im.onload = () => { try { res(polaroidThumb(im)); } catch (e) { res(null); } };
+      im.onerror = () => res(null); im.src = p.i;
+    }) : null))).then((ph) => { if (ph.some(Boolean)) { scene.setPhotos(ph); dirty = true; } });
   }
   const kick = () => { if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); } };
   const setRunning = () => {
@@ -278,6 +337,9 @@ export async function mount(el, opts = {}) {
     // Animation smoothing introspection (specs): smooth sequence in use, blend weight drawn last frame, playback rate.
     motion: () => ({ key: scene.actor.anim, smooth: scene.anim.useSmooth, blend: scene.lastBlend || 0, trans: !!scene.lastTrans, rate: scene.rate, src: director._src, dpr: scene.dpr, degraded: scene.degraded, slow: scene.slow, phase: scene.anim.phase, total: scene.anim.total, pages: Object.keys(scene.pages), cam: { x: scene.cam.x, y: scene.cam.y, zoom: scene.cam.zoom }, parts: scene.parts.live.length, reduced, bake: { ms: +(scene.bakeMs || 0).toFixed(1), n: scene.bakes || 0 } }),
     // The pet drone: tile position, hop height, how asleep, and its viewport px.
+    // Viewport centres of the monitor and each polaroid, with the post they open.
+    diary: () => { const r = cv.getBoundingClientRect(); return (scene.spots || []).map((sp) => { const q = sp.poly.map(([x, y]) => scene.toCss(x, y)); return { u: sp.post.u, x: r.left + q.reduce((a, v) => a + v.x, 0) / q.length, y: r.top + q.reduce((a, v) => a + v.y, 0) / q.length }; }); },
+    photos: () => (scene.photos || []).filter(Boolean).length,
     pet: () => { const pt = scene.pet, c = pt.center(), p = scene.toCss(c.x, c.y), r = cv.getBoundingClientRect(); return { i: pt.i, j: pt.j, hop: pt.hop, asleep: pt.asleep, x: r.left + p.x, y: r.top + p.y }; },
     // Viewport px of Trinity's body centre (for pointer-driven tests).
     screen: () => { const p = scene.toCss(scene.actor.x, scene.actor.y - 45), r = cv.getBoundingClientRect(); return { x: r.left + p.x, y: r.top + p.y }; },
@@ -290,7 +352,7 @@ export async function mount(el, opts = {}) {
       clearInterval(retryT); clearTimeout(fallbackT); clearTimeout(closeT); clearTimeout(extT); smT.forEach(clearTimeout);
       document.removeEventListener("visibilitychange", onVis);
       if (socket) socket.destroy(); stopOffline();
-      cv.remove(); hud.el.remove(); bubbles.el.remove();
+      cv.remove(); hud.el.remove(); bubbles.el.remove(); chip.remove(); clearTimeout(chipT);
     },
   };
 }

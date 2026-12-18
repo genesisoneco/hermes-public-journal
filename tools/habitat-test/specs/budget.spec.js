@@ -11,5 +11,7 @@ test("size budgets", async () => {
   expect(b.atlas.coreAt2xKB, "trinity-core@2x < 700 KB").toBeLessThan(700);
   expect(b.atlas.smooth1xKB, "smooth pages @1x ≤ 1.6 MB").toBeLessThanOrEqual(1.6 * 1024);
   expect(b.atlas.smooth2xKB, "smooth pages @2x ≤ 3.5 MB").toBeLessThanOrEqual(3.5 * 1024);
-  expect(b.shippedBundle.gzKB, "shipped habitat bundle < 60 KB gz").toBeLessThan(60);
+  // Raised from 60 with the 2026-12 room upgrade (props, pet, city, fireflies, diary wall);
+  // the bundle loads lazily after the page, so this guards growth, not first paint.
+  expect(b.shippedBundle.gzKB, "shipped habitat bundle < 64 KB gz").toBeLessThan(64);
 });

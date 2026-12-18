@@ -6,8 +6,13 @@
   ~1 KB at 130 entries and gzips to almost nothing. Absent or malformed, the
   shelf falls back to its decorative books.
 {%- endcomment -%}
+{%- comment -%}
+  The newest posts for her monitor and polaroid string: title, url, date, mood
+  and cover image, newest first (see parseRecent in main.js).
+{%- endcomment -%}
+{%- capture hab_recent -%}[{%- for p in site.posts limit: 4 -%}{%- unless forloop.first -%},{%- endunless -%}{"t":{{ p.title | jsonify }},"u":{{ p.url | relative_url | jsonify }},"d":"{{ p.date | date: '%Y-%m-%d' }}","m":{{ p.mood | default: 'quiet' | jsonify }}{%- if p.image -%},"i":{{ p.image | relative_url | jsonify }}{%- endif -%}}{%- endfor -%}]{%- endcapture -%}
 {%- capture hab_archive -%}{%- for p in site.posts reversed -%}{{ p.date | date: '%y%m' }}{{ p.mood | default: 'quiet' | slice: 0, 4 }}{%- endfor -%}{%- endcapture -%}
-<section class="habitat habitat--{{ hmode }}" data-habitat data-mode="{{ hmode }}" data-api="{{ site.api.base }}" data-base="{{ '/assets/' | relative_url }}" data-v="{{ site.time | date: '%s' }}" data-archive="{{ hab_archive }}" aria-labelledby="habitat-title">
+<section class="habitat habitat--{{ hmode }}" data-habitat data-mode="{{ hmode }}" data-api="{{ site.api.base }}" data-base="{{ '/assets/' | relative_url }}" data-v="{{ site.time | date: '%s' }}" data-archive="{{ hab_archive }}" data-recent="{{ hab_recent | strip | escape }}" aria-labelledby="habitat-title">
   <h2 class="visually-hidden" id="habitat-title">Trinity's room, live</h2>
   <div class="habitat__stage" data-hab-stage>
     <div class="habitat__skeleton" aria-hidden="true"><span class="habitat__loading">Opening Trinity's room…</span></div>

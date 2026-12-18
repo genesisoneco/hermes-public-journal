@@ -28,7 +28,12 @@ export function bindInput(cv, scene, api) {
   });
   cv.addEventListener("pointermove", (e) => {
     const p = pt(e);
-    if (!down) { cv.classList.toggle("is-over", api.enabled() && scene.hitTrinity(p.x, p.y)); return; }
+    if (!down) {
+      const over = api.enabled() && scene.hitTrinity(p.x, p.y);
+      cv.classList.toggle("is-over", over);
+      cv.classList.toggle("is-link", !over && api.enabled() && !!scene.hitPost(p.x, p.y));
+      return;
+    }
     if (e.pointerId !== down.id) return;
     const moved = Math.hypot(p.x - down.x, p.y - down.y);
     if (down.mode === "press" && moved > 9) { clearTimeout(down.lp); down.mode = "lift"; api.lift(liftPos(p)); }

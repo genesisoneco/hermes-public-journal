@@ -206,6 +206,9 @@ The timing is uniform. `len(s.f) = len(f) × m` and `s.fps = fps × m`, so one c
 
 - `habitat-boot.js` calls `import(base + 'js/habitat/main.js')` and then `mount(el, {mode, api, base})`.
 - `main.js` exports `mount(el, opts) → { destroy() }`.
+- **Journal data from Jekyll** (both optional; the room falls back to decorative books and code screens):
+  - `data-archive`: fixed 8-char records, `YYMM` plus the first four letters of the mood, oldest first. One shelf spine per entry.
+  - `data-recent`: JSON `[{t, u, d, m, i}]` (title, site-relative url, `YYYY-MM-DD`, mood, cover image), newest first, at most 4. The newest is drawn on her monitor; all are polaroids above the rig. A tap on either shows a link chip that opens the post. Covers load once, after the room is ready, and never with Save-Data or on 2G.
 - **Prebuilt bundle.** `habitat-boot.js` imports `js/habitat.bundle.js`, an esbuild bundle of `main.js` built with `tools/habitat-build`. It falls back to `js/habitat/main.js` with `?habitat=dev`, or if the bundle fails to load. After any change under `assets/js/habitat/**`, run `npm run build` in `tools/habitat-build` and commit the result. CI (`.github/workflows/habitat-bundle.yml`) fails if the committed bundle is stale. The Worker keeps importing `sim/` from source.
 
 **Debug and test hooks:**

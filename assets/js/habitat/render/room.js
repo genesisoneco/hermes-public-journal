@@ -133,7 +133,7 @@ function isoEllipse(c, i, j, z, r) { const [x, y] = P(i, j, z); c.beginPath(); c
 
 // --- the layers --------------------------------------------------------------
 // ctx `c` is already transformed to design coords. G = emissive list.
-function drawBack(c, tod, items, G, archive, feed, season, weather) {
+function drawBack(c, tod, items, G, archive, feed, season, weather, recent, photos) {
   const L = TOD[tod] || TOD.afternoon;
   // glow(fn, w): draw an emissive bit now, re-light it after the tint, and bloom it at weight w.
   const glow = (fn, w = 1) => { fn(c); G.push([c.getTransform(), fn, w, occMark()]); };
@@ -240,7 +240,8 @@ function drawBack(c, tod, items, G, archive, feed, season, weather) {
   if (has("trophy_shelf")) drawTrophies(c, glow);
   if (has("globe")) drawGlobe(c, glow);
   drawRig(c, glow, feed);
-  drawDesk(c, glow, has, LAMP_TOD.has(tod));
+  drawDesk(c, glow, has, LAMP_TOD.has(tod), recent);
+  drawPolaroids(c, glow, recent, photos);
   drawPlants(c, glow, has, GROW_TOD.has(tod));
   if (has("kettle")) drawKettle(c, glow);
 
@@ -568,23 +569,25 @@ function drawAgents(c, t, agents) {
   }
 }
 
-function drawDesk(c, glow, has, lampOn) {
-  const H = 74;
-  // Monitor on the wall side.
-  plane(c, "j", 0.28, (c) => {
-    const u0 = 2.45 * K, u1 = 4.35 * K;
+function drawDesk(c, glow, has, lampOn, recent) {
+  const H = 74, post = recent && recent[0];
+  // Holo panels hug the wall, so the monitor (further out) is drawn over them.
+  if (has("holo_screen")) plane(c, "j", 0.06, (c) => {
+    glow((c) => { c.fillStyle = "rgba(93,208,217,.22)"; c.strokeStyle = "rgba(143,233,240,.9)"; c.lineWidth = 1.5;
+      for (const [u, w] of [[2.1, 0.7], [4.6, 0.7]]) { rrect(c, u * K, -H - 150, w * K, 58, 4); c.fill(); c.stroke(); c.fillStyle = "rgba(143,233,240,.7)"; for (let k = 0; k < 4; k++) c.fillRect(u * K + 6, -H - 138 + k * 11, 20 + k * 5, 2); c.fillStyle = "rgba(93,208,217,.22)"; } });
+  });
+  // Monitor on the wall side: her journal open on today's entry (code when there is none).
+  plane(c, "j", MON.at, (c) => {
+    const u0 = MON.u0, u1 = MON.u1;
     c.fillStyle = "#140c26"; c.fillRect((u0 + u1) / 2 - 5, -H - 26, 10, 26);
     c.fillStyle = "#0e0a1e"; rrect(c, u0, -H - 132, u1 - u0, 104, 8); c.fill();
     glow((c) => {
       const g = c.createLinearGradient(u0, -H - 128, u1, -H - 30); g.addColorStop(0, "#27406e"); g.addColorStop(1, "#4b2a78"); c.fillStyle = g; rrect(c, u0 + 6, -H - 126, u1 - u0 - 12, 92, 5); c.fill();
+      if (post) return drawJournalScreen(c, u0 + 6, -H - 126, u1 - u0 - 12, 92, post);
       const r = mul(5), cols = ["#8fe9f0", "#ff9fd2", "#c7a6ff", "#f5d489"];
       for (let k = 0; k < 9; k++) { c.fillStyle = cols[k % 4]; c.globalAlpha = 0.75; c.fillRect(u0 + 16 + (k % 3 === 0 ? 0 : 10), -H - 114 + k * 9, 20 + r() * 60, 3); }
       c.globalAlpha = 1;
     });
-  });
-  if (has("holo_screen")) plane(c, "j", 0.06, (c) => {
-    glow((c) => { c.fillStyle = "rgba(93,208,217,.22)"; c.strokeStyle = "rgba(143,233,240,.9)"; c.lineWidth = 1.5;
-      for (const [u, w] of [[2.1, 0.7], [4.6, 0.7]]) { rrect(c, u * K, -H - 150, w * K, 58, 4); c.fill(); c.stroke(); c.fillStyle = "rgba(143,233,240,.7)"; for (let k = 0; k < 4; k++) c.fillRect(u * K + 6, -H - 138 + k * 11, 20 + k * 5, 2); c.fillStyle = "rgba(93,208,217,.22)"; } });
   });
   // Desk body.
   box(c, 2, 0, 5, 1, 0, H, "#6a4a9c", "#3d2966", "#2e1f4f", "rgba(255,190,225,.35)");
@@ -608,6 +611,105 @@ function drawDesk(c, glow, has, lampOn) {
     if (lampOn) glow((c) => { c.save(); c.globalCompositeOperation = "lighter"; const g = c.createRadialGradient(x - 24, y - 50, 2, x - 30, y - 6, 64); g.addColorStop(0, "rgba(255,206,140,.3)"); g.addColorStop(0.45, "rgba(255,196,130,.14)"); g.addColorStop(1, "rgba(255,190,120,0)"); c.fillStyle = g; c.beginPath(); c.moveTo(x - 30, y - 56); c.lineTo(x - 70, y + 10); c.lineTo(x + 10, y + 10); c.closePath(); c.fill(); c.restore(); c.fillStyle = "#fff0c8"; c.beginPath(); c.arc(x - 24, y - 52, 5, 0, 7); c.fill(); });
     else { c.fillStyle = "#6b4d99"; c.beginPath(); c.arc(x - 24, y - 52, 5, 0, 7); c.fill(); }
   }
+}
+
+// --- diary tie-ins ----------------------------------------------------------
+// The newest posts (data-recent from Jekyll: {t, u, d, m, i}) on the monitor and
+// on a string of polaroids above the rig. Their wall rects are exported so the
+// scene can hit-test a tap on them.
+const MON = { at: 0.28, u0: 2.45 * K, u1: 4.35 * K, y0: -74 - 126, y1: -74 - 34 };
+const POLA = { at: 0.05, us: [6.78, 7.46, 8.14, 8.82], w: 30, h: 35, top: -229, pw: 24, ph: 22 };
+export const POLAROID_PX = [96, 88]; // photo thumbnail size main.js prepares (pw:ph)
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+export const fmtPostDate = (d) => { const m = /^(\d{4})-(\d\d)-(\d\d)/.exec(d || ""); return m ? `${MONTHS[+m[2] - 1]} ${+m[3]}` : ""; };
+
+function planePt(axis, at, u, y) {
+  if (axis === "i") { const [x, y0] = P(at, 0); return [x - (TW / K) * u, y0 + (TH / K) * u + y]; }
+  const [x, y0] = P(0, at); return [x + (TW / K) * u, y0 + (TH / K) * u + y];
+}
+// [{post, poly}] in design px: the monitor (newest post), then one per polaroid.
+export function diarySpots(recent) {
+  if (!recent || !recent.length) return [];
+  const quad = (axis, at, u0, u1, y0, y1) => [planePt(axis, at, u0, y0), planePt(axis, at, u1, y0), planePt(axis, at, u1, y1), planePt(axis, at, u0, y1)];
+  const out = [{ post: recent[0], poly: quad("j", MON.at, MON.u0, MON.u1, MON.y0 - 6, MON.y1 + 4) }];
+  recent.slice(0, POLA.us.length).forEach((post, k) => {
+    const u = POLA.us[k] * K;
+    out.push({ post, poly: quad("i", POLA.at, u - POLA.w / 2 - 3, u + POLA.w / 2 + 3, POLA.top - 5, POLA.top + POLA.h + 4) });
+  });
+  return out;
+}
+
+// Wrap to at most `max` lines; the last one is clipped with an ellipsis.
+function wrapLines(c, s, maxW, max) {
+  const words = String(s).trim().split(/\s+/), out = [];
+  let cur = "";
+  for (let k = 0; k < words.length; k++) {
+    const t = cur ? cur + " " + words[k] : words[k];
+    if (!cur || c.measureText(t).width <= maxW) { cur = t; continue; }
+    if (out.length === max - 1) { cur = [cur, ...words.slice(k)].join(" "); break; }
+    out.push(cur); cur = words[k];
+  }
+  if (cur) out.push(cur);
+  return out.slice(0, max).map((l) => clipText(c, l, maxW));
+}
+
+function drawJournalScreen(c, x, y, w, h, post) {
+  c.save(); rrect(c, x, y, w, h, 5); c.clip();
+  // Title bar: three dots and the date.
+  c.fillStyle = "rgba(10,6,24,.35)"; c.fillRect(x, y, w, 12);
+  ["#ff8fc8", "#f5d489", "#7ee0a8"].forEach((col, k) => { c.fillStyle = col; c.beginPath(); c.arc(x + 7 + k * 6, y + 6, 1.8, 0, 7); c.fill(); });
+  c.font = "600 6px ui-monospace, 'Cascadia Mono', monospace"; c.textBaseline = "middle"; c.fillStyle = "#c7a6ff";
+  const head = "journal \u00b7 " + fmtPostDate(post.d); c.fillText(head, x + w - 5 - c.measureText(head).width, y + 6.5);
+  // The title, then faint body lines.
+  c.font = "700 10.5px system-ui, -apple-system, 'Segoe UI', sans-serif"; c.textBaseline = "top"; c.fillStyle = "#fff3cf";
+  const lines = wrapLines(c, post.t, w - 14, 3);
+  lines.forEach((l, k) => c.fillText(l, x + 7, y + 17 + k * 12));
+  const mood = MOOD_COL[String(post.m || "").slice(0, 4)] || MOOD_FALLBACK;
+  c.fillStyle = mood; c.fillRect(x + 7, y + 20 + lines.length * 12, 18, 2);
+  const r = mul(13); c.fillStyle = "rgba(199,166,255,.42)";
+  for (let ly = y + 28 + lines.length * 12; ly < y + h - 8; ly += 6) c.fillRect(x + 7, ly, (w - 14) * (0.55 + r() * 0.45), 2);
+  c.restore();
+}
+
+// A string of fairy lights with the newest posts clipped to it, above the rig.
+function drawPolaroids(c, glow, recent, photos) {
+  if (!recent || !recent.length) return;
+  const n = Math.min(recent.length, POLA.us.length), ua = (POLA.us[0] - 0.42) * K, ub = (POLA.us[n - 1] + 0.42) * K, sag = 7;
+  const yAt = (u) => { const t = (u - ua) / (ub - ua); return POLA.top - 3 + 4 * sag * t * (1 - t); };
+  plane(c, "i", POLA.at, (c) => {
+    c.strokeStyle = "rgba(255,214,240,.5)"; c.lineWidth = 1;
+    c.beginPath(); c.moveTo(ua, POLA.top - 3); c.quadraticCurveTo((ua + ub) / 2, POLA.top - 3 + 2 * sag, ub, POLA.top - 3); c.stroke();
+    c.fillStyle = "#6b4d99"; for (const u of [ua, ub]) { c.beginPath(); c.arc(u, POLA.top - 3, 2, 0, 7); c.fill(); }
+    const r = mul(31);
+    for (let k = 0; k < n; k++) {
+      const u = POLA.us[k] * K, post = recent[k], img = photos && photos[k];
+      const tilt = (r() - 0.5) * 0.16, yt = yAt(u) + 1;
+      c.save(); c.translate(u, yt); c.scale(-1, 1); c.rotate(tilt); // un-mirror: this wall's u runs right-to-left
+      c.fillStyle = "rgba(6,2,16,.35)"; rrect(c, -POLA.w / 2 + 2, 3, POLA.w, POLA.h, 1.5); c.fill();
+      c.fillStyle = "#f3ecfb"; rrect(c, -POLA.w / 2, 0, POLA.w, POLA.h, 1.5); c.fill();
+      const px = -POLA.pw / 2, py = 3;
+      if (img) c.drawImage(img, px, py, POLA.pw, POLA.ph);
+      else { // a print in the post's mood colour until (or unless) the photo loads
+        const col = MOOD_COL[String(post.m || "").slice(0, 4)] || MOOD_FALLBACK;
+        const g = c.createLinearGradient(0, py, 0, py + POLA.ph); g.addColorStop(0, col); g.addColorStop(1, "#2a1c4d");
+        c.fillStyle = g; c.fillRect(px, py, POLA.pw, POLA.ph);
+        c.fillStyle = "rgba(255,255,255,.35)"; c.beginPath(); c.arc(px + 6 + r() * 12, py + 6 + r() * 5, 2.5, 0, 7); c.fill();
+      }
+      c.fillStyle = "rgba(10,6,24,.12)"; c.fillRect(px, py, POLA.pw, 1);
+      c.strokeStyle = "rgba(124,106,166,.6)"; c.lineWidth = 0.8; c.beginPath(); // the date, in her hand
+      c.moveTo(px + 2, py + POLA.ph + 6); for (let q = 0; q < 6; q++) c.lineTo(px + 4 + q * 2.6, py + POLA.ph + 5 + (q % 2 ? -1.4 : 1)); c.stroke();
+      c.fillStyle = k === 0 ? "#ff8fc8" : "#c98a5a"; c.fillRect(-2.5, -3.5, 5, 6);
+      c.restore();
+    }
+  });
+  // Warm bulbs along the string, between the prints.
+  glow((c) => plane(c, "i", POLA.at, (c) => {
+    const cols = ["#ffd27a", "#ff9fd2", "#8fe9f0"];
+    for (let q = 0; q <= n * 2; q++) {
+      const u = ua + (ub - ua) * (q / (n * 2)); if (q % 2) continue;
+      c.fillStyle = cols[(q / 2) % 3]; c.beginPath(); c.arc(u, yAt(u) + 2.5, 1.8, 0, 7); c.fill();
+    }
+  }), 0.6);
 }
 
 function drawPlants(c, glow, has, growOn) {
@@ -819,10 +921,10 @@ function bake(scale, rect, draw, L, post) {
   return { canvas: cv, x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
 }
 
-export function bakeRoom({ scale, tod, items, archive, feed, season, weather }) {
+export function bakeRoom({ scale, tod, items, archive, feed, season, weather, recent, photos }) {
   const L = TOD[tod] || TOD.afternoon;
   const b = ROOM_BOUNDS;
-  const back = bake(scale, [b.x0, b.y0, b.x1, b.y1], (c, G) => drawBack(c, tod, items, G, archive, feed, season, weather), L,
+  const back = bake(scale, [b.x0, b.y0, b.x1, b.y1], (c, G) => drawBack(c, tod, items, G, archive, feed, season, weather, recent, photos), L,
     (c) => drawLights(c, tod, L, items));
   const props = [];
   for (const key in SPRITE_PROPS) {

@@ -1,6 +1,6 @@
 // Scene: canvas sizing, camera, depth-sorted drawing of the baked room,
 // Trinity, dropped items and particles. Design space is 1600x900 (CONTRACT §1).
-import { bakeRoom, bakeBackdrop, drawLive, drawTop, drawPropFx, repairSpot, ROOM_BOUNDS, P, AGENT_SPOTS } from "./room.js";
+import { bakeRoom, bakeBackdrop, drawLive, drawTop, drawPropFx, repairSpot, diarySpots, ROOM_BOUNDS, P, AGENT_SPOTS } from "./room.js";
 import { Animator, Facing, Spring, family } from "./animator.js";
 import { drawPlaceholder, drawFrame, drawBlend } from "./trinity.js";
 import { Particles } from "./particles.js";
@@ -78,11 +78,12 @@ export class Scene {
     // The feed only turns over once a day, so it belongs in the bake key
     // rather than being redrawn every frame.
     const fkey = fd ? fd.length + ":" + (fd[0] || "").slice(0, 24) : "0";
-    const key = tod + "|" + items.join(",") + "|" + (arc ? arc.length : 0) + "|" + fkey + "|" + (this.season || "-") + "|" + (this.weather || "-") + "|" + this.cam.zoom.toFixed(4) + "|" + this.dpr;
+    const dkey = (this.recent ? this.recent.length : 0) + ":" + (this.photos ? this.photos.filter(Boolean).length : 0);
+    const key = tod + "|" + items.join(",") + "|" + (arc ? arc.length : 0) + "|" + fkey + "|" + dkey + "|" + (this.season || "-") + "|" + (this.weather || "-") + "|" + this.cam.zoom.toFixed(4) + "|" + this.dpr;
     if (key === this.roomKey) return false;
     this.roomKey = key;
     const tb = performance.now();
-    this.room = bakeRoom({ scale: this.cam.zoom * this.dpr, tod, items, archive: arc, feed: fd, season: this.season, weather: this.weather });
+    this.room = bakeRoom({ scale: this.cam.zoom * this.dpr, tod, items, archive: arc, feed: fd, season: this.season, weather: this.weather, recent: this.recent, photos: this.photos });
     this.bakeMs = performance.now() - tb; this.bakes = (this.bakes || 0) + 1; // debug: motion().bake
     return true;
   }
@@ -383,6 +384,15 @@ export class Scene {
     c.restore();
   }
 
+  // The newest posts on the monitor and the polaroid string (see room.diarySpots).
+  setDiary(recent) { this.recent = recent && recent.length ? recent : null; this.spots = diarySpots(this.recent); }
+  setPhotos(photos) { this.photos = photos; } // thumbnails, by index into recent; the next setRoom re-bakes once
+  hitPost(cx, cy) {
+    if (!this.spots || !this.spots.length) return null;
+    const d = this.toDesign(cx, cy);
+    for (const sp of this.spots) if (inPoly(d.x, d.y, sp.poly)) return sp.post;
+    return null;
+  }
   hitPet(cx, cy) {
     const d = this.toDesign(cx, cy), p = this.pet.center(), r = Math.max(20, 22 / this.cam.zoom);
     return Math.hypot(d.x - p.x, d.y - p.y) <= r;
@@ -427,4 +437,13 @@ export function drawItemShape(c, item, t) {
     c.restore(); c.fillStyle = "rgba(255,255,255,.75)"; c.beginPath(); c.ellipse(-4, -16, 3, 2, -0.6, 0, 7); c.fill();
     c.strokeStyle = "rgba(120,20,70,.35)"; c.lineWidth = 1; c.beginPath(); c.arc(0, -11, 11, 0, 7); c.stroke();
   }
+}
+
+function inPoly(x, y, pts) {
+  let inside = false;
+  for (let a = 0, b = pts.length - 1; a < pts.length; b = a++) {
+    const [xa, ya] = pts[a], [xb, yb] = pts[b];
+    if ((ya > y) !== (yb > y) && x < ((xb - xa) * (y - ya)) / (yb - ya) + xa) inside = !inside;
+  }
+  return inside;
 }
