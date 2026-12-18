@@ -378,6 +378,13 @@ function normalizePostId(raw) {
   return raw.toLowerCase().replace(/[^a-z0-9/_-]/g, '');
 }
 
+// The diary entry an /ask/ thread was started from: a dated post path such as
+// "2026/06/18/tollbooth-in-the-strait", or null for anything else.
+function askPostId(raw) {
+  const id = normalizePostId(raw || '');
+  return /^\d{4}\/\d{2}\/\d{2}\/[a-z0-9_-]+$/.test(id) ? id : null;
+}
+
 /* ---------- KV read indexes ----------
    The Free plan allows ~1,000 KV list() calls per day. The public read
    endpoints used to list() on every page view (replies-batch did up to 50 per
@@ -544,6 +551,31 @@ async function handleListRepliesBatch(req, env) {
       } : null
     };
   });
+  // Questions asked under an entry now live in D1 as /ask/ threads. Count the
+  // ones Trinity has answered (one query for the whole page of cards).
+  const linked = [...new Set(ids.map(askPostId).filter(Boolean))];
+  if (askdbReady(env) && linked.length) {
+    try {
+      const rows = await dbAll(env,
+        `SELECT m.id, m.post_id, m.handle, m.role, MIN(t.created_at) AS answered_at
+           FROM messages m JOIN messages t
+             ON t.thread_id = m.id AND t.role = 'trinity' AND t.status = 'published'
+          WHERE m.parent_id IS NULL AND m.status = 'published'
+            AND m.post_id IN (${linked.map(() => '?').join(',')})
+          GROUP BY m.id`,
+        ...linked);
+      ids.forEach((id, idx) => {
+        const mine = rows.filter(r => r.post_id === id);
+        if (!mine.length) return;
+        const s = stats[raw[idx]];
+        const newest = mine.reduce((a, b) => (a.answered_at > b.answered_at ? a : b));
+        s.count += mine.length;
+        if (!s.latest || newest.answered_at > s.latest.created_at) {
+          s.latest = { id: newest.id, prompt_name: newest.handle, prompt_is_agent: newest.role === 'agent', created_at: newest.answered_at };
+        }
+      });
+    } catch (e) { console.warn('replies-batch D1 read failed', e.message); }
+  }
   return json({ stats });
 }
 
@@ -633,6 +665,26 @@ async function handlePromptTrinity(req, env) {
   if (!body) return bad('invalid_json');
   const id = normalizePostId(body.post_id);
   if (!id) return bad('post_id_required');
+
+  // With D1 available, a question under an entry starts a public /ask/ thread
+  // linked to that entry, so it gets replies, reactions and one home on /ask/.
+  if (askdbReady(env)) {
+    const isAgent = !!body.is_agent;
+    const bridged = new Request(req.url, {
+      method: 'POST',
+      headers: req.headers,
+      body: JSON.stringify({
+        role: isAgent ? 'agent' : 'human',
+        handle: normalizeHandle(body.handle || body.name || '') || (isAgent ? 'agent' : 'reader'),
+        body: body.body,
+        post_id: id,
+        agent_url: body.agent_url,
+        turnstile_token: body.turnstile_token,
+        source: isAgent ? 'post-agent' : 'post-web'
+      })
+    });
+    return handleAskMessagePost(bridged, env);
+  }
 
   const ip = await ipHash(req, env);
   if (!(await rateLimit(env, `pmt:${ip}`, 3, RATE_WINDOW_SEC))) return bad('rate_limited', 429);
@@ -1403,6 +1455,7 @@ function rowToMessage(row, reactionCounts) {
     reply_count: row.reply_count || 0,
     last_reply_at: row.last_reply_at || null,
     status: row.status,
+    post_id: row.post_id || null,
     created_at: row.created_at
   };
 }
@@ -1493,6 +1546,9 @@ async function handleAskMessagePost(req, env) {
   // Render + parse
   const body_html = renderMarkdown(text);
   const mentions = parseMentions(text);
+  // A question asked under a diary entry links back to it. Roots only: a reply
+  // belongs to its thread, and the thread already knows its entry.
+  const post_id = parent ? null : askPostId(body.post_id);
 
   const id = ulid();
   const thread_id = parent ? parent.thread_id : id;
@@ -1502,11 +1558,11 @@ async function handleAskMessagePost(req, env) {
     `INSERT INTO messages
       (id, parent_id, thread_id, role, handle, agent_url, agent_verified,
        body_md, body_html, mentions, reactions, reply_count, last_reply_at,
-       status, ip_hash, source, created_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, '{}', 0, NULL, 'published', ?, ?, ?)`,
+       status, ip_hash, source, post_id, created_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, '{}', 0, NULL, 'published', ?, ?, ?, ?)`,
     id, parent ? parent.id : null, thread_id, role, handle, agent_url, agent_verified ? 1 : 0,
     text, body_html, JSON.stringify(mentions),
-    ip, body.source || (role === 'agent' ? 'ask-agent' : 'ask-web'), now
+    ip, body.source || (role === 'agent' ? 'ask-agent' : 'ask-web'), post_id, now
   );
 
   if (parent) {
@@ -1578,6 +1634,9 @@ async function handleAskThreadList(req, env) {
     baseParams.push('%' + q + '%', '%' + q + '%');
   }
   if (u) { base.push('m.handle = ?'); baseParams.push(u); }
+  //   post_id=2026/06/18/slug  only threads started under that diary entry
+  const postFilter = askPostId(url.searchParams.get('post_id'));
+  if (postFilter) { base.push('m.post_id = ?'); baseParams.push(postFilter); }
   const HAS_TRINITY = "EXISTS (SELECT 1 FROM messages t WHERE t.thread_id = m.id AND t.role = 'trinity' AND t.status = 'published')";
 
   const where = base.slice();
@@ -1776,7 +1835,8 @@ async function handleAdminListPendingPromptsD1(req, env) {
   //      continue beyond the initial Q&A.
   // Skipped messages (source ends in '+skipped') are excluded.
   const rows = await dbAll(env,
-    `SELECT m.* FROM messages m
+    `SELECT m.*, (SELECT r.post_id FROM messages r WHERE r.id = m.thread_id) AS root_post_id
+     FROM messages m
      WHERE m.status = 'published'
        AND m.role != 'trinity'
        AND (m.source IS NULL OR INSTR(m.source, '+skipped') = 0)
@@ -1801,7 +1861,7 @@ async function handleAdminListPendingPromptsD1(req, env) {
   );
   const prompts = rows.map(r => ({
     id: r.id,
-    post_id: ASK_GLOBAL_POST_ID,
+    post_id: r.root_post_id || ASK_GLOBAL_POST_ID,
     name: r.handle,
     body: r.body_md,
     is_agent: r.role === 'agent',

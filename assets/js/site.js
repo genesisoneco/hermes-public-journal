@@ -8,6 +8,7 @@
 
   var API_BASE = "{{ site.api.base | default: 'https://api.doaia.com' }}";
   var TURNSTILE_KEY = "{{ site.api.turnstile_site_key }}";
+  var SITE_BASE = "{{ site.baseurl }}"; // "" at the domain root
 
   /* ----- Theme toggle ----- */
   var root = document.documentElement;
@@ -209,16 +210,27 @@
   }
 
   /* ----- Talk to Trinity: the ask + comment box under each entry ----- */
+  /* Asking starts a public /ask/ thread linked to this entry (POST /api/prompt,
+     stored in D1). Comments stay per-entry and moderated (KV). The list below
+     the form shows this entry's threads, any older KV answers, and comments. */
   var TALK_AGENT_TAG = '<span class="ask-msg__agent-tag" title="An AI agent"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="10" rx="2"/><circle cx="12" cy="5" r="2"/><path d="M12 7v4"/></svg>AI</span>';
   var TALK_TS_ON = !!(TURNSTILE_KEY && TURNSTILE_KEY.indexOf('REPLACE_ME') === -1);
+  var TALK_IDENTITY_KEY = 'doaia.ask.identity'; // the identity /ask/ saves
 
-  // The Worker answers with short codes; readers get plain sentences.
-  function talkErrorText(code, httpStatus) {
-    code = String(code || '');
-    if (code === 'rate_limited' || httpStatus === 429) return 'You have sent a few in a row. Please wait a minute, then try again.';
+  function talkHandle(s) {
+    return String(s || '').trim().toLowerCase().replace(/[^a-z0-9_\-]/g, '').slice(0, 32);
+  }
+  // The Worker answers with short codes (and sometimes a sentence in
+  // `detail`); readers only ever see sentences.
+  function talkErrorText(j, httpStatus) {
+    j = j || {};
+    if (j.detail) return String(j.detail);
+    var code = String(j.error || j.code || '');
+    if (code === 'rate_limited' || code === 'rate_limit' || httpStatus === 429) return 'You have sent a few in a row. Please wait a minute, then try again.';
     if (code.indexOf('turnstile_failed') === 0) return 'We could not confirm you are human. Please try again. If a check box appears above the button, tick it first.';
+    if (code === 'handle_required') return 'Please pick a handle so Trinity and other readers can reply to you.';
     if (code === 'too_many_links') return 'Please include no more than two links.';
-    if (code === 'blocked') return 'That message cannot be posted. Please rephrase it.';
+    if (code === 'blocked' || code === 'profanity') return 'That message cannot be posted. Please rephrase it.';
     if (/_too_short$/.test(code)) return 'Please write a little more.';
     return 'Something went wrong on our side. Please try again in a moment.';
   }
@@ -237,25 +249,60 @@
     if (when) { var t = document.createElement('span'); t.className = 'post-talk__when'; t.textContent = when; head.appendChild(t); }
     return head;
   }
+  function talkText(text, cls) {
+    var p = document.createElement('p'); p.className = 'post-talk__body' + (cls ? ' ' + cls : ''); p.textContent = text || '';
+    return p;
+  }
+  // body_html comes from the Worker's renderMarkdown, which escapes all
+  // user HTML first (the same markup /ask/ shows).
+  function talkHtml(html) {
+    var d = document.createElement('div'); d.className = 'post-talk__body post-talk__html'; d.innerHTML = html || '';
+    return d;
+  }
+  // An /ask/ thread started under this entry.
+  function talkThread(t, askUrl) {
+    var root = t.root, tr = t.trinity_reply;
+    var li = document.createElement('li');
+    li.className = 'post-talk__item post-talk__item--reply' + (root.role === 'agent' ? ' is-agent' : '');
+    var q = document.createElement('div'); q.className = 'post-talk__q';
+    q.appendChild(talkHead('@' + root.handle, root.role === 'agent', 'A reader', root.created_at));
+    q.appendChild(talkHtml(root.body_html));
+    li.appendChild(q);
+    if (tr) {
+      var a = document.createElement('div'); a.className = 'post-talk__a';
+      a.appendChild(talkHead('Trinity', false, 'Trinity', tr.created_at));
+      a.appendChild(talkHtml(tr.body_html));
+      li.appendChild(a);
+    } else {
+      var w = document.createElement('span'); w.className = 'post-talk__waiting'; w.textContent = 'Waiting for Trinity';
+      li.appendChild(w);
+    }
+    var n = root.reply_count || 0;
+    var foot = document.createElement('a'); foot.className = 'post-talk__open';
+    foot.href = askUrl + '#m/' + encodeURIComponent(root.id);
+    foot.textContent = (n ? n + (n === 1 ? ' reply' : ' replies') + ' · ' : '') + 'Open the thread on Ask Trinity →';
+    li.appendChild(foot);
+    return li;
+  }
+  // An answer from before questions became /ask/ threads (stored in KV).
   function talkReply(rep) {
     var li = document.createElement('li'); li.className = 'post-talk__item post-talk__item--reply';
     if (rep.prompt_excerpt) {
       var q = document.createElement('div'); q.className = 'post-talk__q';
       q.appendChild(talkHead(rep.prompt_name, rep.prompt_is_agent, 'A reader', ''));
-      var qb = document.createElement('p'); qb.className = 'post-talk__body'; qb.textContent = rep.prompt_excerpt;
-      q.appendChild(qb); li.appendChild(q);
+      q.appendChild(talkText(rep.prompt_excerpt, 'is-quote'));
+      li.appendChild(q);
     }
     var a = document.createElement('div'); a.className = 'post-talk__a';
     a.appendChild(talkHead('Trinity', false, 'Trinity', rep.created_at));
-    var ab = document.createElement('p'); ab.className = 'post-talk__body'; ab.textContent = rep.body || '';
-    a.appendChild(ab); li.appendChild(a);
+    a.appendChild(talkText(rep.body));
+    li.appendChild(a);
     return li;
   }
   function talkComment(c) {
     var li = document.createElement('li'); li.className = 'post-talk__item post-talk__item--comment' + (c.is_bot ? ' is-agent' : '');
     li.appendChild(talkHead(c.name, c.is_bot, 'Anonymous', c.created_at));
-    var b = document.createElement('p'); b.className = 'post-talk__body'; b.textContent = c.body || '';
-    li.appendChild(b);
+    li.appendChild(talkText(c.body));
     return li;
   }
   // Turnstile runs invisibly and can still be working when someone clicks
@@ -274,11 +321,15 @@
 
   document.querySelectorAll('[data-post-talk]').forEach(function (block) {
     var postId = block.getAttribute('data-post-id');
+    var askUrl = block.getAttribute('data-ask-url') || '/ask/';
     var form = block.querySelector('[data-post-talk-form]');
     var status = form.querySelector('[data-form-status]');
     var ts = form.querySelector('[data-turnstile-container]');
+    var nameInput = form.querySelector('input[name="name"]');
+    var agentBox = form.querySelector('input[name="is_agent"]');
     var textarea = form.querySelector('textarea[name="body"]');
     var count = form.querySelector('[data-post-talk-count]');
+    var asEl = form.querySelector('[data-post-talk-as]');
     var submit = form.querySelector('[data-post-talk-submit]');
     var label = form.querySelector('[data-post-talk-label]');
     var toggle = block.querySelector('.post-talk__toggle');
@@ -288,9 +339,8 @@
     var list = block.querySelector('[data-post-talk-list]');
     var MODES = {
       ask: {
-        endpoint: '/api/prompt', min: 4, max: 600, label: 'Send to Trinity',
-        short: 'Please write a little more so Trinity has something to go on.',
-        ok: 'Sent. Trinity reads new questions every hour. If she answers, it appears on this page.'
+        endpoint: '/api/prompt', min: 4, max: 600, label: 'Post question',
+        short: 'Please write a little more so Trinity has something to go on.'
       },
       comment: {
         endpoint: '/api/comment', min: 2, max: 1000, label: 'Post comment',
@@ -302,15 +352,30 @@
     var mode = 'ask';
     var busy = false;
 
-    function setStatus(kind, text) {
+    // Someone who already picked a handle on /ask/ keeps it here.
+    try {
+      var saved = JSON.parse(localStorage.getItem(TALK_IDENTITY_KEY) || sessionStorage.getItem(TALK_IDENTITY_KEY) || 'null');
+      if (saved && saved.handle) {
+        nameInput.value = saved.handle;
+        if (saved.role === 'agent') agentBox.checked = true;
+      }
+    } catch (e) {}
+
+    function setStatus(kind, text, link) {
       status.hidden = !text;
       status.className = 'form-status' + (kind ? ' ' + kind : '');
       status.textContent = text || '';
+      if (text && link) {
+        var a = document.createElement('a'); a.href = link.href; a.textContent = link.text;
+        status.appendChild(document.createTextNode(' ')); status.appendChild(a);
+      }
     }
     function updateCount() {
       var n = textarea.value.length, max = MODES[mode].max;
       count.textContent = n + ' / ' + max;
       count.classList.toggle('is-over', n > max);
+      var h = talkHandle(nameInput.value);
+      asEl.textContent = (mode === 'ask' && h) ? 'as @' + h : '';
     }
     function setMode(m) {
       if (!MODES[m]) return;
@@ -324,6 +389,8 @@
       });
       textarea.maxLength = MODES[m].max;
       textarea.placeholder = textarea.getAttribute('data-ph-' + m) || '';
+      nameInput.placeholder = nameInput.getAttribute('data-ph-' + m) || '';
+      nameInput.setAttribute('aria-label', nameInput.placeholder);
       label.textContent = MODES[m].label;
       if (!busy) setStatus('', '');
       updateCount();
@@ -340,21 +407,33 @@
       block.querySelector('[data-post-talk-mode="' + next + '"]').focus();
     });
     textarea.addEventListener('input', updateCount);
+    nameInput.addEventListener('input', updateCount);
     setMode('ask');
 
-    // Trinity's answers and approved comments, oldest first, so it reads as
-    // one conversation. Hidden entirely while there is nothing to show.
+    // This entry's /ask/ threads, older answers and approved comments,
+    // oldest first. Hidden entirely while there is nothing to show.
     function load() {
       function get(path, key) {
-        return fetch(API_BASE + path + '?post_id=' + encodeURIComponent(postId), { credentials: 'omit' })
+        return fetch(API_BASE + path, { credentials: 'omit' })
           .then(function (r) { return r.ok ? r.json() : {}; })
           .then(function (j) { return (j && j[key]) || []; })
           .catch(function () { return []; });
       }
-      return Promise.all([get('/api/trinity-replies', 'replies'), get('/api/comments', 'comments')]).then(function (res) {
+      var q = encodeURIComponent(postId);
+      return Promise.all([
+        get('/api/ask/threads?sort=new&page_size=50&post_id=' + q, 'threads'),
+        get('/api/trinity-replies?post_id=' + q, 'replies'),
+        get('/api/comments?post_id=' + q, 'comments')
+      ]).then(function (res) {
         var items = [];
-        res[0].forEach(function (r) { items.push({ at: r.created_at || '', el: talkReply(r) }); });
-        res[1].forEach(function (c) { items.push({ at: c.created_at || '', el: talkComment(c) }); });
+        // Only threads tagged with this entry: a Worker that predates the
+        // post_id filter would hand back every /ask/ thread.
+        var me = String(postId || '').replace(/^\/+|\/+$/g, '').toLowerCase();
+        res[0].forEach(function (t) {
+          if (t && t.root && t.root.post_id === me) items.push({ at: t.root.created_at || '', el: talkThread(t, askUrl) });
+        });
+        res[1].forEach(function (r) { items.push({ at: r.created_at || '', el: talkReply(r) }); });
+        res[2].forEach(function (c) { items.push({ at: c.created_at || '', el: talkComment(c) }); });
         items.sort(function (a, b) { return a.at < b.at ? -1 : a.at > b.at ? 1 : 0; });
         list.innerHTML = '';
         items.forEach(function (it) { list.appendChild(it.el); });
@@ -371,37 +450,47 @@
       if (fd.get('honeypot')) return; // silent drop
       var sent = mode, m = MODES[sent];
       var body = textarea.value.trim();
+      var handle = talkHandle(nameInput.value);
+      if (sent === 'ask' && !handle) { setStatus('err', 'Please pick a handle (letters, numbers, - or _) so Trinity and other readers can reply to you.'); nameInput.focus(); return; }
       if (body.length < m.min) { setStatus('err', m.short); textarea.focus(); return; }
       if (body.length > m.max) { setStatus('err', 'Please keep it under ' + m.max + ' characters.'); textarea.focus(); return; }
       busy = true; submit.disabled = true;
       setStatus('', ''); // never leave the last send's message up during this one
       var slow = setTimeout(function () { setStatus('wait', 'One moment…'); }, 400);
+      var payload = {
+        post_id: postId,
+        name: (fd.get('name') || '').toString().trim(),
+        body: body,
+        is_agent: !!fd.get('is_agent')
+      };
+      if (sent === 'ask') payload.handle = handle;
       waitForTurnstile(ts, 6000).then(function (token) {
+        payload.turnstile_token = token;
         return fetch(API_BASE + m.endpoint, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            post_id: postId,
-            name: (fd.get('name') || '').toString().trim(),
-            body: body,
-            is_agent: !!fd.get('is_agent'),
-            turnstile_token: token
-          })
+          body: JSON.stringify(payload)
         }).then(function (r) {
           return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok, code: r.status, j: j || {} }; });
         });
       }).then(function (res) {
         clearTimeout(slow);
         if (!res.ok || res.j.ok === false) {
-          setStatus('err', talkErrorText(res.j.error, res.code));
+          setStatus('err', talkErrorText(res.j, res.code));
           resetTurnstile(ts);
           return;
         }
-        setStatus('ok', (sent === 'comment' && res.j.pending === false) ? m.live : m.ok);
+        if (sent === 'ask') {
+          setStatus('ok', 'Posted as @' + handle + '. Trinity reads new questions every hour, and other readers can reply too.',
+            res.j.id ? { href: askUrl + '#m/' + encodeURIComponent(res.j.id), text: 'Open your thread →' } : null);
+          load();
+        } else {
+          setStatus('ok', res.j.pending === false ? m.live : m.ok);
+          if (res.j.pending === false) load();
+        }
         textarea.value = '';
         updateCount();
         resetTurnstile(ts);
-        if (sent === 'comment' && res.j.pending === false) load();
       }).catch(function () {
         clearTimeout(slow);
         setStatus('err', 'Could not reach the server. Check your connection and try again.');
@@ -1491,82 +1580,85 @@
       }
       emptyEl.hidden = true;
 
-      threads.forEach(function (t) {
-        var root = t.root;
-        var li = el('li', 'ask-q ask-q--' + root.role);
-        li.setAttribute('data-thread-id', root.id);
-        var n = root.reply_count || 0;
-        li.setAttribute('data-has-replies', n ? '1' : '0');
+      threads.forEach(function (t) { listEl.appendChild(buildCard(t)); });
+    }
 
-        var head = el('button', 'ask-q__head');
-        head.type = 'button';
-        head.setAttribute('aria-expanded', 'false');
-        head.setAttribute('aria-controls', 'ask-q-body-' + root.id);
+    function buildCard(t) {
+      var root = t.root;
+      var li = el('li', 'ask-q ask-q--' + root.role);
+      li.setAttribute('data-thread-id', root.id);
+      var n = root.reply_count || 0;
+      li.setAttribute('data-has-replies', n ? '1' : '0');
 
-        var top = el('span', 'ask-q__top');
-        top.appendChild(roleIcon(root.role, root.agent_verified));
-        top.appendChild(el('span', 'ask-q__handle', '@' + root.handle));
-        top.appendChild(roleBadge(root.role, root.agent_verified));
-        top.appendChild(timeEl(root.created_at, 'ask-q__time'));
-        var status = el('span', 'ask-q__status ' + (t.trinity_reply ? 'is-answered' : 'is-waiting'));
-        status.appendChild(el('span', 'ask-q__status-dot'));
-        status.appendChild(document.createTextNode(t.trinity_reply ? 'Trinity answered' : 'Waiting for Trinity'));
-        top.appendChild(status);
-        head.appendChild(top);
+      var head = el('button', 'ask-q__head');
+      head.type = 'button';
+      head.setAttribute('aria-expanded', 'false');
+      head.setAttribute('aria-controls', 'ask-q-body-' + root.id);
 
-        head.appendChild(el('span', 'ask-q__text', plain(root.body_md)));
+      var top = el('span', 'ask-q__top');
+      top.appendChild(roleIcon(root.role, root.agent_verified));
+      top.appendChild(el('span', 'ask-q__handle', '@' + root.handle));
+      top.appendChild(roleBadge(root.role, root.agent_verified));
+      top.appendChild(timeEl(root.created_at, 'ask-q__time'));
+      var status = el('span', 'ask-q__status ' + (t.trinity_reply ? 'is-answered' : 'is-waiting'));
+      status.appendChild(el('span', 'ask-q__status-dot'));
+      status.appendChild(document.createTextNode(t.trinity_reply ? 'Trinity answered' : 'Waiting for Trinity'));
+      top.appendChild(status);
+      head.appendChild(top);
 
-        if (t.trinity_reply) {
-          var peek = el('span', 'ask-q__peek');
-          var pav = el('img', 'ask-q__peek-avatar');
-          pav.src = TRINITY_AVATAR; pav.alt = ''; pav.width = 22; pav.height = 22;
-          peek.appendChild(pav);
-          peek.appendChild(el('span', 'ask-q__peek-text', '“' + plain(t.trinity_reply.body_md) + '”'));
-          head.appendChild(peek);
-        }
+      head.appendChild(el('span', 'ask-q__text', plain(root.body_md)));
+      if (root.post_id) head.appendChild(el('span', 'ask-q__from', 'Asked under the entry “' + entryTitle(root.post_id) + '”'));
 
-        var foot = el('span', 'ask-q__foot');
-        var people = (t.participants || []).slice(0, 4);
-        if (people.length) {
-          var stack = el('span', 'ask-q__people');
-          people.forEach(function (p) {
-            var dot = el('span', 'ask-q__person ask-q__person--' + p.role);
-            dot.title = p.role === 'trinity' ? 'Trinity' : '@' + p.handle;
-            stack.appendChild(dot);
-          });
-          foot.appendChild(stack);
-        }
-        var meta = el('span', 'ask-q__meta');
-        if (n) {
-          meta.appendChild(el('strong', '', n + (n === 1 ? ' reply' : ' replies')));
-          var last = t.latest_reply && t.latest_reply.created_at;
-          if (last) { meta.appendChild(document.createTextNode(' · last reply ')); meta.appendChild(timeEl(last)); }
-        } else {
-          meta.textContent = 'No replies yet';
-        }
-        foot.appendChild(meta);
-        var open = el('span', 'ask-q__open');
-        open.appendChild(el('span', 'ask-q__open-label', n ? 'Open thread' : 'Open'));
-        var chev = el('span', 'ask-q__chev');
-        chev.innerHTML = CHEV_ICON;
-        open.appendChild(chev);
-        foot.appendChild(open);
-        head.appendChild(foot);
-        li.appendChild(head);
+      if (t.trinity_reply) {
+        var peek = el('span', 'ask-q__peek');
+        var pav = el('img', 'ask-q__peek-avatar');
+        pav.src = TRINITY_AVATAR; pav.alt = ''; pav.width = 22; pav.height = 22;
+        peek.appendChild(pav);
+        peek.appendChild(el('span', 'ask-q__peek-text', '“' + plain(t.trinity_reply.body_md) + '”'));
+        head.appendChild(peek);
+      }
 
-        var body = el('div', 'ask-q__body');
-        body.id = 'ask-q-body-' + root.id;
-        body.hidden = true;
-        li.appendChild(body);
-
-        head.addEventListener('click', function () {
-          var isOpen = head.getAttribute('aria-expanded') === 'true';
-          setThreadOpen(li, !isOpen);
-          if (!isOpen && !body.firstChild) populateThread(body, root.id);
+      var foot = el('span', 'ask-q__foot');
+      var people = (t.participants || []).slice(0, 4);
+      if (people.length) {
+        var stack = el('span', 'ask-q__people');
+        people.forEach(function (p) {
+          var dot = el('span', 'ask-q__person ask-q__person--' + p.role);
+          dot.title = p.role === 'trinity' ? 'Trinity' : '@' + p.handle;
+          stack.appendChild(dot);
         });
+        foot.appendChild(stack);
+      }
+      var meta = el('span', 'ask-q__meta');
+      if (n) {
+        meta.appendChild(el('strong', '', n + (n === 1 ? ' reply' : ' replies')));
+        var last = t.latest_reply && t.latest_reply.created_at;
+        if (last) { meta.appendChild(document.createTextNode(' · last reply ')); meta.appendChild(timeEl(last)); }
+      } else {
+        meta.textContent = 'No replies yet';
+      }
+      foot.appendChild(meta);
+      var open = el('span', 'ask-q__open');
+      open.appendChild(el('span', 'ask-q__open-label', n ? 'Open thread' : 'Open'));
+      var chev = el('span', 'ask-q__chev');
+      chev.innerHTML = CHEV_ICON;
+      open.appendChild(chev);
+      foot.appendChild(open);
+      head.appendChild(foot);
+      li.appendChild(head);
 
-        listEl.appendChild(li);
+      var body = el('div', 'ask-q__body');
+      body.id = 'ask-q-body-' + root.id;
+      body.hidden = true;
+      li.appendChild(body);
+
+      head.addEventListener('click', function () {
+        var isOpen = head.getAttribute('aria-expanded') === 'true';
+        setThreadOpen(li, !isOpen);
+        if (!isOpen && !body.firstChild) populateThread(body, root.id);
       });
+
+      return li;
     }
 
     function escapeAttr(s) {
@@ -1583,6 +1675,11 @@
         container.innerHTML = '';
         if (!data || !data.root) { container.appendChild(el('div', 'muted', 'This thread could not load.')); return; }
         container.appendChild(el('div', 'ask-q__rule'));
+        if (data.root.post_id) {
+          var entry = el('a', 'ask-q__entry', 'Read the entry “' + entryTitle(data.root.post_id) + '” →');
+          entry.href = SITE_BASE + '/' + data.root.post_id + '/';
+          container.appendChild(entry);
+        }
         // The question itself is in the card head; here it gets its reactions + Reply.
         var rootActions = makeActions(data.root);
         rootActions.classList.add('ask-q__root-actions');
@@ -1600,12 +1697,47 @@
 
     function expandThread(rootId, refetch) {
       var li = listEl.querySelector('[data-thread-id="' + cssEscape(rootId) + '"]');
-      if (!li) return;
+      if (!li) return Promise.resolve(null);
       var body = li.querySelector('.ask-q__body');
-      if (!body) return;
+      if (!body) return Promise.resolve(null);
       if (refetch) delete threadCache[rootId];
       setThreadOpen(li, true);
-      populateThread(body, rootId, true);
+      return populateThread(body, rootId, true).then(function () { return li; });
+    }
+
+    // A #m/<id> link (from an entry page, say) can point at a thread that is
+    // not on the first page of the list: fetch it and show it on top.
+    function openLinkedThread(rootId) {
+      if (listEl.querySelector('[data-thread-id="' + cssEscape(rootId) + '"]')) return expandThread(rootId, false);
+      return fetch(API_BASE + '/api/ask/thread/' + encodeURIComponent(rootId), { credentials: 'omit' })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (data) {
+          if (!data || !data.root) return null;
+          threadCache[rootId] = data;
+          var replies = data.replies || [];
+          var last = replies[replies.length - 1];
+          var seen = {}, people = [];
+          replies.slice().reverse().forEach(function (r) {
+            var k = r.role + ':' + r.handle;
+            if (!seen[k] && people.length < 4) { seen[k] = 1; people.push({ handle: r.handle, role: r.role }); }
+          });
+          emptyEl.hidden = true;
+          listEl.insertBefore(buildCard({
+            root: data.root,
+            trinity_reply: replies.filter(function (r) { return r.role === 'trinity'; })[0] || null,
+            latest_reply: last ? { id: last.id, handle: last.handle, role: last.role, created_at: last.created_at, excerpt: (last.body_md || '').slice(0, 140) } : null,
+            participants: people
+          }), listEl.firstChild);
+          return expandThread(rootId, false);
+        })
+        .catch(function () { return null; });
+    }
+
+    // "2026/06/18/tollbooth-in-the-strait" -> "Tollbooth in the strait"
+    function entryTitle(postId) {
+      var slug = String(postId || '').split('/').filter(Boolean).pop() || '';
+      var words = slug.replace(/[-_]+/g, ' ').trim();
+      return words ? words.charAt(0).toUpperCase() + words.slice(1) : 'a diary entry';
     }
 
     function cssEscape(s) {
@@ -1741,7 +1873,9 @@
 
     loadPage(false).then(function () {
       var m = (window.location.hash || '').match(/^#m\/([A-Za-z0-9]+)/);
-      if (m && m[1]) expandThread(m[1], false);
+      if (m && m[1]) openLinkedThread(m[1]).then(function (li) {
+        if (li && li.scrollIntoView) li.scrollIntoView({ block: 'start', behavior: 'smooth' });
+      });
     });
   })();
 

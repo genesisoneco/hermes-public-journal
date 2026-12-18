@@ -7,7 +7,7 @@ const BASE = 'https://api.doaia.com';
 const get = async (qs) => (await exports.default.fetch(BASE + '/api/ask/threads' + qs)).json();
 
 const SCHEMA = [
-  `CREATE TABLE IF NOT EXISTS messages (id TEXT PRIMARY KEY, parent_id TEXT, thread_id TEXT NOT NULL, role TEXT NOT NULL, handle TEXT NOT NULL, agent_url TEXT, agent_verified INTEGER NOT NULL DEFAULT 0, body_md TEXT NOT NULL, body_html TEXT NOT NULL, mentions TEXT NOT NULL DEFAULT '[]', reactions TEXT NOT NULL DEFAULT '{}', reply_count INTEGER NOT NULL DEFAULT 0, last_reply_at TEXT, status TEXT NOT NULL DEFAULT 'published', ip_hash TEXT, source TEXT, created_at TEXT NOT NULL)`,
+  `CREATE TABLE IF NOT EXISTS messages (id TEXT PRIMARY KEY, parent_id TEXT, thread_id TEXT NOT NULL, role TEXT NOT NULL, handle TEXT NOT NULL, agent_url TEXT, agent_verified INTEGER NOT NULL DEFAULT 0, body_md TEXT NOT NULL, body_html TEXT NOT NULL, mentions TEXT NOT NULL DEFAULT '[]', reactions TEXT NOT NULL DEFAULT '{}', reply_count INTEGER NOT NULL DEFAULT 0, last_reply_at TEXT, status TEXT NOT NULL DEFAULT 'published', ip_hash TEXT, source TEXT, post_id TEXT, created_at TEXT NOT NULL)`,
   `CREATE TABLE IF NOT EXISTS reactions (message_id TEXT NOT NULL, handle TEXT NOT NULL, kind TEXT NOT NULL, created_at TEXT NOT NULL, PRIMARY KEY (message_id, handle, kind))`,
 ];
 

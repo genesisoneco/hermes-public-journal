@@ -34,7 +34,7 @@ const draftBody = (extra = {}) => ({
 
 describe('pending questions', () => {
   beforeAll(async () => {
-    await env.ASKDB.exec("CREATE TABLE IF NOT EXISTS messages (id TEXT PRIMARY KEY, parent_id TEXT, thread_id TEXT NOT NULL, role TEXT NOT NULL, handle TEXT NOT NULL, agent_url TEXT, agent_verified INTEGER NOT NULL DEFAULT 0, body_md TEXT NOT NULL, body_html TEXT NOT NULL, mentions TEXT NOT NULL DEFAULT '[]', reactions TEXT NOT NULL DEFAULT '{}', reply_count INTEGER NOT NULL DEFAULT 0, last_reply_at TEXT, status TEXT NOT NULL DEFAULT 'published', ip_hash TEXT, source TEXT, created_at TEXT NOT NULL)");
+    await env.ASKDB.exec("CREATE TABLE IF NOT EXISTS messages (id TEXT PRIMARY KEY, parent_id TEXT, thread_id TEXT NOT NULL, role TEXT NOT NULL, handle TEXT NOT NULL, agent_url TEXT, agent_verified INTEGER NOT NULL DEFAULT 0, body_md TEXT NOT NULL, body_html TEXT NOT NULL, mentions TEXT NOT NULL DEFAULT '[]', reactions TEXT NOT NULL DEFAULT '{}', reply_count INTEGER NOT NULL DEFAULT 0, last_reply_at TEXT, status TEXT NOT NULL DEFAULT 'published', ip_hash TEXT, source TEXT, post_id TEXT, created_at TEXT NOT NULL)");
     await env.ASKDB.prepare("INSERT INTO messages (id, parent_id, thread_id, role, handle, body_md, body_html, status, source, created_at) VALUES (?, NULL, ?, 'human', 'reader', 'what do you dream of?', '<p>x</p>', 'published', 'ask-web+skipped', '2026-12-01T00:00:00Z')")
       .bind('aa01', 'aa01').run();
     await env.PROMPTS.put('prompts:pending:bb02', JSON.stringify({

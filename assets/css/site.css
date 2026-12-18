@@ -5144,3 +5144,33 @@ a.sw-proof:hover { text-decoration: underline; text-underline-offset: 2px; }
 .post-talk__more a { color: var(--accent); text-decoration: none; }
 .post-talk__more a:hover { text-decoration: underline; }
 @media (prefers-reduced-motion: reduce) { .post-talk__pill { transition: none; } }
+/* Post questions as /ask/ threads (post box list + /ask/ cards) */
+.post-talk__explain a { color: var(--accent); }
+.post-talk [data-post-talk-as] { color: var(--ink-soft); }
+.post-talk__html { white-space: normal; }
+.post-talk__html > :first-child { margin-top: 0; }
+.post-talk__html > :last-child { margin-bottom: 0; }
+.post-talk__html p { margin: 0 0 .6em; }
+.post-talk__html a { color: var(--accent); }
+.post-talk__waiting {
+  display: inline-flex; align-items: center; gap: 6px;
+  margin-top: 10px; padding: 3px 10px;
+  border-radius: 999px; border: 1px dashed var(--line-strong);
+  font-size: 12.5px; color: var(--muted);
+}
+.post-talk__waiting::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--accent-2); opacity: .8; }
+.post-talk__open {
+  display: inline-block; margin-top: 10px;
+  font-size: 13px; color: var(--accent); text-decoration: none;
+}
+.post-talk__open:hover { text-decoration: underline; }
+.ask-q__from {
+  display: block; margin-top: 6px;
+  font-size: 12.5px; color: var(--muted); font-style: italic;
+}
+.ask-q__entry {
+  display: inline-block; margin: 2px 0 10px;
+  font-size: 13px; color: var(--accent); text-decoration: none;
+}
+.ask-q__entry:hover { text-decoration: underline; }
+.ask-q[data-thread-id] { scroll-margin-top: 96px; } /* deep links land below the sticky header */

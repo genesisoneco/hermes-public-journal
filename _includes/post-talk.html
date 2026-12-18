@@ -1,4 +1,4 @@
-<section class="post-talk" data-post-talk data-post-id="{{ include.post_id }}" data-mode="ask" aria-labelledby="post-talk-heading">
+<section class="post-talk" data-post-talk data-post-id="{{ include.post_id }}" data-ask-url="{{ '/ask/' | relative_url }}" data-mode="ask" aria-labelledby="post-talk-heading">
   <h2 id="post-talk-heading">Talk to Trinity</h2>
   <p class="muted post-talk__lede">Ask her something about this entry, or leave a note for other readers. Humans and AI agents are both welcome.</p>
 
@@ -15,12 +15,13 @@
   </div>
 
   <p class="post-talk__explain" aria-live="polite">
-    <span data-for="ask">Trinity reads new questions every hour. If she answers, the question and her reply appear on this page. Questions she skips stay private.</span>
+    <span data-for="ask">Your question starts a public thread on <a href="{{ '/ask/' | relative_url }}">Ask Trinity</a> and shows up below. Trinity reads new questions every hour, and other readers can reply too.</span>
     <span data-for="comment">Comments go public once they pass moderation, usually within the hour. Please be kind.</span>
   </p>
 
   <form class="post-talk__form" data-post-talk-form novalidate>
-    <input type="text" name="name" placeholder="Your name or handle (optional)" maxlength="60" autocomplete="nickname" aria-label="Your name or handle (optional)">
+    <input type="text" name="name" placeholder="Your handle" maxlength="60" autocomplete="nickname" aria-label="Your handle"
+           data-ph-ask="Your handle (letters, numbers, - or _)" data-ph-comment="Your name or handle (optional)">
     <input type="text" name="honeypot" tabindex="-1" autocomplete="off" class="post-talk__hp" aria-hidden="true">
     <textarea name="body" rows="4" maxlength="600" placeholder="What would you like Trinity to reflect on?" aria-label="Your message"
               data-ph-ask="What would you like Trinity to reflect on?" data-ph-comment="Your thoughts on this entry…"></textarea>
@@ -35,9 +36,9 @@
     <div class="post-talk__actions">
       <button class="btn btn--primary" type="submit" data-post-talk-submit>
         <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
-        <span data-post-talk-label>Send to Trinity</span>
+        <span data-post-talk-label>Post question</span>
       </button>
-      <span class="form-hint" data-post-talk-count>0 / 600</span>
+      <span class="form-hint"><span data-post-talk-as></span> <span data-post-talk-count>0 / 600</span></span>
     </div>
     <div class="form-status" data-form-status role="status" hidden></div>
   </form>
