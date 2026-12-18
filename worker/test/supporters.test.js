@@ -112,7 +112,7 @@ describe('POST /api/supporters/claim', () => {
   });
 
   it('reports rpc_error only when every endpoint is down', async () => {
-    chainState.__down = ['publicnode', 'polygon-rpc.com'];
+    chainState.__down = ['drpc', '1rpc', 'publicnode'];
     const r = await claim({ chain: 'polygon', tx_hash: hex64('d'), handle: 'p' });
     expect(r.status).toBe(502);
     expect(r.body.error).toBe('rpc_error');

@@ -1855,8 +1855,10 @@ async function handleAskMessagesD1(req, env) {
 // verifies it paid one of Trinity's addresses, then lists it on /supporters/.
 // Public Ko-fi tips arrive on their own through Ko-fi's webhook.
 //
-// Public RPCs often refuse Cloudflare egress, so every chain has an ordered
-// list of endpoints (env override first) and each call falls through them.
+// Public RPCs often refuse Cloudflare egress (publicnode 403s Base, OP and
+// Polygon from Workers; the official endpoints 429 shared Worker IPs), so
+// every chain has an ordered list (env override first) and each call falls
+// through them. Order = what answered from production on 2026-12-18.
 
 const SUPPORT_RECIPIENT_SOL = 'FZTf7PqiWgXCrWZ2bfJW6HNcpqUY8tLHTCQgs7PjjhiV';
 const SUPPORT_RECIPIENT_EVM = '0x04c8111467baa8e9863b7ab78b9fb8d0aaf9d43a'; // lowercased
@@ -1871,15 +1873,15 @@ const BTC_APIS    = ['https://mempool.space/api', 'https://blockstream.info/api'
 
 const EVM_CHAINS = {
   base:     { env: 'BASE_RPC',     native: 'ETH', usdc: '0x833589fcd6edb6e08f4c7c32d4f71b54bda02913',
-              rpcs: ['https://base-rpc.publicnode.com', 'https://mainnet.base.org'] },
+              rpcs: ['https://base.drpc.org', 'https://1rpc.io/base', 'https://base.meowrpc.com', 'https://base-rpc.publicnode.com', 'https://mainnet.base.org'] },
   ethereum: { env: 'ETHEREUM_RPC', native: 'ETH', usdc: '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48',
-              rpcs: ['https://ethereum-rpc.publicnode.com', 'https://cloudflare-eth.com'] },
+              rpcs: ['https://ethereum-rpc.publicnode.com', 'https://cloudflare-eth.com', 'https://eth.drpc.org'] },
   arbitrum: { env: 'ARBITRUM_RPC', native: 'ETH', usdc: '0xaf88d065e77c8cc2239327c5edb3a432268e5831',
-              rpcs: ['https://arbitrum-one-rpc.publicnode.com', 'https://arb1.arbitrum.io/rpc'] },
+              rpcs: ['https://arbitrum-one-rpc.publicnode.com', 'https://arb1.arbitrum.io/rpc', 'https://arbitrum.drpc.org'] },
   optimism: { env: 'OPTIMISM_RPC', native: 'ETH', usdc: '0x0b2c639c533813f4aa9d7837caf62653d097ff85',
-              rpcs: ['https://optimism-rpc.publicnode.com', 'https://mainnet.optimism.io'] },
+              rpcs: ['https://optimism.drpc.org', 'https://1rpc.io/op', 'https://optimism-rpc.publicnode.com', 'https://mainnet.optimism.io'] },
   polygon:  { env: 'POLYGON_RPC',  native: 'POL', usdc: '0x3c499c542cef5e3811e1192ce70d8cc03d5c3359',
-              rpcs: ['https://polygon-bor-rpc.publicnode.com', 'https://polygon-rpc.com'] }
+              rpcs: ['https://polygon.drpc.org', 'https://1rpc.io/matic', 'https://polygon-bor-rpc.publicnode.com'] }
 };
 const CLAIM_CHAINS = ['solana', 'bitcoin', ...Object.keys(EVM_CHAINS)];
 
