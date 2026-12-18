@@ -12,9 +12,11 @@ from datetime import datetime, timedelta, timezone
 from . import posts
 from .common import ApiError, api, log, now_kst
 
-WINDOW_DAYS = 28      # long enough to cover every post in the review window
+# 7, not longer: on longer windows Cloudflare samples so hard that pages with a
+# few views vanish (checked 2026-12-18: 3 real views at 7 days, 0 at 14 and 28).
+WINDOW_DAYS = 7
 MIN_POST_VIEWS = 30   # below this for every post, page views are noise
-POST_DAYS = 28        # posts published in the last N days get a row
+POST_DAYS = 28        # posts published in the last N days get a row (views are this week's)
 
 
 def fetch() -> tuple[dict | None, list[dict] | None]:
@@ -60,7 +62,8 @@ def post_rows(analytics: dict, post_list: list[tuple[str, str, str]], today: str
         hit = by_path.get(url, {})
         live = max((t - datetime.strptime(date, "%Y-%m-%d")).days, 0) + 1
         rows.append({"date": date, "title": title, "url": url, "views": int(hit.get("views", 0)),
-                     "visits": int(hit.get("visits", 0)), "days_live": live})
+                     "visits": int(hit.get("visits", 0)), "days_live": live,
+                     "days_counted": min(live, int(analytics.get("days") or WINDOW_DAYS))})
     return rows
 
 
@@ -90,7 +93,8 @@ def render(analytics: dict | None, subs: dict | None, rows: list[dict]) -> tuple
                      "Counts are sampled estimates and include the editor's own visits.")
         if rows:
             for r in sorted(rows, key=lambda r: r["date"]):
-                lines.append(f"- {r['date']} {r['title']}: {r['views']} views in {r['days_live']} days live")
+                lines.append(f"- {r['date']} {r['title']}: {r['views']} views this week "
+                             f"({r['days_counted']} of its {r['days_live']} days live counted)")
         else:
             lines.append("- (no posts in the last four weeks)")
         refs = [f"{x['host']} {x['views']}" for x in analytics.get("referrers", [])[:6]]

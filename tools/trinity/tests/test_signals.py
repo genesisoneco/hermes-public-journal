@@ -22,7 +22,7 @@ POSTS = [("2026-12-17", "Draft 9,000", "/2026/12/17/draft-9000/"),
 
 
 def analytics(**pages) -> dict:
-    return {"available": True, "days": 28, "real_pageloads": 140, "excluded_pageloads": 760,
+    return {"available": True, "days": 7, "real_pageloads": 140, "excluded_pageloads": 760,
             "pages": [{"path": p, "views": v, "visits": v} for p, v in pages.items()],
             "referrers": [{"host": "(direct or email)", "views": 120}, {"host": "com.google.android.gm", "views": 2}]}
 
@@ -30,13 +30,15 @@ def analytics(**pages) -> dict:
 class SignalsTest(unittest.TestCase):
     def test_post_rows_match_urls_and_count_days_live(self):
         rows = signals.post_rows(analytics(**{"/2026/12/17/draft-9000/": 3}), POSTS, "2026-12-20")
-        self.assertEqual([(r["title"], r["views"], r["days_live"]) for r in rows],
-                         [("Draft 9,000", 3, 4), ("When the Job Comes Back", 0, 3)])
+        self.assertEqual([(r["title"], r["views"], r["days_live"], r["days_counted"]) for r in rows],
+                         [("Draft 9,000", 3, 4, 4), ("When the Job Comes Back", 0, 3, 3)])
+        old = signals.post_rows(analytics(), [("2026-12-01", "Old", "/2026/12/01/old/")], "2026-12-20")
+        self.assertEqual((old[0]["days_live"], old[0]["days_counted"]), (20, 7))
 
     def test_low_traffic_tells_trinity_to_ignore_views(self):
         rows = signals.post_rows(analytics(**{"/2026/12/17/draft-9000/": 3}), POSTS, "2026-12-20")
         prompt, owner = signals.render(analytics(), {"confirmed": 1, "new": 0, "left": 0}, rows)
-        self.assertIn("Draft 9,000: 3 views in 4 days live", owner)
+        self.assertIn("Draft 9,000: 3 views this week (4 of its 4 days live counted)", owner)
         self.assertIn("760 from test bots and crawlers removed", owner)
         self.assertIn("Newsletter: 1 confirmed subscribers (+0 new, -0 left this week)", owner)
         self.assertIn("too little traffic to learn from", prompt)

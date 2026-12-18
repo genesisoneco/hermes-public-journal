@@ -114,7 +114,8 @@ makes the site eligible.
 
 ### Reader signals (`lib/signals.py`)
 
-The weekly review also gets real-browser page views per post (last 28 days)
+The weekly review also gets real-browser page views per post (last 7 days;
+longer windows are sampled so hard that small posts vanish)
 and newsletter growth, and the same numbers go into the publisher's weekly report.
 
 - Source: the Worker's `GET /api/admin/analytics`, which reads Cloudflare Web
