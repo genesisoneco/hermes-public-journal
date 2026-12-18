@@ -176,7 +176,10 @@ export async function mount(el, opts = {}) {
   };
   const api = {
     enabled, iso: sim.iso, gesture, give,
-    floorTap: (p) => { const d = scene.toDesign(p.x, p.y); scene.parts.emit("spark", d.x, d.y); },
+    floorTap: (p) => {
+      if (scene.hitPet(p.x, p.y)) { scene.pet.boop(); sound.play("pop"); return; }
+      const d = scene.toDesign(p.x, p.y); scene.parts.emit("spark", d.x, d.y);
+    },
     petStart: () => { gesture("pet"); scene.fx("fx_heart_small"); },
     petHearts: () => scene.fx("fx_heart_small"),
     petEnd: () => {},
@@ -261,6 +264,8 @@ export async function mount(el, opts = {}) {
     fps: () => Math.round(scene.fps),
     // Animation smoothing introspection (specs): smooth sequence in use, blend weight drawn last frame, playback rate.
     motion: () => ({ key: scene.actor.anim, smooth: scene.anim.useSmooth, blend: scene.lastBlend || 0, trans: !!scene.lastTrans, rate: scene.rate, src: director._src, dpr: scene.dpr, degraded: scene.degraded, slow: scene.slow, phase: scene.anim.phase, total: scene.anim.total, pages: Object.keys(scene.pages), cam: { x: scene.cam.x, y: scene.cam.y, zoom: scene.cam.zoom }, parts: scene.parts.live.length, reduced, bake: { ms: +(scene.bakeMs || 0).toFixed(1), n: scene.bakes || 0 } }),
+    // The pet drone: tile position, hop height, how asleep, and its viewport px.
+    pet: () => { const pt = scene.pet, c = pt.center(), p = scene.toCss(c.x, c.y), r = cv.getBoundingClientRect(); return { i: pt.i, j: pt.j, hop: pt.hop, asleep: pt.asleep, x: r.left + p.x, y: r.top + p.y }; },
     // Viewport px of Trinity's body centre (for pointer-driven tests).
     screen: () => { const p = scene.toCss(scene.actor.x, scene.actor.y - 45), r = cv.getBoundingClientRect(); return { x: r.left + p.x, y: r.top + p.y }; },
   };

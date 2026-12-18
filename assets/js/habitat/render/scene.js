@@ -4,6 +4,7 @@ import { bakeRoom, drawLive, drawTop, drawPropFx, repairSpot, ROOM_BOUNDS, P, AG
 import { Animator, Facing, Spring, family } from "./animator.js";
 import { drawPlaceholder, drawFrame, drawBlend } from "./trinity.js";
 import { Particles } from "./particles.js";
+import { Pet } from "./pet.js";
 import { hitFrame } from "./loader.js";
 
 const T_SCALE_ATLAS = 0.8, T_SCALE_PH = 0.86, HEAD = 104; // design px feet→head (bubble anchor)
@@ -39,6 +40,7 @@ export class Scene {
     this.cam = { x: 800, y: 480, zoom: 1, vw: 1600, vh: 900, init: false };
     this.amb = 0; this.t = 0; this.ft = []; this.fps = 0;
     this.agents = []; this.agentT = 0; this.archive = null;
+    this.pet = new Pet(); this.pet.emit = (fx, x, y) => this.parts.emit(fx, x, y, this.atlas);
   }
   setAtlas(a) { this.atlas = a; this.anim.setAtlas(a); }
   get pages() { return (this.atlas && this.atlas.pages) || {}; }
@@ -222,6 +224,8 @@ export class Scene {
     this.t += dt;
     if (sample) this.updateActor(sample, dt);
     this.updateItems(dt);
+    const a = this.actor;
+    this.pet.update(dt, a.alpha > 0.05 ? { i: a.i, j: a.j, fam: a.fam, resting: !!(live && live.charging) } : null, this.unlocked, this.reduced);
     this.parts.update(dt);
     this.follow(dt, this.reduced);
     const c = this.c, cam = this.cam, s = cam.zoom * this.dpr;
@@ -240,7 +244,7 @@ export class Scene {
     // Depth-sorted props + entities.
     const list = this.room.props.map((p) => ({ p, key: (p.rect[0] + p.rect[2] + p.rect[1] + p.rect[3]) / 2 }));
     list.sort((a, b) => a.key - b.key);
-    const ents = [{ e: "trinity", i: this.actor.i, j: this.actor.j }, ...this.items.map((it) => ({ e: "item", it, i: it.i, j: it.j }))];
+    const ents = [{ e: "trinity", i: this.actor.i, j: this.actor.j }, { e: "pet", i: this.pet.i, j: this.pet.j }, ...this.items.map((it) => ({ e: "item", it, i: it.i, j: it.j }))];
     ents.sort((a, b) => a.i + a.j - (b.i + b.j));
     const order = list.slice();
     for (const en of ents) {
@@ -251,8 +255,20 @@ export class Scene {
     // Shadows first (on the floor, under everything standing).
     this.drawShadow(this.actor.i, this.actor.j, this.actor.z, 1, this.actor.alpha);
     for (const it of this.items) this.drawShadow(it.i, it.j, it.z, 0.45, 1);
+    this.pet.drawShadow(c);
+    const night = this.room.L && !!this.room.L.stars;
     for (const d of order) {
-      if (d.p) { c.setTransform(1, 0, 0, 1, 0, 0); blit(d.p.img); c.setTransform(s, 0, 0, s, -ox, -oy); }
+      if (d.p) {
+        // The floor plant sways a little (a shear about its base); more when she brushes past.
+        if (d.p.key === "plant_2" && !this.reduced) {
+          const [bx, by] = P(8.95, 8.3, 0), near = Math.hypot(this.actor.i - 8.5, this.actor.j - 8.5) < 1.6 ? 1 : 0;
+          this.sway = (this.sway || 0) + (near - (this.sway || 0)) * Math.min(1, dt * 2);
+          const k = (Math.sin(this.t * 0.9) * 0.6 + Math.sin(this.t * 2.3 + 1) * 0.4) * (0.018 + 0.03 * this.sway);
+          c.setTransform(1, 0, k, 1, -k * (by * s - oy), 0); blit(d.p.img);
+        } else { c.setTransform(1, 0, 0, 1, 0, 0); blit(d.p.img); }
+        c.setTransform(s, 0, 0, s, -ox, -oy);
+      }
+      else if (d.e === "pet") this.pet.draw(c, this.t, this.reduced, night);
       else if (d.e === "trinity") this.drawTrinity(c);
       else this.drawItem(c, d.it);
     }
@@ -324,6 +340,10 @@ export class Scene {
     c.restore();
   }
 
+  hitPet(cx, cy) {
+    const d = this.toDesign(cx, cy), p = this.pet.center(), r = Math.max(20, 22 / this.cam.zoom);
+    return Math.hypot(d.x - p.x, d.y - p.y) <= r;
+  }
   hitTrinity(cx, cy) {
     const d = this.toDesign(cx, cy), a = this.actor;
     const fr = this.anim.frame();

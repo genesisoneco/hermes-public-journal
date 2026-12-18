@@ -894,6 +894,39 @@ export function drawLive(c, t, room, state, agents, calm) {
   }
   if (agents && agents.length) drawAgents(c, t, agents);
   drawWeather(c, t, state.weather, calm);
+  if (!calm) drawAmbient(c, t, room.tod);
+}
+
+// Small signs of life that never stop: steam off her mug while she's up, and
+// the neon bunny buzzing out for a blink every so often. Motion only, so calm
+// mode skips all of it.
+function drawAmbient(c, t, tod) {
+  if (tod !== "sleep") {
+    const [x, y] = P(4.55, 0.62, 74);
+    c.save(); c.lineCap = "round";
+    for (let k = 0; k < 2; k++) {
+      const u = (t * 0.32 + k * 0.5) % 1;
+      c.strokeStyle = `rgba(240,234,255,${0.3 * Math.sin(Math.PI * u)})`; c.lineWidth = 2 + u * 2.5;
+      c.beginPath();
+      for (let q = 0; q <= 5; q++) {
+        const h = q / 5, yy = y - 20 - u * 16 - h * 14, xx = x + Math.sin(h * 4 + t * 1.1 + k * 2.4) * (1.5 + h * 3.5);
+        q ? c.lineTo(xx, yy) : c.moveTo(xx, yy);
+      }
+      c.stroke();
+    }
+    c.restore();
+  }
+  // Flicker: ~0.4 s of stutter every 41 s (tubes go dark, the halo lingers).
+  const ph = t % 41;
+  if (ph < 0.42 && ((ph > 0.02 && ph < 0.09) || (ph > 0.17 && ph < 0.22) || (ph > 0.3 && ph < 0.42))) plane(c, "j", 0, (c) => {
+    const u = 5.5 * K, y = -170;
+    c.save(); c.strokeStyle = "rgba(34,18,58,.82)"; c.lineWidth = 5; c.lineCap = "round";
+    c.beginPath(); c.arc(u, y, 20, 0, 7); c.stroke();
+    c.beginPath(); c.ellipse(u - 9, y - 30, 5.5, 13, -0.2, 0, 7); c.stroke();
+    c.beginPath(); c.ellipse(u + 9, y - 30, 5.5, 13, 0.2, 0, 7); c.stroke();
+    c.fillStyle = "rgba(34,18,58,.82)"; c.beginPath(); c.arc(u - 7, y - 2, 3.4, 0, 7); c.arc(u + 7, y - 2, 3.4, 0, 7); c.fill();
+    c.restore();
+  });
 }
 
 // Weather on the glass. Clipped to the window, drawn in the window's own plane
