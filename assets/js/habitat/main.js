@@ -110,7 +110,8 @@ export async function mount(el, opts = {}) {
     chip.hidden = false; chip.style.left = "0px"; chip.style.top = "0px";
     const W = stage.clientWidth, H = stage.clientHeight, w = chip.offsetWidth, hh = chip.offsetHeight;
     chip.style.left = Math.round(Math.max(8, Math.min(W - w - 8, p.x - w / 2))) + "px";
-    chip.style.top = Math.round(p.y + 16 + hh > H - 8 ? Math.max(8, p.y - hh - 16) : p.y + 16) + "px";
+    const top0 = Math.min(56, H - hh - 8); // below the HUD pills
+    chip.style.top = Math.round(Math.max(top0, p.y + 16 + hh > H - 8 ? p.y - hh - 16 : p.y + 16)) + "px";
     requestAnimationFrame(() => chip.classList.add("is-on"));
     chipT = setTimeout(hideChip, 6000);
   };
