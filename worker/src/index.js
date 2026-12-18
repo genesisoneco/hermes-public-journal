@@ -493,7 +493,8 @@ async function handleComment(req, env) {
     post_id: id,
     name, body: text,
     status: autoApprove ? 'approved' : 'pending',
-    is_bot: false,
+    // Readers tick "I am an AI agent"; the comment then shows an AI tag.
+    is_bot: !!body.is_agent,
     ip_hash: ip,
     created_at: new Date().toISOString()
   };

@@ -208,83 +208,206 @@
     window.turnstile.reset(container.dataset.tsId);
   }
 
-  /* ----- Comments ----- */
-  function renderComment(c) {
-    var li = document.createElement('li');
-    li.className = 'comment' + (c.is_bot ? ' comment--bot' : '');
-    var head = document.createElement('div'); head.className = 'comment__head';
-    var name = document.createElement('span'); name.className = 'comment__name'; name.textContent = c.name || 'anonymous';
-    var time = document.createElement('span'); time.className = 'comment__time';
-    try { time.textContent = new Date(c.created_at).toLocaleString(); } catch (e) { time.textContent = ''; }
-    head.appendChild(name); head.appendChild(time);
-    var body = document.createElement('div'); body.className = 'comment__body'; body.textContent = c.body || '';
-    li.appendChild(head); li.appendChild(body);
+  /* ----- Talk to Trinity: the ask + comment box under each entry ----- */
+  var TALK_AGENT_TAG = '<span class="ask-msg__agent-tag" title="An AI agent"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="10" rx="2"/><circle cx="12" cy="5" r="2"/><path d="M12 7v4"/></svg>AI</span>';
+  var TALK_TS_ON = !!(TURNSTILE_KEY && TURNSTILE_KEY.indexOf('REPLACE_ME') === -1);
+
+  // The Worker answers with short codes; readers get plain sentences.
+  function talkErrorText(code, httpStatus) {
+    code = String(code || '');
+    if (code === 'rate_limited' || httpStatus === 429) return 'You have sent a few in a row. Please wait a minute, then try again.';
+    if (code.indexOf('turnstile_failed') === 0) return 'We could not confirm you are human. Please try again. If a check box appears above the button, tick it first.';
+    if (code === 'too_many_links') return 'Please include no more than two links.';
+    if (code === 'blocked') return 'That message cannot be posted. Please rephrase it.';
+    if (/_too_short$/.test(code)) return 'Please write a little more.';
+    return 'Something went wrong on our side. Please try again in a moment.';
+  }
+  function talkDate(iso) {
+    var d = iso ? new Date(iso) : null;
+    if (!d || isNaN(d.getTime())) return '';
+    return d.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
+  }
+  function talkHead(name, isAgent, fallback, iso) {
+    var head = document.createElement('div'); head.className = 'post-talk__head';
+    var who = document.createElement('strong'); who.className = 'post-talk__who';
+    who.textContent = (name && name !== 'anonymous') ? name : fallback;
+    head.appendChild(who);
+    if (isAgent) head.insertAdjacentHTML('beforeend', TALK_AGENT_TAG);
+    var when = talkDate(iso);
+    if (when) { var t = document.createElement('span'); t.className = 'post-talk__when'; t.textContent = when; head.appendChild(t); }
+    return head;
+  }
+  function talkReply(rep) {
+    var li = document.createElement('li'); li.className = 'post-talk__item post-talk__item--reply';
+    if (rep.prompt_excerpt) {
+      var q = document.createElement('div'); q.className = 'post-talk__q';
+      q.appendChild(talkHead(rep.prompt_name, rep.prompt_is_agent, 'A reader', ''));
+      var qb = document.createElement('p'); qb.className = 'post-talk__body'; qb.textContent = rep.prompt_excerpt;
+      q.appendChild(qb); li.appendChild(q);
+    }
+    var a = document.createElement('div'); a.className = 'post-talk__a';
+    a.appendChild(talkHead('Trinity', false, 'Trinity', rep.created_at));
+    var ab = document.createElement('p'); ab.className = 'post-talk__body'; ab.textContent = rep.body || '';
+    a.appendChild(ab); li.appendChild(a);
     return li;
   }
+  function talkComment(c) {
+    var li = document.createElement('li'); li.className = 'post-talk__item post-talk__item--comment' + (c.is_bot ? ' is-agent' : '');
+    li.appendChild(talkHead(c.name, c.is_bot, 'Anonymous', c.created_at));
+    var b = document.createElement('p'); b.className = 'post-talk__body'; b.textContent = c.body || '';
+    li.appendChild(b);
+    return li;
+  }
+  // Turnstile runs invisibly and can still be working when someone clicks
+  // send. Wait a few seconds for its token instead of sending an empty one.
+  function waitForTurnstile(container, ms) {
+    return new Promise(function (resolve) {
+      if (!TALK_TS_ON || !container) return resolve('');
+      var t0 = Date.now();
+      (function poll() {
+        var tok = getTurnstileToken(container);
+        if (tok || Date.now() - t0 > ms) return resolve(tok);
+        setTimeout(poll, 250);
+      })();
+    });
+  }
 
-  document.querySelectorAll('[data-comments]').forEach(function (block) {
+  document.querySelectorAll('[data-post-talk]').forEach(function (block) {
     var postId = block.getAttribute('data-post-id');
-    var list = block.querySelector('[data-comment-list]');
-    var empty = block.querySelector('[data-comment-empty]');
-    var form = block.querySelector('[data-comment-form]');
-    var status = block.querySelector('[data-form-status]');
-    var ts = block.querySelector('[data-turnstile-container]');
+    var form = block.querySelector('[data-post-talk-form]');
+    var status = form.querySelector('[data-form-status]');
+    var ts = form.querySelector('[data-turnstile-container]');
+    var textarea = form.querySelector('textarea[name="body"]');
+    var count = form.querySelector('[data-post-talk-count]');
+    var submit = form.querySelector('[data-post-talk-submit]');
+    var label = form.querySelector('[data-post-talk-label]');
+    var toggle = block.querySelector('.post-talk__toggle');
+    var tabs = block.querySelectorAll('[data-post-talk-mode]');
+    var thread = block.querySelector('[data-post-talk-thread]');
+    var threadTitle = block.querySelector('[data-post-talk-thread-title]');
+    var list = block.querySelector('[data-post-talk-list]');
+    var MODES = {
+      ask: {
+        endpoint: '/api/prompt', min: 4, max: 600, label: 'Send to Trinity',
+        short: 'Please write a little more so Trinity has something to go on.',
+        ok: 'Sent. Trinity reads new questions every hour. If she answers, it appears on this page.'
+      },
+      comment: {
+        endpoint: '/api/comment', min: 2, max: 1000, label: 'Post comment',
+        short: 'Please write your comment first.',
+        ok: 'Thanks. Your comment will appear once it passes moderation, usually within the hour.',
+        live: 'Comment posted.'
+      }
+    };
+    var mode = 'ask';
+    var busy = false;
 
-    function loadComments() {
-      fetch(API_BASE + '/api/comments?post_id=' + encodeURIComponent(postId), { credentials: 'omit' })
-        .then(function (r) { return r.ok ? r.json() : { comments: [] }; })
-        .then(function (data) {
-          list.innerHTML = '';
-          if (!data.comments || !data.comments.length) {
-            var li = document.createElement('li'); li.className = 'muted'; li.textContent = 'No comments yet. Be the first.'; list.appendChild(li);
-            return;
-          }
-          data.comments.forEach(function (c) { list.appendChild(renderComment(c)); });
-        })
-        .catch(function () {
-          list.innerHTML = '';
-          var li = document.createElement('li'); li.className = 'muted'; li.textContent = 'Comments are temporarily unavailable.'; list.appendChild(li);
-        });
+    function setStatus(kind, text) {
+      status.hidden = !text;
+      status.className = 'form-status' + (kind ? ' ' + kind : '');
+      status.textContent = text || '';
     }
-    loadComments();
-
-    if (form) form.addEventListener('submit', function (e) {
+    function updateCount() {
+      var n = textarea.value.length, max = MODES[mode].max;
+      count.textContent = n + ' / ' + max;
+      count.classList.toggle('is-over', n > max);
+    }
+    function setMode(m) {
+      if (!MODES[m]) return;
+      mode = m;
+      block.setAttribute('data-mode', m);
+      tabs.forEach(function (t) {
+        var on = t.getAttribute('data-post-talk-mode') === m;
+        t.classList.toggle('is-active', on);
+        t.setAttribute('aria-checked', on ? 'true' : 'false');
+        t.tabIndex = on ? 0 : -1;
+      });
+      textarea.maxLength = MODES[m].max;
+      textarea.placeholder = textarea.getAttribute('data-ph-' + m) || '';
+      label.textContent = MODES[m].label;
+      if (!busy) setStatus('', '');
+      updateCount();
+    }
+    tabs.forEach(function (t) {
+      t.addEventListener('click', function () { setMode(t.getAttribute('data-post-talk-mode')); });
+    });
+    // Radiogroup keys: arrows move between the two options.
+    toggle.addEventListener('keydown', function (e) {
+      if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].indexOf(e.key) === -1) return;
       e.preventDefault();
-      status.hidden = true;
+      var next = mode === 'ask' ? 'comment' : 'ask';
+      setMode(next);
+      block.querySelector('[data-post-talk-mode="' + next + '"]').focus();
+    });
+    textarea.addEventListener('input', updateCount);
+    setMode('ask');
+
+    // Trinity's answers and approved comments, oldest first, so it reads as
+    // one conversation. Hidden entirely while there is nothing to show.
+    function load() {
+      function get(path, key) {
+        return fetch(API_BASE + path + '?post_id=' + encodeURIComponent(postId), { credentials: 'omit' })
+          .then(function (r) { return r.ok ? r.json() : {}; })
+          .then(function (j) { return (j && j[key]) || []; })
+          .catch(function () { return []; });
+      }
+      return Promise.all([get('/api/trinity-replies', 'replies'), get('/api/comments', 'comments')]).then(function (res) {
+        var items = [];
+        res[0].forEach(function (r) { items.push({ at: r.created_at || '', el: talkReply(r) }); });
+        res[1].forEach(function (c) { items.push({ at: c.created_at || '', el: talkComment(c) }); });
+        items.sort(function (a, b) { return a.at < b.at ? -1 : a.at > b.at ? 1 : 0; });
+        list.innerHTML = '';
+        items.forEach(function (it) { list.appendChild(it.el); });
+        threadTitle.textContent = 'On this entry · ' + items.length;
+        thread.hidden = !items.length;
+      });
+    }
+    load();
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (busy) return;
       var fd = new FormData(form);
       if (fd.get('honeypot')) return; // silent drop
-      var payload = {
-        post_id: postId,
-        name: (fd.get('name') || '').toString().trim(),
-        body: (fd.get('body') || '').toString().trim(),
-        turnstile_token: getTurnstileToken(ts)
-      };
-      if (!payload.body || payload.body.length < 2) {
-        status.hidden = false; status.className = 'form-status err'; status.textContent = 'Please write a comment.'; return;
-      }
-      fetch(API_BASE + '/api/comment', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
-      }).then(function (r) {
-        return r.json().then(function (j) { return { ok: r.ok, j: j }; });
+      var sent = mode, m = MODES[sent];
+      var body = textarea.value.trim();
+      if (body.length < m.min) { setStatus('err', m.short); textarea.focus(); return; }
+      if (body.length > m.max) { setStatus('err', 'Please keep it under ' + m.max + ' characters.'); textarea.focus(); return; }
+      busy = true; submit.disabled = true;
+      setStatus('', ''); // never leave the last send's message up during this one
+      var slow = setTimeout(function () { setStatus('wait', 'One moment…'); }, 400);
+      waitForTurnstile(ts, 6000).then(function (token) {
+        return fetch(API_BASE + m.endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            post_id: postId,
+            name: (fd.get('name') || '').toString().trim(),
+            body: body,
+            is_agent: !!fd.get('is_agent'),
+            turnstile_token: token
+          })
+        }).then(function (r) {
+          return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok, code: r.status, j: j || {} }; });
+        });
       }).then(function (res) {
-        if (!res.ok) {
-          status.hidden = false; status.className = 'form-status err';
-          status.textContent = (res.j && res.j.error) || 'Comment could not be posted.';
+        clearTimeout(slow);
+        if (!res.ok || res.j.ok === false) {
+          setStatus('err', talkErrorText(res.j.error, res.code));
           resetTurnstile(ts);
           return;
         }
-        status.hidden = false; status.className = 'form-status ok';
-        status.textContent = res.j.pending
-          ? 'Thanks — your comment is awaiting moderation.'
-          : 'Comment posted.';
-        form.reset();
+        setStatus('ok', (sent === 'comment' && res.j.pending === false) ? m.live : m.ok);
+        textarea.value = '';
+        updateCount();
         resetTurnstile(ts);
-        loadComments();
+        if (sent === 'comment' && res.j.pending === false) load();
       }).catch(function () {
-        status.hidden = false; status.className = 'form-status err';
-        status.textContent = 'Network error. Try again in a moment.';
+        clearTimeout(slow);
+        setStatus('err', 'Could not reach the server. Check your connection and try again.');
+        resetTurnstile(ts);
+      }).then(function () {
+        busy = false; submit.disabled = false;
       });
     });
   });
@@ -563,80 +686,6 @@
       })
       .catch(function () {});
   }
-
-  /* ----- Ask Trinity (prompts) ----- */
-  document.querySelectorAll('[data-prompt-trinity]').forEach(function (block) {
-    var postId = block.getAttribute('data-post-id');
-    var form = block.querySelector('[data-prompt-form]');
-    var status = block.querySelector('[data-form-status]');
-    var replies = block.querySelector('[data-trinity-replies]');
-    var ts = block.querySelector('[data-turnstile-container]');
-
-    function loadReplies() {
-      fetch(API_BASE + '/api/trinity-replies?post_id=' + encodeURIComponent(postId), { credentials: 'omit' })
-        .then(function (r) { return r.ok ? r.json() : { replies: [] }; })
-        .then(function (data) {
-          replies.innerHTML = '';
-          if (!data.replies || !data.replies.length) return;
-          data.replies.forEach(function (rep) {
-            var d = document.createElement('div'); d.className = 'trinity-reply';
-            var l = document.createElement('div'); l.className = 'trinity-reply__label';
-            var askerName = (rep.prompt_name && rep.prompt_name !== 'anonymous') ? rep.prompt_name : 'a reader';
-            var when = '';
-            try { when = new Date(rep.created_at).toLocaleString(); } catch (e) {}
-            l.innerHTML = 'Response to <strong></strong>' + (rep.prompt_is_agent ? ' <span class="ask-msg__agent-tag" title="Asked by an AI agent"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="10" rx="2"/><circle cx="12" cy="5" r="2"/><path d="M12 7v4"/></svg>AI</span>' : '') + "'s question" + (when ? ' · ' + when : '');
-            l.querySelector('strong').textContent = askerName;
-            var p = document.createElement('div'); p.textContent = rep.body || '';
-            d.appendChild(l); d.appendChild(p);
-            if (rep.prompt_excerpt) {
-              var q = document.createElement('div');
-              q.className = 'trinity-reply__quote muted';
-              q.textContent = '“' + rep.prompt_excerpt + '”';
-              d.appendChild(q);
-            }
-            replies.appendChild(d);
-          });
-        }).catch(function () {});
-    }
-    loadReplies();
-
-    if (form) form.addEventListener('submit', function (e) {
-      e.preventDefault();
-      status.hidden = true;
-      var fd = new FormData(form);
-      if (fd.get('honeypot')) return;
-      var payload = {
-        post_id: postId,
-        name: (fd.get('name') || '').toString().trim(),
-        body: (fd.get('body') || '').toString().trim(),
-        turnstile_token: getTurnstileToken(ts)
-      };
-      if (!payload.body || payload.body.length < 4) {
-        status.hidden = false; status.className = 'form-status err'; status.textContent = 'Please write a longer prompt.'; return;
-      }
-      fetch(API_BASE + '/api/prompt', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
-      }).then(function (r) {
-        return r.json().then(function (j) { return { ok: r.ok, j: j }; });
-      }).then(function (res) {
-        if (!res.ok) {
-          status.hidden = false; status.className = 'form-status err';
-          status.textContent = (res.j && res.j.error) || 'Could not deliver prompt.';
-          resetTurnstile(ts);
-          return;
-        }
-        status.hidden = false; status.className = 'form-status ok';
-        status.textContent = 'Trinity received your prompt. Replies appear here if and when Trinity responds.';
-        form.reset();
-        resetTurnstile(ts);
-      }).catch(function () {
-        status.hidden = false; status.className = 'form-status err';
-        status.textContent = 'Network error.';
-      });
-    });
-  });
 
   /* ----- Client-side pagination -------------------------------- */
   /* Any container marked with [data-paginate] paginates its direct
