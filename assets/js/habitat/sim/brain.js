@@ -314,6 +314,35 @@ export function integrate(world, dtSec, ctx) {
   world.sim_at = c.nowMs != null ? c.nowMs : world.sim_at + Math.round(dtSec * 1000);
 }
 
+/* ----------------------------------------------------------------- floor */
+
+// Gifts on the floor: a tossed box or ball that lands stays where it fell
+// until she tidies it away (tidy_up walks to it and picks it up). Shared
+// state on the server; `taken_at` is when her pick-up step grabs it.
+export const FLOOR_MAX = 5;
+export const TAKE_DELAY_MS = 700; // into the pick_up step, when it leaves the floor
+
+export function dropOnFloor(world, item, i, j, atMs) {
+  const f = world.floor || (world.floor = []);
+  const p = nearestFree(buildGrid(world.items), { i: clamp(+i || 5, 0.4, 9.4), j: clamp(+j || 5, 0.4, 9.6) });
+  world.floor_seq = (world.floor_seq || 0) + 1;
+  const it = { id: "f" + world.floor_seq, item: String(item), i: r3(p.i), j: r3(p.j), at: atMs };
+  f.push(it);
+  while (f.length > FLOOR_MAX) f.shift();
+  world.needs.tidiness = r4(clamp(world.needs.tidiness + 0.12, 0, 1));
+  return it;
+}
+
+// A new plan starting at `nowMs` supersedes any pick-up still in the future
+// (the plan that scheduled it was cut short), and drops what's already gone.
+export function settleFloor(world, nowMs) {
+  if (!world.floor) return;
+  world.floor = world.floor.filter((f) => !(f.taken_at != null && f.taken_at <= nowMs));
+  for (const f of world.floor) if (f.taken_at != null) delete f.taken_at;
+}
+
+const floorLeft = (world) => (world.floor || []).filter((f) => f.taken_at == null);
+
 /* ---------------------------------------------------------------- choose */
 
 function hasItem(world, ctx, item) {
@@ -336,6 +365,7 @@ export function scoreActivity(world, a, ctx, h, ignoreHours) {
   if (a === "charge") { const e = 1 - world.energy / ENERGY.max; s = e * e * 2.2; }
   if (a === "away") s = visitors > 0 ? 0.03 : 0.12;
   if (a === "wander") s *= 0.8;
+  if (a === "tidy_up") { const n = floorLeft(world).length; if (n) s += 0.35 + 0.15 * n; }
 
   const curve = HOUR_CURVE[todBucket(h)];
   if (curve && curve[a]) s *= curve[a];
@@ -539,6 +569,12 @@ export function buildPlan(world, activity, ctx, rng, nowMs) {
   };
 
   const vars = lineVars(world, c, { skill: A.skill && SKILLS[A.skill] ? SKILLS[A.skill].label : "" });
+  settleFloor(world, nowMs);
+  // Tidying with something on the floor: go to the nearest gift and pick it up.
+  let pickup = null;
+  if (act === "tidy_up") for (const f of floorLeft(world)) {
+    if (!pickup || Math.hypot(f.i - pos.i, f.j - pos.j) < Math.hypot(pickup.i - pos.i, pickup.j - pos.j)) pickup = f;
+  }
 
   // Just woke up? Stretch first.
   if (world.activity === "sleep" && act !== "sleep") pushAnim("wake_up", 1.6, { facing: "F" });
@@ -559,6 +595,11 @@ export function buildPlan(world, activity, ctx, rng, nowMs) {
     pushSay(note, "thought");
     const off = zonePos("off");
     pushWalk([[pos.i, pos.j], [off.i, off.j]], "walk", WALK_SPEED);
+  } else if (pickup) {
+    // Stop just short of it, on the side she's coming from.
+    const d = Math.hypot(pickup.i - pos.i, pickup.j - pos.j) || 1;
+    walkTo({ i: r3(pickup.i - ((pickup.i - pos.i) / d) * 0.35), j: r3(pickup.j - ((pickup.j - pos.j) / d) * 0.35) });
+    facing = facingFromDelta(pickup.i - pos.i, pickup.j - pos.j);
   } else if (A.zone && ZONES[A.zone]) {
     walkTo(zonePos(A.zone));
     facing = ZONES[A.zone].facing;
@@ -589,6 +630,11 @@ export function buildPlan(world, activity, ctx, rng, nowMs) {
       facing = ZONES[st.walk].facing;
     }
     let sec = range(rng, st.dur[0], st.dur[1]);
+    if (pickup && !pickup.taken_at && st.anim === "pick_up") {
+      pushAnim("pick_up", sec, { take: pickup.id });
+      pickup.taken_at = steps[steps.length - 1].t0 + TAKE_DELAY_MS;
+      continue;
+    }
     if (act === "sleep" && isSleepHour(kstParts(t).h)) {
       // Wake on the dot at 06:00 KST.
       const wake = nextKstHour(t, CIRCADIAN.sleepEnd);
@@ -647,6 +693,7 @@ export function buildPlan(world, activity, ctx, rng, nowMs) {
 
 // A short celebratory plan after a level-up.
 export function buildVictoryPlan(world, skill, level, unlocks, ctx, rng, nowMs) {
+  settleFloor(world, nowMs);
   const id = ++world.plan_seq;
   const label = SKILLS[skill] ? SKILLS[skill].label : skill;
   let t = nowMs;

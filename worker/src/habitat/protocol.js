@@ -96,6 +96,8 @@ export function publicWorld(world, plan, interrupt, now) {
     days_alive: daysAlive(now),
     kst_date: world.kst_date,
     activity: world.activity,
+    // Gifts lying on the floor ({id,item,i,j,at,taken_at?}); taken_at = when her pick-up grabs it.
+    floor: (world.floor || []).map((f) => Object.assign({}, f)),
   };
 }
 

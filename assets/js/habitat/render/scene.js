@@ -5,6 +5,7 @@ import { Animator, Facing, Spring, family } from "./animator.js";
 import { drawPlaceholder, drawFrame, drawBlend } from "./trinity.js";
 import { Particles } from "./particles.js";
 import { Pet } from "./pet.js";
+import { Flies } from "./flies.js";
 import { hitFrame } from "./loader.js";
 
 const T_SCALE_ATLAS = 0.8, T_SCALE_PH = 0.86, HEAD = 104; // design px feet→head (bubble anchor)
@@ -41,6 +42,8 @@ export class Scene {
     this.amb = 0; this.t = 0; this.ft = []; this.fps = 0;
     this.agents = []; this.agentT = 0; this.archive = null;
     this.pet = new Pet(); this.pet.emit = (fx, x, y) => this.parts.emit(fx, x, y, this.atlas);
+    this.flies = new Flies(); this.flies.emit = (x, y) => this.parts.emit("fx_sparkle_small", x, y, this.atlas);
+    this.floor = []; this.floorObjs = new Map(); this.flyKey = "";
   }
   setAtlas(a) { this.atlas = a; this.anim.setAtlas(a); }
   get pages() { return (this.atlas && this.atlas.pages) || {}; }
@@ -237,6 +240,8 @@ export class Scene {
       it.t += dt; it.vz -= 900 * dt; it.z += it.vz * dt;
       if (it.item === "ball" && !this.reduced) it.rot = (it.rot || 0) + dt * 7 * Math.exp(-it.t * 0.9); // rolls, then settles
       if (it.z <= 0) { it.z = 0; if (Math.abs(it.vz) > 120) { it.vz = -it.vz * 0.4; this.parts.emit("fx_dust", ...P(it.i, it.j, 0)); } else it.vz = 0; }
+      // A thrown gift that landed hands over to its shared floor copy (same spot).
+      if (!it.to && it.z === 0 && it.vz === 0 && this.floor.some((f) => f.item === it.item && Math.hypot(f.i - it.i, f.j - it.j) < 0.35)) it.life = it.t;
       if (it.to && it.t > 0.5) { const k = Math.min(1, (it.t - 0.5) * 3); it.i += (it.to.i - it.i) * k; it.j += (it.to.j - it.j) * k; if (k >= 1) it.life = 0; }
     }
     this.items = this.items.filter((it) => it.t < it.life);
@@ -249,6 +254,17 @@ export class Scene {
     if (sample) this.updateActor(sample, dt);
     this.updateItems(dt);
     const a = this.actor;
+    // Gifts lying on the floor (shared, from the server); stable objects per id.
+    const fl = (live && live.floor) || [];
+    if (fl.length || this.floor.length) {
+      const seen = new Set();
+      this.floor = fl.map((f) => { seen.add(f.id); let o = this.floorObjs.get(f.id); if (!o) { o = { item: f.item, i: f.i, j: f.j, z: 0, vz: 0, t: 0, life: Infinity }; this.floorObjs.set(f.id, o); } return o; });
+      for (const k of this.floorObjs.keys()) if (!seen.has(k)) this.floorObjs.delete(k);
+    }
+    // Fireflies for everyone else watching.
+    const ws = (live && live.watchers) || [], fk = ws.join(",");
+    if (fk !== this.flyKey) { this.flyKey = fk; this.flies.sync(ws); }
+    this.flies.update(dt, this.t, a.alpha > 0.05 ? { i: a.i, j: a.j } : null, this.reduced);
     this.pet.update(dt, a.alpha > 0.05 ? { i: a.i, j: a.j, fam: a.fam, resting: !!(live && live.charging) } : null, this.unlocked, this.reduced);
     this.parts.update(dt);
     this.follow(dt, this.reduced);
@@ -269,7 +285,7 @@ export class Scene {
     // Depth-sorted props + entities.
     const list = this.room.props.map((p) => ({ p, key: (p.rect[0] + p.rect[2] + p.rect[1] + p.rect[3]) / 2 }));
     list.sort((a, b) => a.key - b.key);
-    const ents = [{ e: "trinity", i: this.actor.i, j: this.actor.j }, { e: "pet", i: this.pet.i, j: this.pet.j }, ...this.items.map((it) => ({ e: "item", it, i: it.i, j: it.j }))];
+    const ents = [{ e: "trinity", i: this.actor.i, j: this.actor.j }, { e: "pet", i: this.pet.i, j: this.pet.j }, ...this.items.map((it) => ({ e: "item", it, i: it.i, j: it.j })), ...this.floor.map((it) => ({ e: "item", it, i: it.i, j: it.j }))];
     ents.sort((a, b) => a.i + a.j - (b.i + b.j));
     const order = list.slice();
     for (const en of ents) {
@@ -280,6 +296,7 @@ export class Scene {
     // Shadows first (on the floor, under everything standing).
     this.drawShadow(this.actor.i, this.actor.j, this.actor.z, 1, this.actor.alpha);
     for (const it of this.items) this.drawShadow(it.i, it.j, it.z, 0.45, 1);
+    for (const it of this.floor) this.drawShadow(it.i, it.j, 0, 0.45, 1);
     this.pet.drawShadow(c);
     const night = this.room.L && !!this.room.L.stars;
     for (const d of order) {
@@ -306,6 +323,7 @@ export class Scene {
       if (sp && this.weldT <= 0) { this.weldT = 0.25 + Math.random() * 0.5; this.parts.emit("weld", sp[0] + (Math.random() - 0.5) * 14, sp[1] - 4, this.atlas); }
     }
     this.parts.draw(c, this.atlas, this.pages);
+    this.flies.draw(c, this.t, this.reduced);
     drawTop(c, this.t, this.unlocked, this.actor.fam === "dance");
     // Frame-time bookkeeping for auto-degrade.
     const ft = performance.now() - t0 + (dt > 0.03 ? 8 : 0);

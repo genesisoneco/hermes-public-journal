@@ -62,6 +62,25 @@ describe('TrinityHabitat', () => {
     expect(bad.ok).toBe(false);
   });
 
+  it('a dropped toss stays on the floor and shows in snapshots', async () => {
+    const stub = stubFor('floor');
+    await stub.getSnapshot();
+    await runInDurableObject(stub, (inst) => {
+      const now = Date.now();
+      // Far from her, so it can't be a catch or a hit.
+      const pos = inst.world.pos, i = pos.i < 5 ? 8.5 : 1.5, j = pos.j < 5 ? 6.5 : 3.0;
+      const r = inst.interactCore({ k: 'toss', item: 'box', i, j }, who(1), now);
+      expect(r.ok).toBe(true);
+      const fi = r.ev.data.floor_item;
+      expect(fi).toMatchObject({ item: 'box' });
+      expect(fi.at).toBeGreaterThan(now);
+      expect(inst.world.floor.map((f) => f.id)).toContain(fi.id);
+    });
+    const snap = await stub.getSnapshot();
+    expect(snap.world.floor.length).toBe(1);
+    expect(snap.world.floor[0].item).toBe('box');
+  });
+
   it('spam raises a shield, then teleports', async () => {
     const stub = stubFor('spam');
     await stub.getSnapshot();

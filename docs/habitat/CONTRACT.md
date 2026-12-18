@@ -92,6 +92,8 @@ World = {
   memory:Array<{at, kind, text}>,                      // ≤12
   counters:{ today:{...}, lifetime:{ pokes, pets, tickles, waves, pushes, feeds, tosses, visitors } },
   xpToday:{ [skill]: { self:number, visitor:number } },
+  floor?:Array<{ id:string, item:"box"|"ball", i, j, at:ms, taken_at?:ms }>,  // ≤5 gifts lying where they fell
+  floor_seq?:number,
 }
 
 Plan = {
@@ -99,7 +101,8 @@ Plan = {
   started_at:ms, ends_at:ms,
   steps: Array<
     | { kind:"walk", t0, t1, path:Array<[i,j]>, speed:number /*tiles/s*/, anim:"walk"|"run"|"float" }
-    | { kind:"anim", t0, t1, anim:string, loop?:boolean, facing?:"F"|"B"|"L"|"R", fumble?:boolean }
+    | { kind:"anim", t0, t1, anim:string, loop?:boolean, facing?:"F"|"B"|"L"|"R", fumble?:boolean,
+        take?:string /* floor item id she picks up; it leaves the floor at t0 + 700 ms */ }
     | { kind:"say",  t0, text:string, ttl:number /*ms*/, style:"speech"|"thought" }
     | { kind:"fx",   t0, fx:string, at?:"head"|"feet"|{i,j} }
     | { kind:"teleport", t0, to:{i,j} }
@@ -108,6 +111,8 @@ Plan = {
 Brief = { date, mood, mood_intensity, wishes:[{activity,weight,note}], thoughts:string[],
           practicing_skill, new_item?, post_url, post_title, source:"hermes"|"derived" }
 ```
+
+**Floor gifts (2026-12-18).** A tossed box or ball she doesn't catch lands on the floor (`dropOnFloor`, at the toss's `i,j` nudged onto a free tile) and stays until a `tidy_up` plan walks to it; that plan's `pick_up` step carries `take`. Each new plan first runs `settleFloor`: items whose `taken_at` has passed are gone, and a `taken_at` still in the future (its plan was cut short) is cleared, so the gift is back on the floor. Clients mirror the same rule when a plan arrives. Items show from `at` (after the fall).
 
 `walk` steps give the anim family. The client appends the facing suffix from the path direction: `walk` → `walk_R`, and so on.
 
@@ -119,13 +124,13 @@ All frames are JSON. Client-to-server frames are at most 512 bytes. Times are se
 
 ```jsonc
 {"t":"hello","v":1,"rules_version":"…","you":{"id":"v7f3","color":"#7ee0a8"},"now":1768800000000}
-{"t":"snap","seq":1,"world":{/* public World subset: pos,facing,energy,mood,crowd,items,wishlist,skills(with lvl),days_alive,kst_date */},
+{"t":"snap","seq":1,"world":{/* public World subset: pos,facing,energy,mood,crowd,items,wishlist,skills(with lvl),days_alive,kst_date,activity,floor */},
  "plan":{/*Plan*/},"interrupt":null|{kind,untilMs,anims,fx,say,pos},"brief":{date,mood,thoughts,practicing_skill,post_url,post_title}|null,
  "presence":{"n":7,"colors":["#…"]},"recent":[{at,kind,data}]}
 {"t":"plan","seq":2,"plan":{/*Plan*/}}
 {"t":"ev","seq":3,"kind":"reaction|pushed|shield|teleport|level_up|unlock|brief|item_arrived|fed|mood","by":"#7ee0a8","at":ms,
  "nonce":"…optional, echoes the client's",
- "data":{/*kind specific, e.g. {skill,level,unlocks} or {fling:{start,v}}*/},"reaction":{/*Reaction*/}}
+ "data":{/*kind specific, e.g. {skill,level,unlocks} or {fling:{start,v}}; a toss adds {item,i,j,result} and, unless caught, floor_item*/},"reaction":{/*Reaction*/}}
 {"t":"stat","seq":4,"energy":71.9,"mood":{…},"crowd":{…}}
 {"t":"pr","n":7,"colors":["#…"]}
 {"t":"rx","e":"💜","by":"#7ee0a8"}

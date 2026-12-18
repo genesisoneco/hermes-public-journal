@@ -49,6 +49,7 @@ export async function mount(el, opts = {}) {
   const clock = makeClock(flags);
   const mq = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)");
   const reduced = !!(mq && mq.matches);
+  let myColor = null; // our presence colour (hello.you), so our own firefly isn't drawn
   const smT = [];
   let extT = 0, raf = 0, last = performance.now(), dirty = true, visible = true, hudT = 0, running = false, ready = false;
 
@@ -88,7 +89,7 @@ export async function mount(el, opts = {}) {
   else {
     const ep = endpoints(opts.api || el.dataset.api);
     socket = new Socket(ep.ws, (m) => {
-      if (m.t === "hello") { if (!clock.frozen && m.now) clock.setOffset(m.now - Date.now()); return; }
+      if (m.t === "hello") { if (!clock.frozen && m.now) clock.setOffset(m.now - Date.now()); if (m.you && m.you.color) myColor = m.you.color; return; }
       if (m.t === "snap") { stopOffline(); director.mode = "live"; el.dataset.net = "live"; clearTimeout(fallbackT); }
       if (director.mode === "live") director.handle(m);
       dirty = true;
@@ -139,7 +140,13 @@ export async function mount(el, opts = {}) {
     else if (m.kind === "teleport") text = "she teleported somewhere calmer";
     else if (m.kind === "fed") text = `${who} fed her a ${d.item || "snack"}`;
     else if (d.gesture && VERB[d.gesture]) text = `${who} ${VERB[d.gesture]}`;
-    if (!m.mine && who !== "you" && d.gesture === "toss" && d.toss) scene.addItem({ item: d.toss.item, i: d.toss.i, j: d.toss.j, z: 260 });
+    if (!m.mine && who !== "you" && d.gesture === "toss" && d.item && d.i != null) {
+      // Someone else's throw: watch it fall; a dropped one then stays on the floor (data.floor_item).
+      const fi = d.floor_item;
+      scene.addItem({ item: d.item, i: fi ? fi.i : d.i, j: fi ? fi.j : d.j, z: 260, life: fi ? 3 : 6 });
+    }
+    // Their firefly dives to her, so you can tell who did what.
+    if (!m.mine && who !== "you" && d.gesture && m.by && m.by !== myColor) scene.flies.dart(m.by, reduced);
     if (text) hud.tick(text, m.at);
   });
 
@@ -219,8 +226,14 @@ export async function mount(el, opts = {}) {
     const resting = !!s && /charg|sleep/.test(s.anim);
     // What she is doing in place (not while walking there): lights up the prop she uses.
     const doing = s && !s.moving && director.plan ? { act: director.plan.activity, i: s.i, j: s.j } : null;
+    // Everyone else watching (presence colours, minus one of ours) and the gifts on the floor.
+    let watchers = [];
+    if (director.mode === "live" && director.presence && director.presence.colors) {
+      watchers = director.presence.colors.slice();
+      const me = watchers.indexOf(myColor); if (me >= 0) watchers.splice(me, 1); else watchers.pop();
+    }
     scene.render(now, dt, s, {
-      kst, atDesk, charging: resting, doing,
+      kst, atDesk, charging: resting, doing, watchers, floor: director.mode === "live" ? director.floorAt(now) : null,
       energy: director.world ? director.world.energy : null,
       agents: agentsFor(director, resting),
       weather: wx,

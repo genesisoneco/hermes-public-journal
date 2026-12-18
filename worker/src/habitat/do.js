@@ -15,7 +15,7 @@ import { ACTIVITIES, CROWD, ENERGY, ITEMS, SKILLS } from '../../../assets/js/hab
 import { hashSeed, mulberry32 } from '../../../assets/js/habitat/sim/rng.js';
 import { kstParts } from '../../../assets/js/habitat/sim/clock.js';
 import {
-  addXp, buildPlan, buildVictoryPlan, catchUp, checkUnlocks, chooseActivity, completePlan,
+  addXp, buildPlan, buildVictoryPlan, catchUp, checkUnlocks, chooseActivity, completePlan, dropOnFloor,
   integrate, levelFor, newWorld, nudgeMood, posAt, remember, rollDay, setMoodBaseline,
 } from '../../../assets/js/habitat/sim/brain.js';
 import { selectReaction } from '../../../assets/js/habitat/sim/reactions.js';
@@ -354,6 +354,9 @@ export class TrinityHabitat extends DurableObject {
     if (reaction.fling) data.fling = { start: reaction.fling.start, v: reaction.fling.v, landing: reaction.fling.landing, outcome: reaction.fling.outcome };
     if (k === 'feed') data.item = reaction.item;
     if (k === 'toss') Object.assign(data, { item: msg.item, i: msg.i, j: msg.j, result: reaction.toss });
+    // Anything she didn't catch stays on the floor until she tidies it (it
+    // shows once it has fallen, ~0.9 s after the throw).
+    if (k === 'toss' && reaction.toss !== 'catch') data.floor_item = dropOnFloor(w, msg.item, msg.i, msg.j, now + 900);
     const extra = { by: who.color, reaction };
     if (msg.nonce) extra.nonce = msg.nonce;
     const ev = this.broadcast(Object.assign({ t: 'ev', kind, at: now, data }, extra));

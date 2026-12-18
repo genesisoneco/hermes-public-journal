@@ -7,6 +7,7 @@ import { worldToScreen, screenToWorld, facingFromDelta } from '../../../assets/j
 import { buildGrid, findPath, nearestFree } from '../../../assets/js/habitat/sim/grid.js';
 import {
   newWorld, integrate, chooseActivity, buildPlan, levelFor, addXp, moodLabel, catchUp, checkUnlocks, rollDay, posAt,
+  dropOnFloor, settleFloor, scoreActivity, FLOOR_MAX, TAKE_DELAY_MS,
 } from '../../../assets/js/habitat/sim/brain.js';
 import { selectReaction } from '../../../assets/js/habitat/sim/reactions.js';
 import { simulateFling, flingVelocity } from '../../../assets/js/habitat/sim/physics.js';
@@ -218,6 +219,41 @@ describe('plans', () => {
     expect(tele.steps.some((s) => s.kind === 'fx' && s.fx === 'fx_star_blue')).toBe(true);
     // The eyepiece spot is walkable with the telescope standing there.
     expect(nearestFree(buildGrid(w.items), ZONES.telescope)).toEqual({ i: ZONES.telescope.i, j: ZONES.telescope.j });
+  });
+
+  it('floor gifts: tidy_up walks to one, picks it up, and it leaves the floor', () => {
+    const w = newWorld(3, at(14));
+    const base = scoreActivity(w, 'tidy_up', { nowMs: at(14) }, 14);
+    const it = dropOnFloor(w, 'box', 7.2, 6.8, at(14));
+    expect(it).toMatchObject({ item: 'box', i: 7.2, j: 6.8 });
+    expect(scoreActivity(w, 'tidy_up', { nowMs: at(14) }, 14)).toBeGreaterThan(base + 0.3);
+    const p = buildPlan(w, 'tidy_up', { nowMs: at(14) }, mulberry32(8), at(14));
+    const walk = p.steps.find((s) => s.kind === 'walk'), end = walk.path[walk.path.length - 1];
+    expect(Math.hypot(end[0] - 7.2, end[1] - 6.8)).toBeLessThan(0.5);
+    const take = p.steps.find((s) => s.take === it.id);
+    expect(take.anim).toBe('pick_up');
+    expect(it.taken_at).toBe(take.t0 + TAKE_DELAY_MS);
+    // Gone once the next plan starts after the pick-up.
+    settleFloor(w, p.ends_at);
+    expect(w.floor).toEqual([]);
+  });
+
+  it('floor gifts: an interrupted pick-up puts the gift back', () => {
+    const w = newWorld(3, at(14));
+    const it = dropOnFloor(w, 'ball', 3.2, 6.6, at(14));
+    const p = buildPlan(w, 'tidy_up', { nowMs: at(14) }, mulberry32(8), at(14));
+    const take = p.steps.find((s) => s.take === it.id);
+    buildPlan(w, 'think', { nowMs: take.t0 - 100 }, mulberry32(9), take.t0 - 100); // cut short before she reached it
+    expect(w.floor).toHaveLength(1);
+    expect(w.floor[0].taken_at).toBeUndefined();
+  });
+
+  it('floor gifts: capped, nudged off furniture', () => {
+    const w = newWorld(3, at(14));
+    for (let k = 0; k < FLOOR_MAX + 2; k++) dropOnFloor(w, 'box', 5.5, 5.5, at(14) + k);
+    expect(w.floor).toHaveLength(FLOOR_MAX);
+    const onDesk = dropOnFloor(w, 'box', 3.5, 0.5, at(14));
+    expect(buildGrid(w.items).blocked[Math.floor(onDesk.j) * 10 + Math.floor(onDesk.i)]).toBe(0);
   });
 
   it('away walks out the door and back', () => {

@@ -4,7 +4,7 @@
 // Pure data: no DOM, no Workers APIs. Bump RULES_VERSION on any change that
 // alters behaviour so clients reload tables on mismatch.
 
-export const RULES_VERSION = "2026.12.18-1";
+export const RULES_VERSION = "2026.12.18-2";
 
 // Trinity's first journal entry. Used for "days alive".
 export const BORN = "2026-05-10";

@@ -58,6 +58,7 @@ export class Director {
     const prev = this.plan;
     this.plan = plan;
     if (this.world && plan.activity) this.world.activity = plan.activity;
+    this.settleFloor(plan);
     if (!prev || prev.id !== plan.id) this.emit("plan", { plan, fresh: !!fresh });
     // Stale say steps from a plan we joined mid-way shouldn't all fire at once.
     if (fresh || !prev) for (const [k, s] of plan.steps.entries()) if ((s.kind === "say" || s.kind === "fx") && s.t0 < this.clock.now() - 4000) this.fired.add(plan.id + ":" + k);
@@ -69,6 +70,23 @@ export class Director {
     const lateReal = plan.started_at != null ? (now - plan.started_at) / Math.max(1, this._rate || 1) : Infinity;
     if (!fresh && lateReal > 60 && DIST(p0, this.last) > 0.6) this.startRecover(this.last);
   }
+  // Floor gifts, the same rule as brain.settleFloor: a new plan drops what was
+  // already picked up and returns any pick-up it superseded, then its own
+  // `take` steps say when each gift leaves the floor.
+  settleFloor(plan) {
+    const w = this.world; if (!w || !w.floor) return;
+    const t = plan.started_at;
+    w.floor = w.floor.filter((f) => !(f.taken_at != null && f.taken_at <= t));
+    for (const f of w.floor) if (f.taken_at != null) delete f.taken_at;
+    for (const s of plan.steps || []) if (s.take) { const f = w.floor.find((x) => x.id === s.take); if (f) f.taken_at = s.t0 + 700; }
+  }
+  addFloor(fi) {
+    if (!fi || !this.world) return;
+    const f = this.world.floor || (this.world.floor = []);
+    if (!f.some((x) => x.id === fi.id)) { f.push({ ...fi }); while (f.length > 5) f.shift(); }
+  }
+  // Gifts visible at `now`: landed, and not yet picked up.
+  floorAt(now) { return ((this.world && this.world.floor) || []).filter((f) => (f.at || 0) <= now && !(f.taken_at != null && f.taken_at <= now)); }
   // A plan known ahead of time (offline: deterministic schedule); adopted in
   // sample() exactly when it starts.
   queuePlan(plan) { if (plan && (!this.plan || plan.id !== this.plan.id)) this.nextPlan = plan; }
@@ -78,6 +96,7 @@ export class Director {
     this.recent.push({ at: m.at, kind: m.kind, data: m.data, by: m.by });
     if (this.recent.length > 20) this.recent.shift();
     if (m.data && m.data.world && this.world) Object.assign(this.world, m.data.world);
+    if (m.data && m.data.floor_item) this.addFloor(m.data.floor_item);
     // Our own gestures were predicted locally; still take the server's version
     // when it escalated (shield / teleport / asleep) beyond what we predicted.
     const sk = m.reaction && m.reaction.interrupt && m.reaction.interrupt.kind;
