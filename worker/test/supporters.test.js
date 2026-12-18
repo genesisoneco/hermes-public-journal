@@ -63,6 +63,9 @@ function fakeFetch(input, init) {
     return Promise.resolve(st ? Response.json(st) : new Response('Transaction not found', { status: 404 }));
   }
   const req = JSON.parse(init.body);
+  if (chainState.__miss && chainState.__miss.some(d => url.includes(d))) {
+    return Promise.resolve(Response.json({ jsonrpc: '2.0', id: 1, result: null }));
+  }
   return Promise.resolve(Response.json({ jsonrpc: '2.0', id: 1, result: rpcResult(url, req.method, req.params) }));
 }
 
@@ -109,6 +112,15 @@ describe('POST /api/supporters/claim', () => {
     expect(r.body.supporter).toMatchObject({ asset: 'ETH', amount: '0.01', chain: 'ethereum' });
     expect(calls.some(u => u.includes('publicnode'))).toBe(true);
     expect(calls.some(u => u.includes('cloudflare-eth.com'))).toBe(true);
+  });
+
+  it('asks the next endpoint when one has no record of the tx', async () => {
+    const h = hex64('8');
+    chainState.__miss = ['publicnode'];
+    chainState[h] = { tx: { to: EVM, value: '0x' + (10n ** 15n).toString(16), input: '0x' }, rcpt: { status: '0x1', blockNumber: '0x1', logs: [] } };
+    const r = await claim({ chain: 'ethereum', tx_hash: h, handle: 'pruned-node' });
+    expect(r.status).toBe(200);
+    expect(r.body.supporter.amount).toBe('0.001');
   });
 
   it('reports rpc_error only when every endpoint is down', async () => {

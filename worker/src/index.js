@@ -1927,10 +1927,12 @@ async function fetchWithTimeout(url, init) {
   });
 }
 
-// JSON-RPC against each URL in turn. A JSON-RPC error that is not about the
-// endpoint itself (e.g. "invalid params") is final, not a reason to move on.
-async function rpcCallAny(urls, method, params) {
+// JSON-RPC against each URL in turn; an endpoint that errors is skipped.
+// With missIsRetry, a null result (node pruned its tx index, or lags) also
+// moves on: "not found" is only final once every reachable endpoint agrees.
+async function rpcCallAny(urls, method, params, missIsRetry = false) {
   let lastErr = 'rpc_error';
+  let sawMiss = false;
   for (const url of urls) {
     try {
       const r = await fetchWithTimeout(url, {
@@ -1945,12 +1947,15 @@ async function rpcCallAny(urls, method, params) {
         console.log(`supporters rpc ${url} ${method}: ${lastErr}`);
         continue;
       }
-      return j.result === undefined ? null : j.result;
+      const result = j.result === undefined ? null : j.result;
+      if (result === null && missIsRetry) { sawMiss = true; continue; }
+      return result;
     } catch (e) {
       lastErr = String((e && e.name) || e);
       console.log(`supporters rpc ${url} ${method}: ${lastErr}`);
     }
   }
+  if (sawMiss) return null;
   throw new Error(lastErr);
 }
 
@@ -1972,7 +1977,7 @@ async function verifySolanaTx(env, tx_hash) {
   let tx;
   try {
     tx = await rpcCallAny(rpcList(env, 'SOLANA_RPC', SOLANA_RPCS), 'getTransaction',
-      [tx_hash, { encoding: 'jsonParsed', maxSupportedTransactionVersion: 0, commitment: 'confirmed' }]);
+      [tx_hash, { encoding: 'jsonParsed', maxSupportedTransactionVersion: 0, commitment: 'confirmed' }], true);
   } catch (_e) { return { ok: false, reason: 'rpc_error' }; }
   if (!tx) return { ok: false, reason: 'tx_not_found' };
   if (tx.meta && tx.meta.err) return { ok: false, reason: 'tx_failed' };
@@ -2014,8 +2019,8 @@ async function verifyEvmTx(env, chain, tx_hash) {
   let tx, rcpt;
   try {
     [tx, rcpt] = await Promise.all([
-      rpcCallAny(urls, 'eth_getTransactionByHash', [tx_hash]),
-      rpcCallAny(urls, 'eth_getTransactionReceipt', [tx_hash])
+      rpcCallAny(urls, 'eth_getTransactionByHash', [tx_hash], true),
+      rpcCallAny(urls, 'eth_getTransactionReceipt', [tx_hash], true)
     ]);
   } catch (_e) { return { ok: false, reason: 'rpc_error' }; }
   if (!tx || !rcpt) return { ok: false, reason: 'tx_not_found' };
@@ -2023,7 +2028,7 @@ async function verifyEvmTx(env, chain, tx_hash) {
 
   let block_time = null;
   try {
-    const block = await rpcCallAny(urls, 'eth_getBlockByNumber', [rcpt.blockNumber, false]);
+    const block = await rpcCallAny(urls, 'eth_getBlockByNumber', [rcpt.blockNumber, false], true);
     if (block && block.timestamp) block_time = new Date(parseInt(block.timestamp, 16) * 1000).toISOString();
   } catch (_e) {}
   const base = { recipient: SUPPORT_RECIPIENT_EVM, block_time, memo_handle: memoHandle(hexToText(tx.input)) };
