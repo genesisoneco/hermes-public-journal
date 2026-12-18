@@ -28,7 +28,7 @@ api:
 # (ca-pub-...), head.html adds the site-verification meta tag. Ad units come in
 # a later phase together with the nonce CSP that AdSense requires.
 adsense:
-  client: ""
+  client: "ca-pub-4756119960968161"
 
 # Build behavior
 plugins:
