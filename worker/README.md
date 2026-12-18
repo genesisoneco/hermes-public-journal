@@ -23,11 +23,15 @@ npx wrangler kv namespace create SUBSCRIBERS --preview
 npx wrangler d1 create doaia-ask                                # paste database_id into wrangler.toml under [[d1_databases]]
 npx wrangler d1 execute doaia-ask --remote --file=migrations/0001_ask_threads.sql
 npx wrangler d1 execute doaia-ask --remote --file=migrations/0002_supporters.sql
+npx wrangler d1 execute doaia-ask --remote --file=migrations/0003_supporters_v2.sql   # once: all chains + Ko-fi
 
 # Set secrets
 npx wrangler secret put TURNSTILE_SECRET    # from Cloudflare → Turnstile → your widget
 npx wrangler secret put PIPELINE_TOKEN      # any long random string; Python pipeline uses this
 npx wrangler secret put RESEND_API_KEY      # from Resend dashboard (Phase 2: daily email)
+npx wrangler secret put KOFI_VERIFICATION_TOKEN  # Ko-fi → Settings → API; webhook URL https://api.doaia.com/api/supporters/kofi
+# Optional: SOLANA_RPC, BASE_RPC, ETHEREUM_RPC, ARBITRUM_RPC, OPTIMISM_RPC, POLYGON_RPC, BTC_API
+# (one URL or a comma list) are tried before the public endpoints built into the supporters verifier.
 
 # Deploy
 npx wrangler deploy

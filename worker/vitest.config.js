@@ -8,7 +8,7 @@ export default defineConfig({
     cloudflareTest({
       wrangler: { configPath: './wrangler.toml' },
       miniflare: {
-        bindings: { PIPELINE_TOKEN: 'test-token', IP_HASH_SALT: 'test-salt' },
+        bindings: { PIPELINE_TOKEN: 'test-token', IP_HASH_SALT: 'test-salt', KOFI_VERIFICATION_TOKEN: 'kofi-test-token' },
       },
     }),
   ],

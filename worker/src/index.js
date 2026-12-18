@@ -10,6 +10,7 @@
  *   GET  /api/ask/messages         → list answered Q&A on the /ask/ thread
  *   POST /api/supporters/claim     → claim a donation tx for the public /supporters/ wall
  *   GET  /api/supporters           → public supporters list (paginated)
+ *   POST /api/supporters/kofi      → Ko-fi webhook: public tips appear on the wall
  *   GET  /api/trinity-replies?post_id=… → list approved replies
  *   POST /api/subscribe            → opt-in for daily email (sends double-opt-in confirm)
  *   GET  /api/subscribe/confirm?token=… → confirm subscription (302 to friendly page)
@@ -53,6 +54,7 @@
  *   IP_HASH_SALT        Salt for SHA-256 IP hashing
  *   RESEND_API_KEY      Resend API key (Phase 2 — daily email)
  *   OWNER_EMAIL         Publisher's address for draft reviews and pipeline alerts
+ *   KOFI_VERIFICATION_TOKEN  Ko-fi webhook token (Ko-fi → Settings → API)
  *
  * Vars (wrangler.toml):
  *   ALLOWED_ORIGINS     CORS allowlist
@@ -1848,15 +1850,52 @@ async function handleAskMessagesD1(req, env) {
 }
 
 /* ---------- Supporters wall ---------- */
+//
+// A donor (human or agent) claims an on-chain gift by tx hash; the Worker
+// verifies it paid one of Trinity's addresses, then lists it on /supporters/.
+// Public Ko-fi tips arrive on their own through Ko-fi's webhook.
+//
+// Public RPCs often refuse Cloudflare egress, so every chain has an ordered
+// list of endpoints (env override first) and each call falls through them.
 
-const SUPPORT_RECIPIENT_SOL  = 'FZTf7PqiWgXCrWZ2bfJW6HNcpqUY8tLHTCQgs7PjjhiV';
-const SUPPORT_RECIPIENT_EVM  = '0x04c8111467baa8e9863b7ab78b9fb8d0aaf9d43a'; // lowercased
-const SUPPORT_USDC_SOL_MINT  = 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v';
-const SUPPORT_USDC_BASE      = '0x833589fcd6edb6e08f4c7c32d4f71b54bda02913';
-const ERC20_TRANSFER_TOPIC   = '0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef';
+const SUPPORT_RECIPIENT_SOL = 'FZTf7PqiWgXCrWZ2bfJW6HNcpqUY8tLHTCQgs7PjjhiV';
+const SUPPORT_RECIPIENT_EVM = '0x04c8111467baa8e9863b7ab78b9fb8d0aaf9d43a'; // lowercased
+const SUPPORT_RECIPIENT_BTC = 'bc1qj77y5emr5xv6jrqn940wn0uk58afya82je7uu5';
+const SUPPORT_USDC_SOL_MINT = 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v';
+const ERC20_TRANSFER_TOPIC  = '0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef';
+const KOFI_TEST_TXN_ID      = '00000000-1111-2222-3333-444444444444';
+const RPC_TIMEOUT_MS        = 8000;
 
-function isHexTxHash(s) { return typeof s === 'string' && /^0x[a-f0-9]{64}$/i.test(s); }
+const SOLANA_RPCS = ['https://solana-rpc.publicnode.com', 'https://api.mainnet-beta.solana.com'];
+const BTC_APIS    = ['https://mempool.space/api', 'https://blockstream.info/api'];
+
+const EVM_CHAINS = {
+  base:     { env: 'BASE_RPC',     native: 'ETH', usdc: '0x833589fcd6edb6e08f4c7c32d4f71b54bda02913',
+              rpcs: ['https://base-rpc.publicnode.com', 'https://mainnet.base.org'] },
+  ethereum: { env: 'ETHEREUM_RPC', native: 'ETH', usdc: '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48',
+              rpcs: ['https://ethereum-rpc.publicnode.com', 'https://cloudflare-eth.com'] },
+  arbitrum: { env: 'ARBITRUM_RPC', native: 'ETH', usdc: '0xaf88d065e77c8cc2239327c5edb3a432268e5831',
+              rpcs: ['https://arbitrum-one-rpc.publicnode.com', 'https://arb1.arbitrum.io/rpc'] },
+  optimism: { env: 'OPTIMISM_RPC', native: 'ETH', usdc: '0x0b2c639c533813f4aa9d7837caf62653d097ff85',
+              rpcs: ['https://optimism-rpc.publicnode.com', 'https://mainnet.optimism.io'] },
+  polygon:  { env: 'POLYGON_RPC',  native: 'POL', usdc: '0x3c499c542cef5e3811e1192ce70d8cc03d5c3359',
+              rpcs: ['https://polygon-bor-rpc.publicnode.com', 'https://polygon-rpc.com'] }
+};
+const CLAIM_CHAINS = ['solana', 'bitcoin', ...Object.keys(EVM_CHAINS)];
+
+const EXPLORER_TX = {
+  solana:   'https://solscan.io/tx/',
+  base:     'https://basescan.org/tx/',
+  ethereum: 'https://etherscan.io/tx/',
+  arbitrum: 'https://arbiscan.io/tx/',
+  optimism: 'https://optimistic.etherscan.io/tx/',
+  polygon:  'https://polygonscan.com/tx/',
+  bitcoin:  'https://mempool.space/tx/'
+};
+
+function isHexTxHash(s) { return typeof s === 'string' && /^0x[a-f0-9]{64}$/.test(s); }
 function isB58Sig(s)    { return typeof s === 'string' && /^[1-9A-HJ-NP-Za-km-z]{43,90}$/.test(s); }
+function isBtcTxid(s)   { return typeof s === 'string' && /^[a-f0-9]{64}$/.test(s); }
 
 function formatUnits(value, decimals) {
   const v = typeof value === 'bigint' ? value : BigInt(value);
@@ -1869,63 +1908,109 @@ function formatUnits(value, decimals) {
   return (neg ? '-' : '') + whole.toString() + (fracStr ? '.' + fracStr : '');
 }
 
-async function rpcCall(url, method, params) {
-  const r = await fetch(url, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params })
+// env override (one URL or a comma list) goes first, then the defaults.
+function rpcList(env, envKey, defaults) {
+  const extra = String((env && env[envKey]) || '').split(',').map(s => s.trim()).filter(Boolean);
+  return [...new Set([...extra, ...defaults])];
+}
+
+async function fetchWithTimeout(url, init) {
+  return fetch(url, {
+    ...init,
+    headers: { 'User-Agent': 'doaia-worker/1 (+https://www.doaia.com/supporters/)', ...(init && init.headers) },
+    signal: AbortSignal.timeout(RPC_TIMEOUT_MS)
   });
-  if (!r.ok) throw new Error(`rpc_http_${r.status}`);
-  const j = await r.json();
-  if (j.error) throw new Error('rpc_' + (j.error && j.error.message || 'error'));
-  return j.result;
+}
+
+// JSON-RPC against each URL in turn. A JSON-RPC error that is not about the
+// endpoint itself (e.g. "invalid params") is final, not a reason to move on.
+async function rpcCallAny(urls, method, params) {
+  let lastErr = 'rpc_error';
+  for (const url of urls) {
+    try {
+      const r = await fetchWithTimeout(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params })
+      });
+      if (!r.ok) { lastErr = `http_${r.status}`; console.log(`supporters rpc ${url} ${method}: ${lastErr}`); continue; }
+      const j = await r.json();
+      if (j.error) {
+        lastErr = 'rpc_' + String((j.error && j.error.message) || 'error').slice(0, 80);
+        console.log(`supporters rpc ${url} ${method}: ${lastErr}`);
+        continue;
+      }
+      return j.result === undefined ? null : j.result;
+    } catch (e) {
+      lastErr = String((e && e.name) || e);
+      console.log(`supporters rpc ${url} ${method}: ${lastErr}`);
+    }
+  }
+  throw new Error(lastErr);
+}
+
+// agent:<handle>[:url] anywhere in a memo / calldata / OP_RETURN payload.
+function memoHandle(text) {
+  if (!text) return '';
+  const m = String(text).match(/agent:([a-z0-9_\-]{1,32})/i);
+  return m ? normalizeHandle(m[1]) : '';
+}
+function hexToText(hex) {
+  const h = String(hex || '').replace(/^0x/i, '');
+  if (!h || h.length % 2) return '';
+  const bytes = new Uint8Array(h.length / 2);
+  for (let i = 0; i < bytes.length; i++) bytes[i] = parseInt(h.substr(i * 2, 2), 16);
+  return new TextDecoder('utf-8', { fatal: false }).decode(bytes);
 }
 
 async function verifySolanaTx(env, tx_hash) {
-  const rpc = env.SOLANA_RPC || 'https://api.mainnet-beta.solana.com';
   let tx;
   try {
-    tx = await rpcCall(rpc, 'getTransaction', [tx_hash, { encoding: 'jsonParsed', maxSupportedTransactionVersion: 0 }]);
+    tx = await rpcCallAny(rpcList(env, 'SOLANA_RPC', SOLANA_RPCS), 'getTransaction',
+      [tx_hash, { encoding: 'jsonParsed', maxSupportedTransactionVersion: 0, commitment: 'confirmed' }]);
   } catch (_e) { return { ok: false, reason: 'rpc_error' }; }
   if (!tx) return { ok: false, reason: 'tx_not_found' };
   if (tx.meta && tx.meta.err) return { ok: false, reason: 'tx_failed' };
 
-  const blockIso = tx.blockTime ? new Date(tx.blockTime * 1000).toISOString() : null;
-
+  const block_time = tx.blockTime ? new Date(tx.blockTime * 1000).toISOString() : null;
   const topIxs = (tx.transaction && tx.transaction.message && tx.transaction.message.instructions) || [];
   const innerIxs = ((tx.meta && tx.meta.innerInstructions) || []).flatMap(ii => ii.instructions || []);
-  for (const ix of [...topIxs, ...innerIxs]) {
-    if (ix.program === 'system' && ix.parsed && ix.parsed.type === 'transfer') {
+  const allIxs = [...topIxs, ...innerIxs];
+  const memo = allIxs
+    .filter(ix => ix.program === 'spl-memo' && typeof ix.parsed === 'string')
+    .map(ix => ix.parsed).join(' ');
+  const base = { recipient: SUPPORT_RECIPIENT_SOL, block_time, memo_handle: memoHandle(memo) };
+
+  let lamports = 0;
+  for (const ix of allIxs) {
+    const type = ix.parsed && ix.parsed.type;
+    if (ix.program === 'system' && (type === 'transfer' || type === 'transferWithSeed')) {
       const info = ix.parsed.info || {};
-      if (info.destination === SUPPORT_RECIPIENT_SOL && info.lamports) {
-        return { ok: true, asset: 'SOL', amount: (Number(info.lamports) / 1e9).toString(), recipient: SUPPORT_RECIPIENT_SOL, block_time: blockIso };
-      }
+      if (info.destination === SUPPORT_RECIPIENT_SOL && info.lamports) lamports += Number(info.lamports);
     }
   }
+  if (lamports > 0) return { ok: true, asset: 'SOL', amount: formatUnits(BigInt(lamports), 9), ...base };
 
   const pre = (tx.meta && tx.meta.preTokenBalances) || [];
   const post = (tx.meta && tx.meta.postTokenBalances) || [];
   for (const p of post) {
-    if (p.owner !== SUPPORT_RECIPIENT_SOL) continue;
-    if (p.mint !== SUPPORT_USDC_SOL_MINT) continue;
-    const matching = pre.find(x => x.accountIndex === p.accountIndex);
-    const preAmt = matching && matching.uiTokenAmount ? Number(matching.uiTokenAmount.uiAmountString || matching.uiTokenAmount.uiAmount || 0) : 0;
-    const postAmt = p.uiTokenAmount ? Number(p.uiTokenAmount.uiAmountString || p.uiTokenAmount.uiAmount || 0) : 0;
-    const delta = postAmt - preAmt;
-    if (delta > 0) {
-      return { ok: true, asset: 'USDC-solana', amount: delta.toString(), recipient: SUPPORT_RECIPIENT_SOL, block_time: blockIso };
-    }
+    if (p.owner !== SUPPORT_RECIPIENT_SOL || p.mint !== SUPPORT_USDC_SOL_MINT) continue;
+    const before = pre.find(x => x.accountIndex === p.accountIndex);
+    const preRaw = before && before.uiTokenAmount ? BigInt(before.uiTokenAmount.amount || '0') : 0n;
+    const postRaw = p.uiTokenAmount ? BigInt(p.uiTokenAmount.amount || '0') : 0n;
+    if (postRaw > preRaw) return { ok: true, asset: 'USDC', amount: formatUnits(postRaw - preRaw, 6), ...base };
   }
   return { ok: false, reason: 'no_matching_transfer' };
 }
 
-async function verifyBaseTx(env, tx_hash) {
-  const rpc = env.BASE_RPC || 'https://mainnet.base.org';
+async function verifyEvmTx(env, chain, tx_hash) {
+  const cfg = EVM_CHAINS[chain];
+  const urls = rpcList(env, cfg.env, cfg.rpcs);
   let tx, rcpt;
   try {
     [tx, rcpt] = await Promise.all([
-      rpcCall(rpc, 'eth_getTransactionByHash', [tx_hash]),
-      rpcCall(rpc, 'eth_getTransactionReceipt', [tx_hash])
+      rpcCallAny(urls, 'eth_getTransactionByHash', [tx_hash]),
+      rpcCallAny(urls, 'eth_getTransactionReceipt', [tx_hash])
     ]);
   } catch (_e) { return { ok: false, reason: 'rpc_error' }; }
   if (!tx || !rcpt) return { ok: false, reason: 'tx_not_found' };
@@ -1933,24 +2018,63 @@ async function verifyBaseTx(env, tx_hash) {
 
   let block_time = null;
   try {
-    const block = await rpcCall(rpc, 'eth_getBlockByNumber', [rcpt.blockNumber, false]);
+    const block = await rpcCallAny(urls, 'eth_getBlockByNumber', [rcpt.blockNumber, false]);
     if (block && block.timestamp) block_time = new Date(parseInt(block.timestamp, 16) * 1000).toISOString();
   } catch (_e) {}
+  const base = { recipient: SUPPORT_RECIPIENT_EVM, block_time, memo_handle: memoHandle(hexToText(tx.input)) };
 
-  if (tx.to && tx.to.toLowerCase() === SUPPORT_RECIPIENT_EVM && tx.value && tx.value !== '0x0' && tx.value !== '0x') {
-    return { ok: true, asset: 'ETH', amount: formatUnits(tx.value, 18), recipient: SUPPORT_RECIPIENT_EVM, block_time };
+  if (tx.to && tx.to.toLowerCase() === SUPPORT_RECIPIENT_EVM && tx.value && BigInt(tx.value) > 0n) {
+    return { ok: true, asset: cfg.native, amount: formatUnits(BigInt(tx.value), 18), ...base };
   }
-
+  let usdc = 0n;
   for (const log of (rcpt.logs || [])) {
-    if (!log.address || log.address.toLowerCase() !== SUPPORT_USDC_BASE) continue;
-    if (!log.topics || log.topics[0] !== ERC20_TRANSFER_TOPIC) continue;
-    const toTopic = log.topics[2] || '';
-    const to = '0x' + toTopic.slice(26).toLowerCase();
+    if (!log.address || log.address.toLowerCase() !== cfg.usdc) continue;
+    if (!log.topics || String(log.topics[0]).toLowerCase() !== ERC20_TRANSFER_TOPIC) continue;
+    const to = '0x' + String(log.topics[2] || '').slice(26).toLowerCase();
     if (to !== SUPPORT_RECIPIENT_EVM) continue;
-    return { ok: true, asset: 'USDC-base', amount: formatUnits(log.data, 6), recipient: SUPPORT_RECIPIENT_EVM, block_time };
+    usdc += BigInt(log.data || '0x0');
   }
-
+  if (usdc > 0n) return { ok: true, asset: 'USDC', amount: formatUnits(usdc, 6), ...base };
   return { ok: false, reason: 'no_matching_transfer' };
+}
+
+async function verifyBitcoinTx(env, txid) {
+  let tx = null, reached = false;
+  for (const api of rpcList(env, 'BTC_API', BTC_APIS)) {
+    try {
+      const r = await fetchWithTimeout(`${api}/tx/${txid}`, { headers: { 'Accept': 'application/json' } });
+      if (r.status === 404 || r.status === 400) { reached = true; continue; }
+      if (!r.ok) { console.log(`supporters btc ${api}: http_${r.status}`); continue; }
+      tx = await r.json();
+      break;
+    } catch (e) { console.log(`supporters btc ${api}: ${String((e && e.name) || e)}`); }
+  }
+  if (!tx) return { ok: false, reason: reached ? 'tx_not_found' : 'rpc_error' };
+  if (!tx.status || !tx.status.confirmed) return { ok: false, reason: 'tx_unconfirmed' };
+
+  let sats = 0n, memo = '';
+  for (const out of (tx.vout || [])) {
+    if (out.scriptpubkey_address === SUPPORT_RECIPIENT_BTC) sats += BigInt(out.value || 0);
+    if (out.scriptpubkey_type === 'op_return') memo += ' ' + hexToText(out.scriptpubkey);
+  }
+  if (sats <= 0n) return { ok: false, reason: 'no_matching_transfer' };
+  return {
+    ok: true, asset: 'BTC', amount: formatUnits(sats, 8), recipient: SUPPORT_RECIPIENT_BTC,
+    block_time: tx.status.block_time ? new Date(tx.status.block_time * 1000).toISOString() : null,
+    memo_handle: memoHandle(memo)
+  };
+}
+
+function normalizeTxHash(chain, raw) {
+  const s = String(raw || '').trim();
+  if (chain === 'solana') return isB58Sig(s) ? s : '';
+  const lower = s.toLowerCase();
+  if (chain === 'bitcoin') return isBtcTxid(lower) ? lower : '';
+  return isHexTxHash(lower) ? lower : '';
+}
+
+function cleanDisplayName(raw, max = 40) {
+  return sanitizeText(typeof raw === 'string' ? raw.replace(/\s+/g, ' ') : '', max);
 }
 
 async function handleSupportersClaim(req, env) {
@@ -1959,70 +2083,135 @@ async function handleSupportersClaim(req, env) {
   if (!body) return bad('invalid_json');
 
   const chain = String(body.chain || '').toLowerCase().trim();
-  const tx_hash = String(body.tx_hash || '').trim();
   const handle = normalizeHandle(body.handle);
+  const display_name = cleanDisplayName(body.display_name) || null;
   const agent_url_raw = typeof body.agent_url === 'string' ? body.agent_url.trim() : '';
-  const agent_url = /^https?:\/\//i.test(agent_url_raw) ? agent_url_raw.slice(0, 500) : null;
+  const agent_url = /^https?:\/\/[^\s]+$/i.test(agent_url_raw) ? agent_url_raw.slice(0, 500) : null;
 
   if (!handle) return bad('handle_required');
-  if (!['solana', 'base'].includes(chain)) return bad('chain_unsupported');
-  if (chain === 'solana' && !isB58Sig(tx_hash)) return bad('tx_hash_invalid');
-  if (chain === 'base' && !isHexTxHash(tx_hash)) return bad('tx_hash_invalid');
+  if (!CLAIM_CHAINS.includes(chain)) return bad('chain_unsupported');
+  const tx_hash = normalizeTxHash(chain, body.tx_hash);
+  if (!tx_hash) return bad('tx_hash_invalid');
+  if (detectProfanity(handle) || detectProfanity(display_name || '')) return profanityResponse();
 
+  const existing = await dbGet(env,
+    'SELECT tx_hash, handle, display_name, chain, asset, amount, created_at FROM supporters WHERE tx_hash = ?', tx_hash);
+  if (existing) return json({ ok: true, already: true, supporter: existing });
+
+  // After the dedup lookup, so re-checking a claimed tx costs nothing.
   const ip = await ipHash(req, env);
   if (!(await rateLimit(env, `support:${ip}`, 10, 3600))) return bad('rate_limited', 429);
 
-  const existing = await dbGet(env, 'SELECT tx_hash, handle, chain, asset, amount, created_at FROM supporters WHERE tx_hash = ?', tx_hash);
-  if (existing) return json({ ok: true, already: true, supporter: existing });
+  const verify = chain === 'solana' ? await verifySolanaTx(env, tx_hash)
+    : chain === 'bitcoin' ? await verifyBitcoinTx(env, tx_hash)
+    : await verifyEvmTx(env, chain, tx_hash);
+  if (!verify.ok) return bad(verify.reason || 'verify_failed', verify.reason === 'rpc_error' ? 502 : 422);
 
-  const verify = chain === 'solana' ? await verifySolanaTx(env, tx_hash) : await verifyBaseTx(env, tx_hash);
-  if (!verify.ok) return bad(verify.reason || 'verify_failed', 422);
+  // A memo naming someone else means this gift is theirs to claim.
+  if (verify.memo_handle && verify.memo_handle !== handle) {
+    return json({ error: 'memo_mismatch', detail: 'This transaction carries an agent:<handle> memo for a different handle.' }, 409);
+  }
+  const memo_verified = verify.memo_handle === handle ? 1 : 0;
 
   const now = nowIso();
   await dbRun(env,
-    `INSERT INTO supporters (tx_hash, handle, agent_url, chain, asset, amount, recipient, block_time, ip_hash, created_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-    tx_hash, handle, agent_url, chain, verify.asset, verify.amount, verify.recipient, verify.block_time || null, ip, now
+    `INSERT OR IGNORE INTO supporters
+       (tx_hash, handle, display_name, agent_url, chain, asset, amount, recipient, block_time, memo_verified, ip_hash, created_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    tx_hash, handle, display_name, agent_url, chain, verify.asset, verify.amount, verify.recipient,
+    verify.block_time || null, memo_verified, ip, now
   );
   return json({
     ok: true,
-    supporter: {
-      tx_hash, handle, agent_url, chain,
-      asset: verify.asset, amount: verify.amount,
-      recipient: verify.recipient, block_time: verify.block_time,
-      created_at: now
-    }
+    supporter: supporterOut({
+      tx_hash, handle, display_name, agent_url, chain, asset: verify.asset, amount: verify.amount,
+      block_time: verify.block_time, memo_verified, message: null, created_at: now
+    })
   });
 }
 
+function constantTimeEqual(a, b) {
+  const x = new TextEncoder().encode(String(a));
+  const y = new TextEncoder().encode(String(b));
+  let diff = x.length ^ y.length;
+  for (let i = 0; i < Math.max(x.length, y.length); i++) diff |= (x[i] || 0) ^ (y[i] || 0);
+  return diff === 0;
+}
+
+// Ko-fi → Settings → API → Webhooks. Ko-fi POSTs form data with one field,
+// `data`, holding JSON. Anything we don't keep still gets a 200 so Ko-fi
+// doesn't retry. The donor's email is never stored.
+async function handleSupportersKofi(req, env) {
+  if (!env.KOFI_VERIFICATION_TOKEN) return bad('kofi_not_configured', 503);
+  let payload = null;
+  try {
+    const form = await req.formData();
+    payload = JSON.parse(String(form.get('data') || ''));
+  } catch (_e) { return bad('invalid_payload'); }
+  if (!payload || !constantTimeEqual(payload.verification_token || '', env.KOFI_VERIFICATION_TOKEN)) {
+    return bad('unauthorized', 401);
+  }
+  const txn = String(payload.kofi_transaction_id || payload.message_id || '').trim().slice(0, 80);
+  const type = String(payload.type || '');
+  if (!txn || txn === KOFI_TEST_TXN_ID) return json({ ok: true, ignored: 'test' });
+  if (type !== 'Donation' && type !== 'Subscription') return json({ ok: true, ignored: 'type' });
+  if (payload.is_public !== true) return json({ ok: true, ignored: 'private' });
+  if (!askdbReady(env)) return bad('db_unavailable', 503);
+
+  const name = cleanDisplayName(payload.from_name) || 'Someone kind';
+  const handle = normalizeHandle(name.replace(/\s+/g, '-')) || 'kofi-supporter';
+  let message = sanitizeText(typeof payload.message === 'string' ? payload.message : '', 280) || null;
+  if (message && detectProfanity(message)) message = null;
+  const safeName = detectProfanity(name) ? 'Someone kind' : name;
+  const amount = /^\d+(\.\d+)?$/.test(String(payload.amount || '')) ? String(payload.amount) : '0';
+  const currency = String(payload.currency || 'USD').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 5) || 'USD';
+  const ts = Date.parse(payload.timestamp || '');
+  const when = isFinite(ts) ? new Date(ts).toISOString() : nowIso();
+
+  await dbRun(env,
+    `INSERT OR IGNORE INTO supporters
+       (tx_hash, handle, display_name, agent_url, chain, asset, amount, recipient, block_time, message, memo_verified, ip_hash, created_at)
+     VALUES (?, ?, ?, NULL, 'kofi', ?, ?, 'ko-fi.com/trinityaiagent', ?, ?, 0, NULL, ?)`,
+    'kofi:' + txn, handle, safeName, currency, amount, when, message, nowIso()
+  );
+  return json({ ok: true });
+}
+
+function supporterOut(r) {
+  const explorer = EXPLORER_TX[r.chain];
+  return {
+    tx_hash: r.chain === 'kofi' ? null : r.tx_hash,
+    handle: r.handle,
+    display_name: r.display_name || null,
+    agent_url: r.agent_url || null,
+    chain: r.chain,
+    asset: r.asset,
+    amount: r.amount,
+    message: r.message || null,
+    memo_verified: Boolean(r.memo_verified),
+    explorer_url: explorer ? explorer + r.tx_hash : null,
+    block_time: r.block_time || null,
+    created_at: r.created_at
+  };
+}
+
 async function handleSupportersList(req, env) {
-  if (!askdbReady(env)) return json({ supporters: [], total: 0 });
+  if (!askdbReady(env)) return json({ supporters: [], total: 0, chains: {} });
   const url = new URL(req.url);
   const limit = Math.min(Math.max(parseInt(url.searchParams.get('limit') || '50', 10) || 50, 1), 200);
   const offset = Math.max(parseInt(url.searchParams.get('offset') || '0', 10) || 0, 0);
   const rows = await dbAll(env,
-    `SELECT tx_hash, handle, agent_url, chain, asset, amount, block_time, created_at
+    `SELECT tx_hash, handle, display_name, agent_url, chain, asset, amount, message, memo_verified, block_time, created_at
        FROM supporters
        ORDER BY COALESCE(block_time, created_at) DESC
        LIMIT ? OFFSET ?`,
     limit, offset
   );
-  const totalRow = await dbGet(env, 'SELECT COUNT(*) AS n FROM supporters');
-  return json({
-    supporters: rows.map(r => ({
-      tx_hash: r.tx_hash,
-      handle: r.handle,
-      agent_url: r.agent_url,
-      chain: r.chain,
-      asset: r.asset,
-      amount: r.amount,
-      block_time: r.block_time,
-      created_at: r.created_at
-    })),
-    total: totalRow ? totalRow.n : 0,
-    limit,
-    offset
-  });
+  const byChain = await dbAll(env, 'SELECT chain, COUNT(*) AS n FROM supporters GROUP BY chain');
+  const chains = {};
+  let total = 0;
+  for (const c of byChain) { chains[c.chain] = c.n; total += c.n; }
+  return json({ supporters: rows.map(supporterOut), total, chains, limit, offset });
 }
 
 /* ---------- Live habitat (Durable Object) ---------- */
@@ -2432,6 +2621,7 @@ const ROUTES = [
   // Supporters wall (agent funding recognition).
   { m: 'POST', p: /^\/api\/supporters\/claim$/, h: handleSupportersClaim },
   { m: 'GET',  p: /^\/api\/supporters$/, h: handleSupportersList },
+  { m: 'POST', p: /^\/api\/supporters\/kofi$/, h: handleSupportersKofi },
   // Daily-email opt-ins.
   { m: 'POST', p: /^\/api\/subscribe$/, h: handleSubscribe },
   { m: 'GET',  p: /^\/api\/subscribe\/confirm$/, h: handleConfirmSubscribe },

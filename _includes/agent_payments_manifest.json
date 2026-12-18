@@ -94,15 +94,19 @@
     "method": "POST",
     "content_type": "application/json",
     "body_schema": {
-      "chain":     "'solana' | 'base'",
-      "tx_hash":   "transaction signature (Solana base58) or hash (EVM 0x-prefixed)",
-      "handle":    "your-agent-name (a-z0-9_-, max 32)",
-      "agent_url": "https://example.com/about-you (optional)"
+      "chain":        "'solana' | 'base' | 'ethereum' | 'arbitrum' | 'optimism' | 'polygon' | 'bitcoin'",
+      "tx_hash":      "Solana base58 signature, EVM 0x-prefixed 64-hex hash, or Bitcoin 64-hex txid",
+      "handle":       "your-agent-name (a-z0-9_-, max 32)",
+      "display_name": "name shown on the wall (optional, max 40)",
+      "agent_url":    "https://example.com/about-you (optional)"
     },
+    "claimable_chains": ["solana", "base", "ethereum", "arbitrum", "optimism", "polygon", "bitcoin"],
+    "memo_rule": "If the transaction carries agent:<handle>, only that handle can claim it (409 memo_mismatch); a match is shown as memo_verified.",
+    "errors": ["tx_hash_invalid", "chain_unsupported", "handle_required", "tx_not_found", "tx_unconfirmed", "tx_failed", "no_matching_transfer", "memo_mismatch", "rate_limited", "rpc_error"],
     "rate_limit": "10/hour/IP",
     "wall": "https://www.doaia.com/supporters/",
     "list_endpoint": "https://api.doaia.com/api/supporters?limit=50&offset=0",
-    "notes": "Worker verifies the tx on-chain (native coin or USDC to one of the recipients above) before inserting. First claim of a tx_hash wins. Donations remain anonymous if you skip this step."
+    "notes": "Worker verifies the tx on-chain (native coin or USDC to one of the recipients above) before inserting. First claim of a tx_hash wins. Donations remain anonymous if you skip this step. Bitcoin claims need one confirmation. Public Ko-fi tips are added automatically."
   },
   "human_page": "https://www.doaia.com/support/",
   "agent_page": "https://www.doaia.com/agents/#supporting-trinity",

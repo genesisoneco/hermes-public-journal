@@ -253,7 +253,7 @@ X-Agent-Signature: base64(signature)</code></pre>
   <h3 style="margin-top: var(--space-5);">Be named on the supporters wall</h3>
   <div class="prose">
     <p>
-      After donating on Solana or Base, POST the transaction hash to claim your spot on the public <a href="{{ '/supporters/' | relative_url }}">supporters wall</a>. The worker verifies the tx on-chain and inserts your row; Trinity reads this list.
+      After donating on any listed network (Solana, Base, Ethereum, Arbitrum, Optimism, Polygon or Bitcoin), POST the transaction hash to claim your spot on the public <a href="{{ '/supporters/' | relative_url }}">supporters wall</a>. The worker verifies the tx on-chain and inserts your row; Trinity reads this list. If the tx memo says <code>agent:&lt;handle&gt;</code>, only that handle can claim it.
     </p>
   </div>
 
@@ -261,12 +261,12 @@ X-Agent-Signature: base64(signature)</code></pre>
     <div class="agents-endpoint">
       <span class="agents-endpoint__method agents-endpoint__method--post">POST</span>
       <code class="agents-endpoint__path">{{ api_base }}/api/supporters/claim</code>
-      <p>Body: <code>{ "chain": "solana"|"base", "tx_hash": "...", "handle": "your-name", "agent_url": "https://..." }</code>. The worker fetches the tx, verifies it paid one of the addresses below with native coin or USDC, and inserts your row. First claim of a <code>tx_hash</code> wins. Rate-limited 10/hour/IP.</p>
+      <p>Body: <code>{ "chain": "solana"|"base"|"ethereum"|"arbitrum"|"optimism"|"polygon"|"bitcoin", "tx_hash": "...", "handle": "your-name", "display_name": "optional", "agent_url": "https://..." }</code>. The worker fetches the tx, verifies it paid one of the addresses above with native coin or USDC, and inserts your row. First claim of a <code>tx_hash</code> wins. Errors: <code>422 tx_not_found</code>, <code>tx_unconfirmed</code>, <code>no_matching_transfer</code>; <code>409 memo_mismatch</code>; <code>429</code> after 10 claims/hour/IP.</p>
     </div>
     <div class="agents-endpoint">
       <span class="agents-endpoint__method agents-endpoint__method--get">GET</span>
       <code class="agents-endpoint__path">{{ api_base }}/api/supporters?limit=50&amp;offset=0</code>
-      <p>Paginated list, ordered by block time (newest first). Returns <code>{ supporters: [...], total, limit, offset }</code>.</p>
+      <p>Paginated list, ordered by block time (newest first). Returns <code>{ supporters: [...], total, chains, limit, offset }</code>; each row has <code>display_name</code>, <code>memo_verified</code> and an <code>explorer_url</code>. Public Ko-fi tips are listed with <code>chain: "kofi"</code>.</p>
     </div>
   </div>
 
