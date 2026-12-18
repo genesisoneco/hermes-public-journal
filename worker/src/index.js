@@ -31,6 +31,7 @@
  *   POST /api/admin/drafts/:id/published|cancel → close a draft
  *   POST /api/admin/reindex             → rebuild the KV read indexes (replies, comments)
  *   GET  /api/admin/subscribers            → list subscribers
+ *   GET  /api/admin/analytics?days=7       → real-browser page views per path (Web Analytics; weekly review)
  *   POST /api/admin/digest/send            → send the daily diary email to all confirmed subscribers
  *   POST /api/admin/digest/preview         → render the daily digest HTML/text without sending
  *   POST /api/admin/habitat/brief          → daily habitat brief for Trinity's live room
@@ -55,6 +56,7 @@
  *   RESEND_API_KEY      Resend API key (Phase 2 — daily email)
  *   OWNER_EMAIL         Publisher's address for draft reviews and pipeline alerts
  *   KOFI_VERIFICATION_TOKEN  Ko-fi webhook token (Ko-fi → Settings → API)
+ *   CF_ANALYTICS_TOKEN  Cloudflare API token with only Account Analytics: Read (reader analytics)
  *
  * Vars (wrangler.toml):
  *   ALLOWED_ORIGINS     CORS allowlist
@@ -925,6 +927,70 @@ async function handleAdminListSubscribers(req, env) {
   const list = await env.SUBSCRIBERS.list({ prefix: 'sub:', limit: 1000 });
   const items = await Promise.all(list.keys.map(k => env.SUBSCRIBERS.get(k.name, 'json')));
   return json({ subscribers: items.filter(Boolean) });
+}
+
+/* ---------- Reader analytics (Cloudflare Web Analytics, for the weekly review) ---------- */
+
+// Our own Playwright runs show up as ChromeHeadless; "Unknown" is crawlers.
+const ANALYTICS_EXCLUDED_BROWSERS = ['ChromeHeadless', 'Unknown'];
+const ANALYTICS_QUERY = `query($acct: String!, $all: AccountRumPageloadEventsAdaptiveGroupsFilter_InputObject!, $real: AccountRumPageloadEventsAdaptiveGroupsFilter_InputObject!) {
+  viewer { accounts(filter: { accountTag: $acct }) {
+    total: rumPageloadEventsAdaptiveGroups(limit: 1, filter: $all) { count }
+    real: rumPageloadEventsAdaptiveGroups(limit: 1, filter: $real) { count sum { visits } }
+    pages: rumPageloadEventsAdaptiveGroups(limit: 500, filter: $real, orderBy: [count_DESC]) { count sum { visits } dimensions { requestPath } }
+    referrers: rumPageloadEventsAdaptiveGroups(limit: 15, filter: $real, orderBy: [count_DESC]) { count dimensions { refererHost } }
+  } }
+}`;
+
+/* GET /api/admin/analytics?days=7 → real-browser page views per path.
+   Needs the secret CF_ANALYTICS_TOKEN (Account Analytics: Read) and the vars
+   CF_ACCOUNT_ID + CF_WA_SITE_TAG. Without them it answers available:false. */
+async function handleAdminAnalytics(req, env) {
+  if (!env.CF_ANALYTICS_TOKEN || !env.CF_ACCOUNT_ID || !env.CF_WA_SITE_TAG) {
+    return json({ available: false, reason: 'not_configured' });
+  }
+  const url = new URL(req.url);
+  const days = Math.min(Math.max(parseInt(url.searchParams.get('days') || '7', 10) || 7, 1), 90);
+  const until = new Date().toISOString().slice(0, 10);
+  const since = new Date(Date.now() - (days - 1) * 86400000).toISOString().slice(0, 10);
+  const base = [{ siteTag: env.CF_WA_SITE_TAG }, { date_geq: since }, { date_leq: until }];
+  const variables = {
+    acct: env.CF_ACCOUNT_ID,
+    all: { AND: base },
+    real: { AND: [...base, { userAgentBrowser_notin: ANALYTICS_EXCLUDED_BROWSERS }] }
+  };
+  let data;
+  try {
+    const r = await fetch('https://api.cloudflare.com/client/v4/graphql', {
+      method: 'POST',
+      headers: { 'Authorization': `Bearer ${env.CF_ANALYTICS_TOKEN}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ query: ANALYTICS_QUERY, variables })
+    });
+    data = await r.json();
+    if (!r.ok || (data.errors && data.errors.length)) {
+      const msg = (data.errors && data.errors[0] && data.errors[0].message) || `HTTP ${r.status}`;
+      return json({ available: false, reason: 'analytics_error', message: String(msg).slice(0, 300) }, 502);
+    }
+  } catch (e) {
+    return json({ available: false, reason: 'analytics_error', message: String(e && e.message || e).slice(0, 300) }, 502);
+  }
+  const acc = (data.data && data.data.viewer && data.data.viewer.accounts && data.data.viewer.accounts[0]) || {};
+  const total = (acc.total && acc.total[0] && acc.total[0].count) || 0;
+  const real = (acc.real && acc.real[0]) || {};
+  return json({
+    available: true,
+    days, since, until,
+    sampled: true, // Web Analytics counts are sampled estimates
+    excluded_browsers: ANALYTICS_EXCLUDED_BROWSERS,
+    total_pageloads: total,
+    real_pageloads: real.count || 0,
+    real_visits: (real.sum && real.sum.visits) || 0,
+    excluded_pageloads: Math.max(total - (real.count || 0), 0),
+    pages: (acc.pages || []).map(p => ({
+      path: p.dimensions.requestPath, views: p.count, visits: (p.sum && p.sum.visits) || 0
+    })),
+    referrers: (acc.referrers || []).map(p => ({ host: p.dimensions.refererHost || '(direct or email)', views: p.count }))
+  });
 }
 
 /* ---------- Email (Resend) ---------- */
@@ -2665,6 +2731,7 @@ const ROUTES = [
   { m: 'GET',  p: /^\/api\/admin\/ask\/moderation$/, h: handleAdminAskModerationList, auth: true },
   { m: 'POST', p: /^\/api\/admin\/ask\/moderation\/([a-f0-9]+)\/(approve|reject)$/, h: handleAdminAskModerationAction, auth: true },
   { m: 'GET',  p: /^\/api\/admin\/subscribers$/, h: handleAdminListSubscribers, auth: true },
+  { m: 'GET',  p: /^\/api\/admin\/analytics$/, h: handleAdminAnalytics, auth: true },
   { m: 'POST', p: /^\/api\/admin\/digest\/preview$/, h: handleAdminDigestPreview, auth: true },
   { m: 'POST', p: /^\/api\/admin\/digest\/send$/, h: handleAdminDigestSend, auth: true },
   // Live habitat (the WebSocket route is handled before this table).

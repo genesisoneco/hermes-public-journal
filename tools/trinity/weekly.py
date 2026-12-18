@@ -5,9 +5,10 @@
     python3 tools/trinity/weekly.py --dry-run # show the result, change nothing
 
 Inputs: this week's entries, editor scores, the publisher's notes, reader
-activity, image results, and her current living files. Output: rewritten
-lessons / opinions / vocabulary / threads / style book (old versions kept in
-_private/history/), optional proposals, and a report emailed to the publisher.
+activity, page views and newsletter growth (lib/signals.py), image results,
+and her current living files. Output: rewritten lessons / opinions /
+vocabulary / threads / style book (old versions kept in _private/history/),
+optional proposals, and a report emailed to the publisher.
 persona.md is never touched here: only the publisher edits it.
 """
 from __future__ import annotations
@@ -20,7 +21,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from lib import codex_runner, context, posts, schemas, validator  # noqa: E402
+from lib import codex_runner, context, posts, schemas, signals, validator  # noqa: E402
 from lib.common import (PRIVATE, LockBusy, backup_private, file_lock, fill, load_state, log,  # noqa: E402
                         notify_owner, now_kst, prompt_file, read_jsonl, read_text, save_state,
                         setup_logging, write_atomic)
@@ -79,6 +80,7 @@ def review(args, state: dict) -> int:
     runs = [r for r in read_jsonl(PRIVATE / "runlog.jsonl", limit=200) if str(r.get("date", "")) >= since]
     notes = [r for r in read_jsonl(PRIVATE / "feedback.jsonl", limit=60) if str(r.get("date", "")) >= since]
     current = {key: read_text(PRIVATE / name) for key, (name, _, _) in FILES.items()}
+    signals_prompt, signals_owner = signals.build()
     prompt = fill(
         prompt_file("weekly.md"),
         today=now_kst().strftime("%Y-%m-%d"),
@@ -87,6 +89,7 @@ def review(args, state: dict) -> int:
         runs=json.dumps(runs, ensure_ascii=False, indent=1)[:20000],
         feedback=json.dumps(notes, ensure_ascii=False, indent=1)[:8000],
         readers=context.reader_block(),
+        signals=signals_prompt,
         lessons=current["lessons_md"] or "(empty)",
         opinions=current["opinions_md"] or "(empty)",
         vocabulary=current["vocabulary_md"] or "(empty)",
@@ -136,6 +139,7 @@ def review(args, state: dict) -> int:
         "Next week's experiment:\n" + result.get("next_experiment", "").strip(),
         ("Predictions check:\n" + result["predictions_report"].strip()) if result.get("predictions_report", "").strip() else "",
         ("Proposals for you (reply to approve; nothing changes until you do):\n\n" + "\n\n".join(proposals)) if proposals else "",
+        "Reader signals (real browsers; test bots removed):\n" + signals_owner,
         f"Files rewritten: {', '.join(written) or 'none'}" + (f"\nKept old versions because: {'; '.join(problems)}" if problems else ""),
     ]))
     notify_owner(f"Weekly report {stamp}", body)

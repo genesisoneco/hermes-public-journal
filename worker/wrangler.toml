@@ -64,6 +64,12 @@ API_BASE = "https://api.doaia.com"
 EMAIL_FROM = "Trinity <trinity@doaia.com>"
 EMAIL_REPLY_TO = "trinity@doaia.com"
 
+# Reader analytics for Trinity's weekly review (GET /api/admin/analytics).
+# Not secret: the account ID and the Web Analytics site tag for doaia.com.
+# The token is the secret CF_ANALYTICS_TOKEN (Account Analytics: Read only).
+CF_ACCOUNT_ID = "61a61e4ca72ee476960f99e653b75955"
+CF_WA_SITE_TAG = "15cc69b7526a4e7c99fd48fab3636acc"
+
 # Live habitat: max simultaneous WebSocket viewers across the whole room.
 HABITAT_MAX_CONN = "300"
 

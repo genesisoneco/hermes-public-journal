@@ -40,7 +40,7 @@ makes the site eligible.
      nothing else changed, commits only those paths and pushes. Subscribers are
      emailed and the room brief is sent.
    - **Rejected:** the note is saved, and if it's before 22:00 she redrafts once.
-3. **`weekly.py`** has her reread the week (scores, notes, reader activity) and
+3. **`weekly.py`** has her reread the week (scores, notes, reader activity, page views) and
    rewrite her living files. The publisher gets a weekly report.
 
 ## Safety design
@@ -111,6 +111,22 @@ makes the site eligible.
 | `runlog.jsonl` | Every draft: form, mood, image style, editor scores | daily |
 | `prompts/*.md` | writer, editor, return, reply, moderate, weekly, migrate | Publisher |
 | `history/<week>/` | Previous versions of the living files | weekly |
+
+### Reader signals (`lib/signals.py`)
+
+The weekly review also gets real-browser page views per post (last 28 days)
+and newsletter growth, and the same numbers go into the publisher's weekly report.
+
+- Source: the Worker's `GET /api/admin/analytics`, which reads Cloudflare Web
+  Analytics. It drops `ChromeHeadless` (our own Playwright runs) and `Unknown`
+  (crawlers). Counts are sampled and include the publisher's own visits.
+- Needs the Worker secret `CF_ANALYTICS_TOKEN`: a Cloudflare API token with only
+  **Account → Account Analytics → Read**. Without it the block says "not available".
+- **Dormant until there are readers:** unless some post has `MIN_POST_VIEWS` (30)
+  real views, Trinity is told to ignore page views. Above that they're a weak
+  hint; the publisher's notes always outweigh them, and she is told never to chase clicks.
+- Only counts reach the prompt; subscriber emails never do. A failure here never
+  stops the weekly review.
 
 ## Commands
 
