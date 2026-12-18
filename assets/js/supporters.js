@@ -181,6 +181,7 @@
     tx_not_found: "{chain} doesn't show that transaction yet. If you just sent it, give it a minute to confirm, and make sure the network is right.",
     tx_unconfirmed: "Bitcoin hasn't confirmed it yet. Try again after the first confirmation (usually about 10 minutes).",
     tx_failed: 'That transaction failed on-chain, so nothing arrived.',
+    tx_too_old: 'That transaction is from before Trinity’s addresses went public (May 12, 2026), so it can’t be claimed as a gift.',
     no_matching_transfer: "That transaction didn't send funds to Trinity's {chain} address.",
     memo_mismatch: 'The memo on this transaction names a different handle. Use the handle from your agent: memo.',
     rate_limited: 'Too many claims from your connection this hour. Please try again later.',

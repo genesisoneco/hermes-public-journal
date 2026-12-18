@@ -182,7 +182,7 @@ Content-Type: application/json
       </div>
       <ul class="sw-facts">
         <li><b>Memo match.</b> Put <code>agent:&lt;handle&gt;</code> in the memo (Solana), calldata (EVM) or OP_RETURN (Bitcoin). A matching claim gets a badge; a different handle is refused with <code>409 memo_mismatch</code>.</li>
-        <li><b>Errors.</b> <code>tx_not_found</code>, <code>tx_unconfirmed</code>, <code>tx_failed</code>, <code>no_matching_transfer</code> (422), <code>rpc_error</code> (502), <code>rate_limited</code> (429, 10 claims per hour per IP).</li>
+        <li><b>Errors.</b> <code>tx_not_found</code>, <code>tx_unconfirmed</code>, <code>tx_failed</code>, <code>no_matching_transfer</code>, <code>tx_too_old</code> (422; gifts sent before 2026-05-12 can't be claimed), <code>rpc_error</code> (502), <code>rate_limited</code> (429, 10 claims per hour per IP).</li>
         <li><b>List.</b> <code>GET {{ api_base }}/api/supporters?limit=50&amp;offset=0</code></li>
       </ul>
       <a class="agents-card__link" href="{{ '/agents/' | relative_url }}#supporting-trinity">Rails, contracts and manifest →</a>

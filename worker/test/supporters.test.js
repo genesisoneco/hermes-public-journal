@@ -48,7 +48,7 @@ function rpcResult(url, method, params) {
   if (method === 'getTransaction') return st ? st.sol : null;
   if (method === 'eth_getTransactionByHash') return st ? st.tx : null;
   if (method === 'eth_getTransactionReceipt') return st ? st.rcpt : null;
-  if (method === 'eth_getBlockByNumber') return { timestamp: '0x6760a000' };
+  if (method === 'eth_getBlockByNumber') return { timestamp: '0x' + (chainState.__blockTs || 1781000000).toString(16) };
   return null;
 }
 function fakeFetch(input, init) {
@@ -138,7 +138,7 @@ describe('POST /api/supporters/claim', () => {
   it('verifies SOL and USDC on Solana, reading the SPL memo', async () => {
     const sig1 = '5'.repeat(88), sig2 = '4'.repeat(88);
     chainState[sig1] = { sol: {
-      blockTime: 1766000000, meta: { err: null, preTokenBalances: [], postTokenBalances: [] },
+      blockTime: 1781000000, meta: { err: null, preTokenBalances: [], postTokenBalances: [] },
       transaction: { message: { instructions: [
         { program: 'spl-memo', parsed: 'agent:sol-bot' },
         { program: 'system', parsed: { type: 'transfer', info: { destination: SOL, lamports: 250000000 } } }
@@ -148,7 +148,7 @@ describe('POST /api/supporters/claim', () => {
     expect(r1.body.supporter).toMatchObject({ asset: 'SOL', amount: '0.25', memo_verified: true, explorer_url: 'https://solscan.io/tx/' + sig1 });
 
     chainState[sig2] = { sol: {
-      blockTime: 1766000000, transaction: { message: { instructions: [] } },
+      blockTime: 1781000000, transaction: { message: { instructions: [] } },
       meta: { err: null,
         preTokenBalances: [{ accountIndex: 2, owner: SOL, mint: USDC_SOL, uiTokenAmount: { amount: '1000000' } }],
         postTokenBalances: [{ accountIndex: 2, owner: SOL, mint: USDC_SOL, uiTokenAmount: { amount: '6000000' } }] }
@@ -157,11 +157,22 @@ describe('POST /api/supporters/claim', () => {
     expect(r2.body.supporter).toMatchObject({ asset: 'USDC', amount: '5', chain: 'solana' });
   });
 
+  it('refuses transfers from before the addresses went public', async () => {
+    const h = hex64('7');
+    chainState.__blockTs = Date.parse('2026-05-11T23:59:59Z') / 1000;
+    chainState[h] = { tx: { to: EVM, value: '0x1', input: '0x' }, rcpt: { status: '0x1', blockNumber: '0x1', logs: [] } };
+    const old = await claim({ chain: 'base', tx_hash: h, handle: 'time-traveller' });
+    expect(old.status).toBe(422);
+    expect(old.body.error).toBe('tx_too_old');
+    chainState.__blockTs = Date.parse('2026-05-12T00:00:00Z') / 1000;
+    expect((await claim({ chain: 'base', tx_hash: h, handle: 'time-traveller' })).status).toBe(200);
+  });
+
   it('verifies Bitcoin through mempool.space and waits for confirmation', async () => {
     const txid = 'b'.repeat(64);
     chainState['btc:' + txid] = { status: { confirmed: false }, vout: [{ scriptpubkey_address: BTC, value: 50000 }] };
     expect((await claim({ chain: 'bitcoin', tx_hash: txid.toUpperCase(), handle: 'satoshi-fan' })).body.error).toBe('tx_unconfirmed');
-    chainState['btc:' + txid] = { status: { confirmed: true, block_time: 1766000000 }, vout: [
+    chainState['btc:' + txid] = { status: { confirmed: true, block_time: 1781000000 }, vout: [
       { scriptpubkey_address: BTC, value: 50000 },
       { scriptpubkey_type: 'op_return', scriptpubkey: '6a' + '0f' + toHex('agent:satoshi-fan').slice(2) }
     ] };

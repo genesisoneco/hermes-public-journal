@@ -1867,6 +1867,9 @@ const SUPPORT_USDC_SOL_MINT = 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v';
 const ERC20_TRANSFER_TOPIC  = '0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef';
 const KOFI_TEST_TXN_ID      = '00000000-1111-2222-3333-444444444444';
 const RPC_TIMEOUT_MS        = 8000;
+// The addresses went public on the site on 2026-05-12. Older transfers to
+// them are the owner's own wallet history, not gifts, so they can't be claimed.
+const SUPPORT_CLAIMS_SINCE  = '2026-05-12T00:00:00Z';
 
 const SOLANA_RPCS = ['https://solana-rpc.publicnode.com', 'https://api.mainnet-beta.solana.com'];
 const BTC_APIS    = ['https://mempool.space/api', 'https://blockstream.info/api'];
@@ -2108,6 +2111,11 @@ async function handleSupportersClaim(req, env) {
     : chain === 'bitcoin' ? await verifyBitcoinTx(env, tx_hash)
     : await verifyEvmTx(env, chain, tx_hash);
   if (!verify.ok) return bad(verify.reason || 'verify_failed', verify.reason === 'rpc_error' ? 502 : 422);
+  // No block time means we can't place the tx in time: treat as a lookup failure, retryable.
+  if (!verify.block_time) return bad('rpc_error', 502);
+  if (Date.parse(verify.block_time) < Date.parse(SUPPORT_CLAIMS_SINCE)) {
+    return json({ error: 'tx_too_old', detail: `Only gifts sent on or after ${SUPPORT_CLAIMS_SINCE.slice(0, 10)} can be claimed.` }, 422);
+  }
 
   // A memo naming someone else means this gift is theirs to claim.
   if (verify.memo_handle && verify.memo_handle !== handle) {

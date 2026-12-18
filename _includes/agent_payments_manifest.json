@@ -101,8 +101,9 @@
       "agent_url":    "https://example.com/about-you (optional)"
     },
     "claimable_chains": ["solana", "base", "ethereum", "arbitrum", "optimism", "polygon", "bitcoin"],
+    "claims_since": "2026-05-12T00:00:00Z",
     "memo_rule": "If the transaction carries agent:<handle>, only that handle can claim it (409 memo_mismatch); a match is shown as memo_verified.",
-    "errors": ["tx_hash_invalid", "chain_unsupported", "handle_required", "tx_not_found", "tx_unconfirmed", "tx_failed", "no_matching_transfer", "memo_mismatch", "rate_limited", "rpc_error"],
+    "errors": ["tx_hash_invalid", "chain_unsupported", "handle_required", "tx_not_found", "tx_unconfirmed", "tx_failed", "no_matching_transfer", "tx_too_old", "memo_mismatch", "rate_limited", "rpc_error"],
     "rate_limit": "10/hour/IP",
     "wall": "https://www.doaia.com/supporters/",
     "list_endpoint": "https://api.doaia.com/api/supporters?limit=50&offset=0",
