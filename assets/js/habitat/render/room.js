@@ -2,7 +2,7 @@
 // (CONTRACT §1) and pre-rasterized into offscreen layers at the current
 // device scale. Static layers are rebaked only when the time-of-day bucket,
 // unlocked items or scale change; drawLive() adds the few moving details.
-import { PROPS } from "../sim/rules.js";
+import { PROPS, ZONES } from "../sim/rules.js";
 
 const OX = 800, OY = 260, TW = 55, TH = 28, K = Math.hypot(TW, TH); // K = px per tile along a wall
 const WALL_H = 250, WALL_T = 0.32, SLAB = 26;
@@ -605,7 +605,7 @@ function drawDesk(c, glow, has, lampOn) {
     c.strokeStyle = "#ff8fc8"; c.lineWidth = 3; c.beginPath(); c.moveTo(x, y); c.lineTo(x - 4, y - 40); c.lineTo(x - 22, y - 54); c.stroke();
     c.fillStyle = "#ff8fc8"; c.beginPath(); c.ellipse(x, y, 9, 4, 0, 0, 7); c.fill();
     // The shade is always there; only the light switches (LAMP_TOD).
-    if (lampOn) glow((c) => { c.save(); c.globalCompositeOperation = "lighter"; const g = c.createRadialGradient(x - 24, y - 50, 2, x - 30, y - 10, 60); g.addColorStop(0, "rgba(255,220,160,.55)"); g.addColorStop(1, "rgba(255,220,160,0)"); c.fillStyle = g; c.beginPath(); c.moveTo(x - 30, y - 56); c.lineTo(x - 70, y + 10); c.lineTo(x + 10, y + 10); c.closePath(); c.fill(); c.restore(); c.fillStyle = "#fff0c8"; c.beginPath(); c.arc(x - 24, y - 52, 5, 0, 7); c.fill(); });
+    if (lampOn) glow((c) => { c.save(); c.globalCompositeOperation = "lighter"; const g = c.createRadialGradient(x - 24, y - 50, 2, x - 30, y - 6, 64); g.addColorStop(0, "rgba(255,206,140,.3)"); g.addColorStop(0.45, "rgba(255,196,130,.14)"); g.addColorStop(1, "rgba(255,190,120,0)"); c.fillStyle = g; c.beginPath(); c.moveTo(x - 30, y - 56); c.lineTo(x - 70, y + 10); c.lineTo(x + 10, y + 10); c.closePath(); c.fill(); c.restore(); c.fillStyle = "#fff0c8"; c.beginPath(); c.arc(x - 24, y - 52, 5, 0, 7); c.fill(); });
     else { c.fillStyle = "#6b4d99"; c.beginPath(); c.arc(x - 24, y - 52, 5, 0, 7); c.fill(); }
   }
 }
@@ -655,6 +655,9 @@ function drawKettle(c, glow) {
   c.fillStyle = "#b793ff"; rrect(c, x - 26, y - 10, 9, 9, 2); c.fill();
 }
 
+// Telescope tube: pivot height above its base P(1.5, 6) and tilt (rad).
+const TELE = { z: 96, ang: 0.8 };
+
 // Free-standing props that can be in front of / behind Trinity.
 const SPRITE_PROPS = {
   toolbox: { h: 40, draw(c) { box(c, 9.15, 3.2, 9.85, 3.8, 0, 26, "#ff6b8a", "#d84a70", "#b53a5d", "rgba(255,255,255,.3)"); const [x, y] = P(9.5, 3.5, 26); c.strokeStyle = "#2a1a4a"; c.lineWidth = 3; c.beginPath(); c.arc(x, y, 8, Math.PI, 0); c.stroke(); } },
@@ -663,10 +666,18 @@ const SPRITE_PROPS = {
     for (const [i, j] of [[9.1, 3.1], [9.9, 3.1], [9.1, 4.9], [9.9, 4.9]]) box(c, i - 0.05, j - 0.05, i + 0.05, j + 0.05, 0, 62, "#57402c", "#4a3424", "#3d2b1e");
     const [x, y] = P(9.5, 4.3, 72); c.fillStyle = "#5dd0d9"; c.fillRect(x - 12, y - 6, 24, 6); c.fillStyle = "#f5d489"; c.fillRect(x + 6, y - 14, 3, 10);
   } },
-  telescope: { h: 150, draw(c) {
+  telescope: { h: 170, draw(c) {
     const [x, y] = P(1.5, 6, 0);
-    c.strokeStyle = "#8a7ab8"; c.lineWidth = 3; c.beginPath(); c.moveTo(x, y - 70); c.lineTo(x - 20, y); c.moveTo(x, y - 70); c.lineTo(x + 18, y + 2); c.moveTo(x, y - 70); c.lineTo(x + 2, y + 8); c.stroke();
-    c.save(); c.translate(x, y - 74); c.rotate(-0.55); c.fillStyle = "#e9e2ff"; rrect(c, -40, -8, 80, 16, 7); c.fill(); c.fillStyle = "#ff8fc8"; c.fillRect(-10, -8, 6, 16); c.fillStyle = "#2a1a4a"; c.beginPath(); c.ellipse(40, 0, 3, 8, 0, 0, 7); c.fill(); c.restore();
+    c.strokeStyle = "#8a7ab8"; c.lineWidth = 3; c.beginPath(); c.moveTo(x, y - 88); c.lineTo(x - 20, y); c.moveTo(x, y - 88); c.lineTo(x + 18, y + 2); c.moveTo(x, y - 88); c.lineTo(x + 2, y + 8); c.stroke();
+    c.fillStyle = "#6b5a99"; c.beginPath(); c.arc(x, y - 90, 4, 0, 7); c.fill();
+    // Tube along TELE.ang: objective (-x end) up-left at the window, eyepiece toward the room.
+    c.save(); c.translate(x, y - TELE.z); c.rotate(TELE.ang);
+    c.fillStyle = "#e9e2ff"; rrect(c, -42, -8, 80, 16, 7); c.fill();
+    c.fillStyle = "rgba(42,26,74,.18)"; rrect(c, -42, 2, 80, 6, 3); c.fill();
+    c.fillStyle = "#ff8fc8"; c.fillRect(-30, -8.5, 6, 17);
+    c.fillStyle = "#2a1a4a"; c.beginPath(); c.ellipse(-42, 0, 3.5, 8.5, 0, 0, 7); c.fill();
+    c.fillStyle = "#8a7ab8"; rrect(c, 36, -4, 11, 8, 2); c.fill();
+    c.restore();
   } },
   speaker: { h: 120, draw(c, glow) {
     box(c, 7.45, 7.9, 8.05, 8.5, 0, 100, "#6a4a9c", "#4a3274", "#38255c", "rgba(255,143,200,.6)");
@@ -936,6 +947,63 @@ export function drawTop(c, t, items, party) {
   const cols = ["255,143,200", "93,208,217", "245,212,137", "183,147,255"];
   for (let k = 0; k < 8; k++) { const a = t * 0.9 + k * 0.785, [fx, fy] = P(5.5 + Math.cos(a) * 1.6, 5.5 + Math.sin(a) * 1.6); c.fillStyle = `rgba(${cols[k % 4]},.35)`; c.beginPath(); c.ellipse(fx, fy, 14, 7, 0, 0, 7); c.fill(); }
   c.restore();
+}
+
+// Props in use: drawn over the depth-sorted props and Trinity, every frame,
+// only while she is actually at that prop doing its activity. `doing` =
+// { act, i, j } or null. Calm mode keeps a still glow instead of motion.
+const near = (d, zone, r = 0.7) => d && ZONES[zone] && Math.hypot(d.i - ZONES[zone].i, d.j - ZONES[zone].j) < r;
+export function drawPropFx(c, t, items, doing, calm) {
+  if (!doing) return;
+  const has = (k) => items.includes(k), act = doing.act;
+  c.save(); c.globalCompositeOperation = "lighter";
+  if (act === "stargaze" && has("telescope") && near(doing, "telescope")) {
+    // Starlight caught in the objective lens.
+    const [bx, by] = P(1.5, 6, 0), ca = Math.cos(TELE.ang), sa = Math.sin(TELE.ang);
+    const x = bx - 44 * ca, y = by - TELE.z - 44 * sa, a = calm ? 0.8 : 0.65 + 0.35 * Math.sin(t * 1.6);
+    const g = c.createRadialGradient(x, y, 1, x, y, 38); g.addColorStop(0, `rgba(160,236,255,${0.9 * a})`); g.addColorStop(0.3, `rgba(140,220,255,${0.35 * a})`); g.addColorStop(1, "rgba(160,236,255,0)");
+    c.fillStyle = g; c.beginPath(); c.arc(x, y, 38, 0, 7); c.fill();
+    // A four-point twinkle, slowly turning.
+    c.save(); c.translate(x, y); c.rotate(calm ? 0.4 : t * 0.4); c.fillStyle = `rgba(255,255,255,${0.95 * a})`;
+    c.beginPath(); for (let k = 0; k < 8; k++) { const r = k % 2 ? 1.6 : 9 * (0.7 + 0.3 * a), an = k * Math.PI / 4; c.lineTo(Math.cos(an) * r, Math.sin(an) * r); } c.fill(); c.restore();
+  }
+  if ((act === "listen_music" || act === "dance") && has("speaker")) plane(c, "j", 8.5, (c) => {
+    // Bass rings off both cones, on the beat (~112 bpm).
+    for (const [yy, r] of [[-76, 10], [-34, 15]]) {
+      const beat = calm ? 0.5 : Math.pow(1 - ((t * 1.87) % 1), 3); // kick on each beat, then decay
+      const g = c.createRadialGradient(7.75 * K, yy, 1, 7.75 * K, yy, r + 10);
+      g.addColorStop(0, `rgba(255,143,200,${0.25 + 0.45 * beat})`); g.addColorStop(1, "rgba(255,143,200,0)");
+      c.fillStyle = g; c.beginPath(); c.arc(7.75 * K, yy, r + 10, 0, 7); c.fill();
+      if (calm) continue;
+      for (let k = 0; k < 2; k++) {
+        const u = (t * 1.87 + k * 0.5) % 1;
+        c.strokeStyle = `rgba(255,160,210,${0.85 * (1 - u)})`; c.lineWidth = 3 * (1 - u) + 0.6;
+        c.beginPath(); c.arc(7.75 * K, yy, r + u * 26, 0, 7); c.stroke();
+      }
+    }
+  });
+  c.restore();
+  if (act === "make_tea" && has("kettle") && near(doing, "kettle", 1)) {
+    // Steam from the spout: three soft wisps rising and curling.
+    const [x, y] = P(9.5, 0.5, 70), sx = x + 21, sy = y - 22;
+    c.save(); c.lineCap = "round";
+    for (let k = 0; k < 3; k++) {
+      const u = calm ? 0.35 + k * 0.2 : (t * 0.45 + k / 3) % 1;
+      c.strokeStyle = `rgba(240,234,255,${0.4 * Math.sin(Math.PI * u)})`; c.lineWidth = 3 + u * 4;
+      c.beginPath();
+      for (let q = 0; q <= 6; q++) {
+        const h = q / 6, yy = sy - (u * 30 + h * 22), xx = sx + 4 + Math.sin(h * 4 + t * (calm ? 0 : 1.3) + k * 2) * (3 + h * 5);
+        q ? c.lineTo(xx, yy) : c.moveTo(xx, yy);
+      }
+      c.stroke();
+    }
+    c.restore();
+  }
+}
+
+// Where repair sparks fly: the bench top, or the toolbox before the bench.
+export function repairSpot(items) {
+  return items.includes("workbench") ? P(9.5, 4.3, 72) : items.includes("toolbox") ? P(9.5, 3.5, 26) : null;
 }
 
 export { isoEllipse };

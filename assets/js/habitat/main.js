@@ -214,8 +214,10 @@ export async function mount(el, opts = {}) {
     // atDesk: inside the desk zone's tile box, so the lamp warms when she works.
     const atDesk = !!s && Math.abs(s.i - 3.5) < 1.4 && Math.abs(s.j - 1.7) < 1.4;
     const resting = !!s && /charg|sleep/.test(s.anim);
+    // What she is doing in place (not while walking there): lights up the prop she uses.
+    const doing = s && !s.moving && director.plan ? { act: director.plan.activity, i: s.i, j: s.j } : null;
     scene.render(now, dt, s, {
-      kst, atDesk, charging: resting,
+      kst, atDesk, charging: resting, doing,
       energy: director.world ? director.world.energy : null,
       agents: agentsFor(director, resting),
       weather: wx,

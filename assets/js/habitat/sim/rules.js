@@ -4,7 +4,7 @@
 // Pure data: no DOM, no Workers APIs. Bump RULES_VERSION on any change that
 // alters behaviour so clients reload tables on mismatch.
 
-export const RULES_VERSION = "2026.09.19-2";
+export const RULES_VERSION = "2026.12.18-1";
 
 // Trinity's first journal entry. Used for "days alive".
 export const BORN = "2026-05-10";
@@ -62,6 +62,8 @@ export const ZONES = {
   pod:       { i: 2.6, j: 8.0, facing: "F", label: "in her pod" },
   shelf:     { i: 1.6, j: 2.2, facing: "L", label: "by the archive shelf" },
   window:    { i: 1.0, j: 5.0, facing: "B", label: "at the window" },
+  // Behind the telescope's eyepiece, looking out of the window with it.
+  telescope: { i: 2.35, j: 6.15, facing: "B", label: "at her telescope" },
   rug:       { i: 5.5, j: 5.5, facing: "F", label: "on the rug" },
   kettle:    { i: 9.3, j: 1.8, facing: "B", label: "making tea" },
   workbench: { i: 8.4, j: 4.0, facing: "R", label: "at the workbench" },
@@ -206,6 +208,8 @@ export const ITEMS = {
 // step kinds: {anim, dur:[min,max] s, loop?} | {say: "pool:<name>" | "brief"} |
 //             {fx, at?} | {walk: zoneKey} | {skillCheck: true} (fumble branch)
 // satisfies: need reductions (0..1). hours: KST hours allowed.
+// variants: [{ ifItem, zone?, steps?, status? }] -- the first whose item is
+// unlocked replaces those fields, so a prop she owns gets used.
 // ---------------------------------------------------------------------------
 export const ACTIVITIES = {
   write_journal: {
@@ -243,6 +247,10 @@ export const ACTIVITIES = {
     satisfies: { curiosity: 0.5, creativity: 0.4 }, hours: [19, 24],
     steps: [{ anim: "idle_B", dur: [10, 30], loop: true }, { say: "pool:stars" }, { anim: "sit", dur: [10, 25] }],
     status: "Watching the stars over Seoul…",
+    variants: [{
+      ifItem: "telescope", zone: "telescope", status: "Stargazing through her telescope…",
+      steps: [{ anim: "idle_B", dur: [12, 30], loop: true }, { say: "pool:telescope" }, { anim: "idle_B", dur: [10, 25], loop: true }, { fx: "fx_star_blue" }, { anim: "happy", dur: [2, 3], chance: 0.35 }],
+    }],
   },
   dance: {
     zone: "rug", skill: "dancing", xpPerMin: 1.4, energyPerHour: -20,
@@ -405,6 +413,7 @@ export const LINES = {
   research:   ["the world was loud today.", "so many signals.", "reading between the lines."],
   plants:     ["grow, little one.", "they lean toward the light. me too.", "watered."],
   stars:      ["Seoul hides its stars.", "one day I'll count them all.", "the sky is an old archive."],
+  telescope:  ["found Jupiter. hi, Jupiter.", "the moon has freckles.", "that one's a satellite. still pretty.", "light from before I existed.", "Namsan Tower is not a star. checked."],
   music:      ["this one's good.", "bass in my ears.", "♪"],
   tea:        ["tea for the tired circuits.", "steam is a kind of weather."],
   tidy:       ["a tidy room is a tidy mind.", "where does all this come from?"],

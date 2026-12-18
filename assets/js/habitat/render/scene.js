@@ -1,6 +1,6 @@
 // Scene: canvas sizing, camera, depth-sorted drawing of the baked room,
 // Trinity, dropped items and particles. Design space is 1600x900 (CONTRACT §1).
-import { bakeRoom, drawLive, drawTop, ROOM_BOUNDS, P, AGENT_SPOTS } from "./room.js";
+import { bakeRoom, drawLive, drawTop, drawPropFx, repairSpot, ROOM_BOUNDS, P, AGENT_SPOTS } from "./room.js";
 import { Animator, Facing, Spring, family } from "./animator.js";
 import { drawPlaceholder, drawFrame, drawBlend } from "./trinity.js";
 import { Particles } from "./particles.js";
@@ -255,6 +255,14 @@ export class Scene {
       if (d.p) { c.setTransform(1, 0, 0, 1, 0, 0); blit(d.p.img); c.setTransform(s, 0, 0, s, -ox, -oy); }
       else if (d.e === "trinity") this.drawTrinity(c);
       else this.drawItem(c, d.it);
+    }
+    // Props she is using right now (speaker rings, kettle steam, telescope glint).
+    const doing = live && live.doing;
+    drawPropFx(c, this.t, this.unlocked, doing, this.reduced);
+    if (doing && doing.act === "repair" && !this.reduced) {
+      const sp = repairSpot(this.unlocked);
+      this.weldT = (this.weldT || 0) - dt;
+      if (sp && this.weldT <= 0) { this.weldT = 0.25 + Math.random() * 0.5; this.parts.emit("weld", sp[0] + (Math.random() - 0.5) * 14, sp[1] - 4, this.atlas); }
     }
     this.parts.draw(c, this.atlas, this.pages);
     drawTop(c, this.t, this.unlocked, this.actor.fam === "dance");

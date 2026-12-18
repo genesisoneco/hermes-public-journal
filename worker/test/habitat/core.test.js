@@ -204,6 +204,22 @@ describe('plans', () => {
     expect(mid.i).toBeGreaterThan(5.5);
   });
 
+  it('stargazing uses the telescope once she owns one', () => {
+    const w = newWorld(3, at(20));
+    w.items = w.items.filter((x) => x !== 'telescope');
+    const bare = buildPlan(w, 'stargaze', { nowMs: at(20) }, mulberry32(5), at(20));
+    expect(w.pos).toEqual({ i: ZONES.window.i, j: ZONES.window.j });
+    expect(bare.status).toBe(ACTIVITIES.stargaze.status);
+    w.items.push('telescope');
+    const tele = buildPlan(w, 'stargaze', { nowMs: at(20) }, mulberry32(5), at(20));
+    expect(w.pos).toEqual({ i: ZONES.telescope.i, j: ZONES.telescope.j });
+    expect(w.facing).toBe('B');
+    expect(tele.status).toMatch(/telescope/);
+    expect(tele.steps.some((s) => s.kind === 'fx' && s.fx === 'fx_star_blue')).toBe(true);
+    // The eyepiece spot is walkable with the telescope standing there.
+    expect(nearestFree(buildGrid(w.items), ZONES.telescope)).toEqual({ i: ZONES.telescope.i, j: ZONES.telescope.j });
+  });
+
   it('away walks out the door and back', () => {
     const w = newWorld(3, at(14));
     const p = buildPlan(w, 'away', { nowMs: at(14) }, mulberry32(4), at(14));

@@ -464,10 +464,20 @@ function lineVars(world, ctx, extra) {
   }, extra || {});
 }
 
+// The activity as she'll do it today: the first variant whose item she owns
+// overrides zone / steps / status (e.g. stargazing moves to the telescope).
+export function resolveActivity(world, act, ctx) {
+  const A = ACTIVITIES[act];
+  for (const v of (A && A.variants) || []) {
+    if (v.ifItem && hasItem(world, ctx, v.ifItem)) return Object.assign({}, A, v);
+  }
+  return A;
+}
+
 export function buildPlan(world, activity, ctx, rng, nowMs) {
   const c = ctx || {};
   const act = ACTIVITIES[activity] ? activity : "think";
-  const A = ACTIVITIES[act];
+  const A = resolveActivity(world, act, c);
   const grid = buildGrid(c.unlockedItems || world.items);
   const id = ++world.plan_seq;
   const steps = [];

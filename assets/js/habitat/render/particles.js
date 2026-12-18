@@ -39,6 +39,7 @@ export class Particles {
       case "z": { const p = this.get("glyph"); if (p) Object.assign(p, { x, y, vx: 10 + R() * 8, vy: -22, life: 2.2, text: R() < 0.5 ? "z" : "Z", col: "#c7b8ff", size: 0.7 + R() * 0.5 }); break; }
       case "note": { const p = this.get("glyph"); if (p) Object.assign(p, { x, y, vx: (R() - 0.5) * 30, vy: -30, life: 1.8, text: R() < 0.5 ? "♪" : "♫", col: R() < 0.5 ? "#ff9fd2" : "#8fe9f0", size: 0.9 }); break; }
       case "spark": burst("sparkle", 1, 20, 0.6, "#8fe9f0", 30, 0.6); break;
+      case "weld": burst("sparkle", 3, 80, 0.45, ["#f5d489", "#fff3cf", "#ffb36b"], 45, 0.5); break;
     }
   }
   ring(x, y, col) { const p = this.get("ring"); if (p) Object.assign(p, { x, y, life: 0.7, col }); }

@@ -47,6 +47,7 @@ export class Hud {
     const w = d.world || {}, status = d.status, energy = Math.round(w.energy ?? 0);
     if (this.statusText.textContent !== status) {
       this.statusText.textContent = status;
+      this.status.title = status; // full text on hover when the pill is too narrow
       this.status.classList.remove("is-new"); void this.status.offsetWidth; this.status.classList.add("is-new");
       if (this.live) this.live.textContent = "Trinity: " + status;
     }
