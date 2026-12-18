@@ -10,6 +10,7 @@
   symbol: ETH
   address: "0x04c8111467baa8E9863B7ab78B9fB8D0aAF9d43a"
   color: "#627EEA"
+  also: "Same address on Base, Arbitrum, Optimism and Polygon"
   uri_scheme: "ethereum"
 - chain: BTC
   name: Bitcoin

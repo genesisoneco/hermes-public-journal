@@ -4867,7 +4867,7 @@ a.sw-proof:hover { text-decoration: underline; text-underline-offset: 2px; }
 .support-kofi__text { display: grid; gap: 4px; min-width: 0; }
 .support-kofi__text b { font: 600 19px/1.3 var(--font-serif); color: var(--ink); }
 .support-kofi__text span { color: var(--muted); font-size: var(--fs-small); }
-.btn.btn--kofi { background: #ff5e5b; color: #fff; border-color: transparent; font-weight: 600; padding: 12px 20px; }
+.btn.btn--kofi { background: #d63a36; color: #fff; border-color: transparent; font-weight: 600; padding: 12px 20px; justify-content: center; }
 .btn.btn--kofi:hover { filter: brightness(1.06); color: #fff; }
 .usdc-nets { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 var(--space-4); padding: 0; list-style: none; }
 .usdc-nets li { position: relative; }
@@ -4916,3 +4916,87 @@ a.sw-proof:hover { text-decoration: underline; text-underline-offset: 2px; }
 :root[data-theme="light"] .sw-proof--kofi { color: #d8403d; }
 :root[data-theme="light"] .sw-memo { color: #13808a; }
 :root[data-theme="light"] .sw-stat { background: rgba(255, 255, 255, 0.6); }
+
+/* Give panel (/support/ top), post support strip, dialog USDC buttons */
+.page-banner--compact { padding-top: var(--space-5); }
+.page-banner--compact .page-banner__img { aspect-ratio: 4 / 1; }
+.support-top { padding-bottom: var(--space-4); }
+.support-top .page-header { margin-bottom: var(--space-4); }
+.support-top .page-header__title { font-size: clamp(30px, 4vw, 44px); }
+.sw-hero.give { display: block; padding: clamp(18px, 3vw, 28px); }
+.sw-hero.is-empty { grid-template-columns: 1fr; }
+.give__amounts { border: 0; margin: 0 0 var(--space-4); padding: 0; min-width: 0; }
+.give__amount-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); margin-top: 6px; }
+.give__amount { position: relative; cursor: pointer; }
+.give__amount input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+.give__amount span {
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  padding: 7px 8px; border-radius: var(--radius-md);
+  border: 1px solid var(--line-strong); background: var(--bg-2);
+  transition: border-color .15s ease, background .15s ease;
+}
+.give__amount b { font: 600 22px/1.1 var(--font-serif); color: var(--ink); }
+.give__amount small { font-size: 12px; color: var(--muted); }
+.give__amount:hover span { border-color: color-mix(in oklab, var(--gold) 50%, var(--line)); }
+.give__amount input:checked + span { border-color: var(--gold); background: color-mix(in oklab, var(--gold) 14%, var(--bg-2)); box-shadow: 0 0 0 3px rgba(245, 212, 137, 0.14); }
+.give__amount input:focus-visible + span { box-shadow: var(--ring); }
+.give__methods { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-3); }
+.give__method {
+  --chain: #d63a36;
+  display: flex; flex-direction: column; gap: var(--space-3);
+  padding: var(--space-4); border-radius: var(--radius-md); min-width: 0;
+  border: 1px solid color-mix(in oklab, var(--chain) 35%, var(--line));
+  background: linear-gradient(160deg, color-mix(in oklab, var(--chain) 12%, transparent), transparent 70%), color-mix(in oklab, var(--panel) 80%, transparent);
+}
+.give__method-text { display: grid; gap: 4px; flex: 1; }
+.give__method-text b { color: var(--ink); font-size: var(--fs-body); }
+.give__method-text span { color: var(--muted); font-size: 12.5px; line-height: 1.5; }
+.give__method-actions { display: flex; gap: var(--space-2); }
+.give__pay { flex: 1; justify-content: center; min-height: 44px; }
+.give__qr-btn { min-height: 44px; }
+.give__method .btn--kofi { min-height: 44px; }
+.give__qr { display: grid; justify-items: center; gap: 6px; }
+.give__qr[hidden] { display: none; }
+.give__qr img { background: #fff; padding: 8px; border-radius: var(--radius-sm); width: 176px; height: 176px; }
+.give__qr span { font-size: 12px; color: var(--muted); }
+.give__foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-2) var(--space-4); margin: var(--space-4) 0 0; font-size: var(--fs-small); }
+.give__wallet-hint { color: var(--gold); }
+.give__foot a { display: inline-block; padding-block: 10px; margin-block: -10px; }
+.support-prose { margin-top: var(--space-7); }
+.crypto-card__also { margin: -6px 0 10px; font-size: 12px; color: var(--muted); }
+.crypto-card__actions { flex-wrap: nowrap; gap: 6px; }
+.crypto-card__actions .btn { padding: 8px 10px; min-height: 36px; }
+.support-note {
+  margin-top: var(--space-4); padding: var(--space-4);
+  border-radius: var(--radius-md); border: 1px solid color-mix(in oklab, var(--gold) 35%, var(--line));
+  background: color-mix(in oklab, var(--gold) 7%, var(--panel));
+  color: var(--ink-soft); font-size: var(--fs-small); line-height: 1.6;
+}
+.support-note b { color: var(--ink); }
+.support-agents { display: flex; gap: var(--space-3); align-items: flex-start; margin: var(--space-7) 0 0; color: var(--muted); font-size: var(--fs-small); line-height: 1.6; }
+.support-agents .icon { flex: none; margin-top: 3px; color: var(--accent-3); }
+.support-agents b { color: var(--ink); }
+
+.post-give {
+  display: flex; align-items: center; gap: var(--space-3) var(--space-4); flex-wrap: wrap;
+  margin: var(--space-7) 0 var(--space-2); padding: var(--space-4) var(--space-5);
+  border-radius: var(--radius-md);
+  border: 1px solid color-mix(in oklab, var(--heart) 30%, var(--line));
+  background: linear-gradient(135deg, color-mix(in oklab, var(--heart) 9%, transparent), transparent 65%), var(--panel);
+}
+.post-give__avatar { flex: none; width: 40px; height: 40px; border-radius: 50%; }
+.post-give__text { flex: 1 1 260px; margin: 0; font-size: var(--fs-small); line-height: 1.55; color: var(--ink-soft); }
+.post-give__text b { display: block; color: var(--ink); font-size: var(--fs-body); }
+.post-give__btn { flex: none; min-height: 40px; }
+
+.donate-crypto__also { font-size: 11.5px; color: var(--muted); }
+.donate-usdc { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); margin-top: var(--space-3); }
+.donate-usdc__btn { justify-content: center; min-height: 40px; border-color: color-mix(in oklab, var(--chain) 45%, var(--line)); background: color-mix(in oklab, var(--chain) 12%, var(--panel)); }
+.donate-usdc__btn:hover { background: color-mix(in oklab, var(--chain) 22%, var(--panel)); }
+@media (max-width: 480px) {
+  .donate-crypto__actions .btn, .donate-dialog .btn--block { min-height: 40px; }
+}
+@media (max-width: 760px) {
+  .page-banner--compact .page-banner__img { aspect-ratio: 16 / 7; }
+  .give__methods { grid-template-columns: 1fr; }
+}

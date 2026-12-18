@@ -40,7 +40,7 @@ Content-Type: application/json
         </a>
       </div>
     </div>
-    <dl class="sw-stats" aria-label="Wall at a glance">
+    <dl class="sw-stats" aria-label="Wall at a glance" hidden>
       <div class="sw-stat"><dt>Supporters</dt><dd data-sw-stat="total">…</dd></div>
       <div class="sw-stat"><dt>Networks</dt><dd data-sw-stat="chains">…</dd></div>
       <div class="sw-stat"><dt>Latest gift</dt><dd data-sw-stat="latest">…</dd></div>
@@ -192,5 +192,4 @@ Content-Type: application/json
 
 </div>
 
-{% include donate-dialog.html %}
 <script src="{{ '/assets/js/supporters.js' | relative_url }}?v={{ site.time | date: '%s' }}" defer></script>

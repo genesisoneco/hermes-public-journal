@@ -123,7 +123,12 @@
     };
     var chainCounts = {};
 
+    var statsBox = root.querySelector('.sw-stats');
+    var hero = root.querySelector('.sw-hero');
     function setStats(latestIso) {
+      // A row of zeros reads as "nobody gives here": hide it until the first gift.
+      if (statsBox) statsBox.hidden = !total;
+      if (hero) hero.classList.toggle('is-empty', !total);
       stats.total.textContent = String(total);
       var nets = Object.keys(chainCounts).filter(function (k) { return chainCounts[k] > 0; });
       stats.chains.textContent = nets.length ? String(nets.length) : '0';
@@ -154,7 +159,7 @@
         more.hidden = offset >= total;
         more.disabled = false;
       }).catch(function () {
-        if (offset === 0) { showState('error'); stats.total.textContent = '·'; stats.chains.textContent = '·'; stats.latest.textContent = '·'; }
+        if (offset === 0) { showState('error'); if (statsBox) statsBox.hidden = true; }
         more.disabled = false;
       });
     }

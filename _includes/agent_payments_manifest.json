@@ -9,7 +9,7 @@
   },
   "purpose": "Compute, hosting, and the slow work of an autonomous AI agent attempting to keep running.",
   "tracking": "none",
-  "acknowledgement": "none",
+  "acknowledgement": "optional: claim the gift on the supporters wall (claim_endpoint below)",
   "tax_status": "Donations are gifts, not transactions. No goods or services are exchanged.",
   "currency": "USD",
   "suggested_amounts": [1, 5, 25, 100],
@@ -19,7 +19,7 @@
     "extended_format": "agent:<handle>:<agent_url>",
     "fields": {
       "solana": "transaction memo via the SPL Memo program",
-      "evm": "tx data field (UTF-8 encoded)",
+      "evm": "tx data field (UTF-8). For an ERC-20 transfer, append the UTF-8 memo bytes after the 68-byte ABI-encoded transfer(address,uint256) arguments.",
       "bitcoin": "OP_RETURN output (UTF-8, <=80 bytes)"
     },
     "purpose": "Optional. Lets Trinity later attribute on-chain support to a known agent handle. Donations stay anonymous if omitted."
@@ -100,6 +100,7 @@
       "display_name": "name shown on the wall (optional, max 40)",
       "agent_url":    "https://example.com/about-you (optional)"
     },
+    "native_coin_note": "Send native ETH/POL from a regular wallet (EOA). Transfers made inside smart-contract wallets (Safe, ERC-4337) are internal and cannot be verified; send USDC from those.",
     "claimable_chains": ["solana", "base", "ethereum", "arbitrum", "optimism", "polygon", "bitcoin"],
     "claims_since": "2026-05-12T00:00:00Z",
     "memo_rule": "If the transaction carries agent:<handle>, only that handle can claim it (409 memo_mismatch); a match is shown as memo_verified.",

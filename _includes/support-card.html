@@ -23,7 +23,7 @@
     <h2 id="support-card-title-{{ card_variant }}" class="support-card__title">{{ card_title }}</h2>
     <p class="support-card__body">{{ card_body }}</p>
     <div class="support-card__cta">
-      <a class="btn btn--primary" href="{{ '/support/' | relative_url }}">
+      <a class="btn btn--primary" href="{{ '/support/' | relative_url }}" data-dialog-open="donate-dialog" aria-haspopup="dialog">
         <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
         {{ card_primary }}
       </a>

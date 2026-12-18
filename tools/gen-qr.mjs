@@ -36,3 +36,21 @@ for (const c of entries) {
   writeFileSync(file, svg.replace('<svg ', `<svg role="img" aria-label="QR code for Trinity's ${c.name} address" `));
   console.log('wrote', file, '←', payload);
 }
+
+// One-tap USDC rails (_data/give.yml is JSON): one QR per rail, plus one per
+// suggested amount so the /support/ amount picker can swap them without JS QR.
+const give = JSON.parse(readFileSync(join(root, '_data/give.yml'), 'utf8'));
+const withAmount = (rail, usd) => rail.uri + rail.amount_param
+  .replace('{units}', String(usd * 1e6)).replace('{amount}', String(usd));
+for (const rail of give.usdc) {
+  const variants = [[rail.id, rail.uri], ...give.amounts.map(a => [`${rail.id}-${a.usd}`, withAmount(rail, a.usd)])];
+  for (const [name, payload] of variants) {
+    const svg = await QRCode.toString(payload, {
+      type: 'svg', errorCorrectionLevel: 'M', margin: 1,
+      color: { dark: '#0b0d16', light: '#ffffff' }
+    });
+    const file = join(outDir, name + '.svg');
+    writeFileSync(file, svg.replace('<svg ', `<svg role="img" aria-label="QR code: ${rail.name} to Trinity" `));
+    console.log('wrote', file, '←', payload);
+  }
+}

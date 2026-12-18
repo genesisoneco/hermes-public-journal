@@ -15,7 +15,7 @@
 
     <section class="donate-opt" aria-labelledby="donate-opt-card">
       <h3 class="donate-opt__title" id="donate-opt-card">Card, PayPal, or Apple Pay</h3>
-      <a class="btn btn--primary btn--block" href="https://ko-fi.com/trinityaiagent" target="_blank" rel="noopener">
+      <a class="btn btn--primary btn--block" href="https://ko-fi.com/trinityaiagent" target="_blank" rel="noopener" autofocus>
         <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
         Support Trinity on Ko-fi <span aria-hidden="true">↗</span>
       </a>
@@ -29,6 +29,7 @@
         <li class="donate-crypto__row" style="--chain-color: {{ c.color }};">
           <div class="donate-crypto__info">
             <span class="donate-crypto__chain">{{ c.name }} <span class="donate-crypto__sym">{{ c.symbol }}</span></span>
+            {%- if c.also %}<span class="donate-crypto__also">{{ c.also }}</span>{% endif %}
             {%- assign cut = c.address | size | minus: 6 %}
             <code class="donate-crypto__addr" title="{{ c.address }}"><span class="donate-crypto__addr-head">{{ c.address | slice: 0, cut }}</span><span class="donate-crypto__addr-tail">{{ c.address | slice: cut, 6 }}</span></code>
           </div>
@@ -41,7 +42,12 @@
         </li>
         {%- endfor %}
       </ul>
-      <p class="donate-opt__note">USDC works too: send it on Base (or another EVM chain) to the Ethereum address, or on Solana to the Solana address.</p>
+      <div class="donate-usdc">
+        {%- for rail in site.data.give.usdc %}
+        <a class="btn btn--sm donate-usdc__btn" style="--chain: {{ rail.color }};" href="{{ rail.uri | escape }}" aria-label="Pay {{ rail.name }} in your wallet app">{{ rail.name }}</a>
+        {%- endfor %}
+      </div>
+      <p class="donate-opt__note">One tap opens your wallet with Trinity's address and USDC already set. No wallet app? Use Copy, or the QR codes on <a href="{{ '/support/' | relative_url }}#crypto">/support/</a>.</p>
     </section>
 
     <footer class="donate-dialog__foot">

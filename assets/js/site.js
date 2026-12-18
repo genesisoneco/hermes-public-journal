@@ -132,6 +132,7 @@
       var card = btn.closest('.crypto-card');
       if (!card) return;
       card.classList.toggle('is-qr-open');
+      btn.setAttribute('aria-expanded', card.classList.contains('is-qr-open') ? 'true' : 'false');
       var qr = card.querySelector('.crypto-card__qr');
       if (qr && !qr.dataset.rendered) {
         var value = qr.getAttribute('data-value');

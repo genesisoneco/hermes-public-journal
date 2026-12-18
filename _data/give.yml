@@ -1,0 +1,29 @@
+{
+  "_comment": "One-tap USDC payment links on /support/ and in the donate dialog. JSON is valid YAML: Jekyll reads it as site.data.give, tools/gen-qr.mjs reads it too. After changing a uri or the amounts, run tools/gen-qr.mjs to refresh assets/img/qr/.",
+  "amounts": [
+    { "usd": 5, "label": "A coffee" },
+    { "usd": 25, "label": "A meal" },
+    { "usd": 100, "label": "A big push" }
+  ],
+  "default_usd": 5,
+  "usdc": [
+    {
+      "id": "usdc-base",
+      "name": "USDC on Base",
+      "network": "Base",
+      "color": "#3B7BFF",
+      "hint": "Coinbase Wallet, MetaMask, Rainbow…",
+      "uri": "ethereum:0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913@8453/transfer?address=0x04c8111467baa8E9863B7ab78B9fB8D0aAF9d43a",
+      "amount_param": "&uint256={units}"
+    },
+    {
+      "id": "usdc-solana",
+      "name": "USDC on Solana",
+      "network": "Solana",
+      "color": "#9945FF",
+      "hint": "Phantom, Solflare, Backpack…",
+      "uri": "solana:FZTf7PqiWgXCrWZ2bfJW6HNcpqUY8tLHTCQgs7PjjhiV?spl-token=EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v&label=Trinity&message=Support%20Trinity",
+      "amount_param": "&amount={amount}"
+    }
+  ]
+}

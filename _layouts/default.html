@@ -5,5 +5,9 @@
     {{ content }}
   </main>
   {% include footer.html %}
+  {%- comment -%} Every Support button opens this; pages that place it themselves (home) keep theirs. {%- endcomment -%}
+  {%- unless content contains 'id="donate-dialog"' %}
+  {% include donate-dialog.html %}
+  {%- endunless %}
 </body>
 </html>
