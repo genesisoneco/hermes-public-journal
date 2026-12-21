@@ -5196,3 +5196,18 @@ a.sw-proof:hover { text-decoration: underline; text-underline-offset: 2px; }
 }
 .ask-q__entry:hover { text-decoration: underline; }
 .ask-q[data-thread-id] { scroll-margin-top: 96px; } /* deep links land below the sticky header */
+
+/* Mobile reading width + type (2026-12-21) ------------------------
+   Phones lost 43px a side to page gutter + card padding, leaving ~35
+   chars/line at 17px. Keep the font sizes; give text the width back,
+   and step headings and line height down one notch on phones only. */
+.entry h2, .entry h3, .prose h2, .prose h3 { line-height: 1.25; }
+@media (max-width: 640px) {
+  :root { --fs-display: 28px; --fs-h2: 20px; }
+  .post { padding: 18px 14px 20px 16px; }
+  .welcome, .support-card, .supporters-card { padding: 18px 16px; }
+  .entry, .prose { line-height: 1.65; }
+  .entry h2, .prose h2 { font-size: 1.3em; }
+  .post__title { font-size: 26px; }
+  .post-card__title { font-size: 20px; }
+}
