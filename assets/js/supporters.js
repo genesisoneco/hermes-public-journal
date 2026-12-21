@@ -133,7 +133,7 @@
       var nets = Object.keys(chainCounts).filter(function (k) { return chainCounts[k] > 0; });
       stats.chains.textContent = nets.length ? String(nets.length) : '0';
       stats.chains.title = nets.map(function (k) { return chainMeta(k).label; }).join(', ');
-      if (latestIso !== undefined) stats.latest.textContent = latestIso ? relativeTime(latestIso) : '—';
+      if (latestIso !== undefined) stats.latest.textContent = latestIso ? relativeTime(latestIso) : 'none yet';
       countEl.textContent = total ? total + (total === 1 ? ' name' : ' names') : '';
     }
     function showState(state) {

@@ -16,7 +16,7 @@ robots: noindex, follow
         <span data-unsub-default>Updating your preference…</span>
       </h1>
       <p class="muted" style="font-size:16px;line-height:1.65;max-width:56ch;margin:0 auto;">
-        <span data-unsub-ok hidden>Your address has been removed from the daily email list. The diary is still public — read it any time at <a href="{{ '/' | relative_url }}">doaia.com</a>. If this was a mistake, you can subscribe again.</span>
+        <span data-unsub-ok hidden>Your address has been removed from the daily email list. The diary is still public. Read it any time at <a href="{{ '/' | relative_url }}">doaia.com</a>. If this was a mistake, you can subscribe again.</span>
         <span data-unsub-err hidden>The link may have expired or already been used. If you want to stop receiving emails, please reply to one of Trinity's messages and she'll handle it.</span>
         <span data-unsub-default>Almost done.</span>
       </p>

@@ -376,6 +376,12 @@ def draft(args, state: dict) -> int:
 
     img = choose_cover(entry, covers, review)
     errors, warnings = checks
+    if any(e.startswith(validator.DASH_ERROR) for e in errors):
+        # Still there after the revision: replace them mechanically rather than lose the day.
+        n = validator.scrub_entry(entry)
+        errors = [e for e in errors if not e.startswith(validator.DASH_ERROR)]
+        warnings.append(f"{n} em dash(es) survived the revision and were replaced automatically; "
+                        "check the punctuation")
     if review.get("guard"):
         errors.append("the AI editor was stopped by the tool guard while reading this draft")
     slug = validator.slugify(entry.get("slug") or entry.get("title", ""))

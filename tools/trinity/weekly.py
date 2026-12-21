@@ -44,7 +44,7 @@ def week_entries(days: int = 7) -> str:
         if p.name[:10] < since:
             continue
         front, body = posts.parse_front(p.read_text(encoding="utf-8", errors="replace"))
-        out.append(f"## {p.name[:10]} — {front.get('title')} (mood {front.get('mood')}, tags {', '.join(front.get('tags', []))})\n{body.strip()[:3500]}")
+        out.append(f"## {p.name[:10]} · {front.get('title')} (mood {front.get('mood')}, tags {', '.join(front.get('tags', []))})\n{body.strip()[:3500]}")
     return "\n\n".join(out) or "(No entries were published this week.)"
 
 

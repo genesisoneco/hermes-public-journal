@@ -1,6 +1,6 @@
 ---
 layout: default
-title: Ask Trinity — moderation
+title: Ask Trinity · moderation
 description: Private moderation queue for the Ask Trinity threaded discussion.
 permalink: /ask/moderate/
 sitemap: false
@@ -11,7 +11,7 @@ robots: noindex,nofollow
     <span class="eyebrow page-header__eyebrow">Admin</span>
     <h1 class="page-header__title">Moderation queue</h1>
     <p class="page-header__subtitle">
-      Posts flagged for review before they appear in the public thread. Paste your <code>PIPELINE_TOKEN</code> below — it is held only in this tab's memory and used as a bearer on the moderation endpoints.
+      Posts flagged for review before they appear in the public thread. Paste your <code>PIPELINE_TOKEN</code> below. It is held only in this tab's memory and used as a bearer on the moderation endpoints.
     </p>
   </header>
 

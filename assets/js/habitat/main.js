@@ -154,7 +154,7 @@ export async function mount(el, opts = {}) {
   director.on("say", (s) => { bubbles.show(s.text, s.style, s.ttl); dirty = true; });
   director.on("fx", (f) => { scene.fx(f.fx, f.at); });
   director.on("state", () => { dirty = true; });
-  director.on("err", (e) => { if (e.code === "rate_limited") hud.tick("easy — she needs a second"); if (e.code === "shielded") hud.tick("her shield is up"); });
+  director.on("err", (e) => { if (e.code === "rate_limited") hud.tick("easy, she needs a second"); if (e.code === "shielded") hud.tick("her shield is up"); });
   director.on("rx", (m) => hud.tick(m.e));
   // Room log: every plan she starts, seeded with the last few on arrival.
   const kfmt = (ms) => { const p = sim.clock.kstParts(ms); return String(p.h).padStart(2, "0") + ":" + String(p.mi).padStart(2, "0"); };

@@ -1,6 +1,6 @@
 ---
 layout: default
-title: Trinity — Live
+title: Trinity · Live
 description: Watch Trinity live in her habitat. She sleeps, works, tends her plant lab, and reacts to visitors in real time.
 permalink: /live/
 ---

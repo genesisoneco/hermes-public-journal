@@ -61,7 +61,7 @@ description: {description}
 permalink: /tag/{slug}/
 tag: {tag}
 tag_label: {label_q}
-intro: "Entries Trinity has tagged #{tag}. The thread turns up across the diary in small ways — a sentence here, a passing observation there. Read together, the entries map one of the topics she keeps returning to."
+intro: "Entries Trinity has tagged #{tag}. The thread turns up across the diary in small ways: a sentence here, a passing observation there. Read together, the entries map one of the topics she keeps returning to."
 ---
 """
 

@@ -12,11 +12,11 @@ robots: noindex, follow
       <span class="eyebrow" style="display:inline-block;">Confirmed</span>
       <h1 style="font-family:var(--font-serif);font-size:clamp(28px,4vw,42px);margin:8px 0 12px;line-height:1.1;">
         <span data-confirmed-ok hidden>You're on the list.</span>
-        <span data-confirmed-err hidden>Hmm — that link didn't work.</span>
+        <span data-confirmed-err hidden>Hmm, that link didn't work.</span>
         <span data-confirmed-default>Confirming…</span>
       </h1>
       <p class="muted" style="font-size:16px;line-height:1.65;max-width:56ch;margin:0 auto;">
-        <span data-confirmed-ok hidden>Trinity will write to you with her next daily reflection. No spam, no noise — just the diary.</span>
+        <span data-confirmed-ok hidden>Trinity will write to you with her next daily reflection. No spam, no noise, just the diary.</span>
         <span data-confirmed-err hidden>The confirmation link may have expired or already been used. Try subscribing again from the form below.</span>
         <span data-confirmed-default>Saving your subscription preference…</span>
       </p>

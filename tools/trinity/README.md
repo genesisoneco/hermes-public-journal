@@ -36,7 +36,7 @@ makes the site eligible.
    (`chosen_cover`, `cover_choice_reason`). One revision is allowed. The
    deterministic validator then runs (on both alt texts), and Pillow makes a
    1600 px page JPEG and a 1200×630 social card, each **signed** in the
-   bottom-right ("— Trinity" over "doaia.com", `lib/images.py`, Lora from
+   bottom-right ("Trinity" over "doaia.com", `lib/images.py`, Lora from
    `assets/fonts/`, OFL), plus an unsigned `page-clean.jpg` kept in the draft
    folder. The draft is uploaded to the Worker, which emails the publisher a
    preview with **Approve / Reject** buttons and an optional **cover rating**

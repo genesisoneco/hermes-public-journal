@@ -5,7 +5,7 @@
   clean copy : the page image without the signature (kept privately, so a
                later redesign of the signature can re-stamp from it)
 
-The signature ("— Trinity" over "doaia.com", bottom-right) is drawn here by
+The signature ("Trinity" over "doaia.com", bottom-right) is drawn here by
 code, never by the image model: models garble lettering. Each output is
 signed after its own crop, because the og crop trims the bottom edge. Every
 signed file carries the JPEG comment STAMP_MARK, so nothing is signed twice.
@@ -17,8 +17,9 @@ from pathlib import Path
 PAGE_WIDTH = 1600
 OG_SIZE = (1200, 630)
 MAX_BYTES = 450_000
-STAMP_MARK = "doaia-stamp:v1"
-SIGNATURE = "\u2014 Trinity"
+STAMP_MARK = "doaia-stamp:v2"  # v1 had a leading em dash; v2 is the plain name (2026-12-21)
+STAMP_PREFIX = "doaia-stamp:"
+SIGNATURE = "Trinity"
 SITE = "doaia.com"
 PAGE_SCALE = 1.0
 OG_SCALE = 1.3  # link previews are shown small; keep the mark readable there
@@ -63,7 +64,7 @@ def is_stamped(path: Path) -> bool:
         c = im.info.get("comment") or b""
     if isinstance(c, str):
         c = c.encode("latin-1", "replace")
-    return STAMP_MARK.encode("ascii") in c
+    return STAMP_PREFIX.encode("ascii") in c
 
 
 def stamp(img, *, scale: float = PAGE_SCALE):

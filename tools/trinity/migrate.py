@@ -45,7 +45,7 @@ def main() -> int:
 
     old_notes = "\n\n".join(f"### {name} (most recent part)\n{read_text(PRIVATE / name, limit=lim, tail=True)}"
                             for name, lim in OLD if (PRIVATE / name).exists())
-    entries = "\n\n".join(f"## {r['date']} — {r['title']} (mood {r['mood']})\n{r['opening']}" for r in posts.recent(25))
+    entries = "\n\n".join(f"## {r['date']} · {r['title']} (mood {r['mood']})\n{r['opening']}" for r in posts.recent(25))
     prompt = fill(prompt_file("migrate.md"), persona=read_text(PRIVATE / "persona.md", limit=12000),
                   old_notes=old_notes, entries=entries)
     res = codex_runner.run(prompt, schema=schemas.MIGRATE, reasoning="high", timeout=1800)

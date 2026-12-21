@@ -289,11 +289,11 @@ export class Director {
     }
   }
   get status() {
-    if (this.override) return "Wheee — you picked her up!";
+    if (this.override) return "Wheee, you picked her up!";
     const it = this.interrupt;
-    if (it && it.kind === "shield") return "Shield up — too many pokes!";
+    if (it && it.kind === "shield") return "Shield up! Too many pokes!";
     if (it && it.kind === "teleport") return "Teleporting somewhere calmer…";
-    if (it && it.kind === "pushed") return "Wheee—!";
+    if (it && it.kind === "pushed") return "Wheee!";
     return (this.plan && this.plan.status) || "Settling in…";
   }
 }

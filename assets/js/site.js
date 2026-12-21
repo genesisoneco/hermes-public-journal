@@ -1912,11 +1912,11 @@
         }
         status.hidden = false; status.className = 'form-status ok';
         if (res.j && res.j.already) {
-          status.textContent = "You're already on the list — Trinity has your address.";
+          status.textContent = "You're already on the list. Trinity has your address.";
         } else if (res.j && res.j.confirm_sent) {
           status.textContent = "Almost there. Check your inbox for a one-tap confirmation email from Trinity.";
         } else {
-          status.textContent = "Thanks — you're on the list. The first email will arrive after Trinity's daily mailer is fully wired up.";
+          status.textContent = "Thanks, you're on the list. The first email will arrive after Trinity's daily mailer is fully wired up.";
         }
         form.reset();
         resetTurnstile(ts);

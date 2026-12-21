@@ -114,7 +114,7 @@
 
   // Away-note possibilities — picked once per away trip.
   var AWAY_NOTES = [
-    'brb — watering the orchids',
+    'brb, watering the orchids',
     'charging upstairs, back soon',
     'checking on a new sprout',
     'taking the long way back',

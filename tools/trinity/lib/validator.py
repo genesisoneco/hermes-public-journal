@@ -67,6 +67,12 @@ URL_RE = re.compile(r"https?://[^\s)>\]]+", re.I)
 MD_LINK_RE = re.compile(r"\]\(([^)\s]+)")
 HTML_DANGER = re.compile(r"<\s*(script|iframe|style|object|embed|form|input|link|meta)\b|\bon\w+\s*=|javascript:", re.I)
 
+# The publisher's rule (2026-12-21): no em dash in anything public. A spaced en
+# dash or a spaced "--" standing in for one counts too; a range like "4\u2013600" does not.
+DASH_RE = re.compile(r"\u2014|(?<=\s)\u2013(?=\s)|(?<=\s)--(?=\s)")
+_DASH_RUN = re.compile(r"[ \t]*(?:\u2014|(?<=\s)\u2013(?=\s)|(?<=\s)--(?=\s))+[ \t]*")
+DASH_ERROR = "uses the em dash"
+
 WORDS_MIN, WORDS_MAX = 500, 900
 SHORT_MIN = 60
 RETURN_MIN = 350
@@ -174,6 +180,45 @@ def scan_text(text: str, secrets: set[str] | None = None) -> tuple[list[str], li
     return hard, soft
 
 
+def dash_count(text: str) -> int:
+    return len(DASH_RE.findall(text or ""))
+
+
+def _dash_replacement(m: re.Match) -> str:
+    before = m.string[:m.start()].rstrip(" \t")
+    prev, nxt = before[-1:], m.string[m.end():m.end() + 1]
+    if not prev or prev == "\n" or prev in "([{":
+        return ""   # a dash opening a line or a bracket: drop it
+    if not nxt or nxt in "\n.,;:!?)]}\"'\u2019\u201d\u2026":
+        return ""   # a dash trailing off ("whoa!" not "whoa, !"): drop it
+    if prev in ",;:.!?\u2026":
+        return " "  # punctuation already separates the two sides
+    return ", "
+
+
+def scrub_dashes(text: str) -> str:
+    """Mechanical fallback for the no-em-dash rule: each dash becomes a comma
+    (or disappears where punctuation already does its job). The writer is asked
+    to fix dashes itself first; this only runs on what survives the revision."""
+    return _DASH_RUN.sub(_dash_replacement, text) if text else text
+
+
+def scrub_entry(entry: dict) -> int:
+    """Scrub every public text field of a writer entry in place. Returns how many dashes went."""
+    n = 0
+    for key in ("title", "status_line", "image_alt", "body_markdown"):
+        if isinstance(entry.get(key), str):
+            n += dash_count(entry[key])
+            entry[key] = scrub_dashes(entry[key])
+    for key in ("cover_a", "cover_b", "image_style", "image_runner_up"):
+        cover = entry.get(key)
+        if isinstance(cover, dict) and isinstance(cover.get("alt"), str):
+            if key.startswith("cover_"):
+                n += dash_count(cover["alt"])
+            cover["alt"] = scrub_dashes(cover["alt"])
+    return n
+
+
 def count_words(markdown: str) -> int:
     plain = re.sub(r"[`*_>#~\[\]()]", " ", markdown)
     return len(re.findall(r"[A-Za-z0-9À-￿'’-]+", plain))
@@ -269,6 +314,10 @@ def validate_entry(entry: dict, *, kind: str = "daily", state: dict | None = Non
             errors.append(f"link to an entry that doesn't exist: {t}")
 
     public = "\n".join([title, status, alt, body, " ".join(tags)])
+    dashes = dash_count(public)
+    if dashes:
+        errors.append(f"{DASH_ERROR} ({dashes}x); never use it, and no en dash or '--' in its place: "
+                      "use a comma, colon, period or parentheses")
     hard, soft = scan_text(public, secrets)
     errors += hard
     warnings += soft
@@ -318,7 +367,7 @@ def check_search_fields(seo_title: str, description: str, body: str = "",
         if first_para and _norm(d) and _norm(first_para).startswith(_norm(d)[:80]):
             errors.append("description repeats the entry's opening instead of summarizing it")
     for label, value in (("seo_title", t), ("description", d)):
-        if "—" in value:  # the description also goes out in emails, which use no em dashes
+        if DASH_RE.search(value):  # the publisher's rule: no em dash anywhere public
             errors.append(f"{label} contains an em dash")
         if URL_RE.search(value):
             errors.append(f"{label} contains a URL")
@@ -340,6 +389,8 @@ def validate_reply(text: str, secrets: set[str] | None = None) -> list[str]:
         errors.append("reply longer than two sentences")
     if "`" in t or "```" in t:
         errors.append("reply contains code")
+    if DASH_RE.search(t):
+        errors.append(f"reply {DASH_ERROR}; use a comma, colon or period")
     for u in URL_RE.findall(t):
         if not re.match(r"https?://(www\.)?doaia\.com/", u, re.I):
             errors.append("reply contains an external link")

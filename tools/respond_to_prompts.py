@@ -157,7 +157,7 @@ def handle_prompt(prompt: dict, state: dict, secrets: set[str], posted: list[str
         if not DRY_RUN:
             api("POST", f"/api/admin/prompts/{pid}/skip")
         return
-    reply = (result.get("reply") or "").strip()
+    reply = validator.scrub_dashes((result.get("reply") or "").strip())
     problems = validator.validate_reply(reply, secrets)
     if problems:
         retry = base + "\n\nYour previous reply was rejected by the automatic checks:\n- " + "\n- ".join(problems) + \
@@ -167,7 +167,7 @@ def handle_prompt(prompt: dict, state: dict, secrets: set[str], posted: list[str
             if not DRY_RUN:
                 api("POST", f"/api/admin/prompts/{pid}/skip")
             return
-        reply = (result.get("reply") or "").strip()
+        reply = validator.scrub_dashes((result.get("reply") or "").strip())
         problems = validator.validate_reply(reply, secrets)
     if problems:
         log.warning("  held for the publisher: %s | draft: %s", problems, reply)
@@ -183,7 +183,7 @@ def handle_prompt(prompt: dict, state: dict, secrets: set[str], posted: list[str
     if DRY_RUN:
         return
     api("POST", f"/api/admin/prompts/{pid}/answer", {"body": reply})
-    posted.append(f"[{decision}] {prompt.get('post_id')} — Q: {excerpt}\n   A: {reply}")
+    posted.append(f"[{decision}] {prompt.get('post_id')} · Q: {excerpt}\n   A: {reply}")
     append_jsonl(PRIVATE / "replies.jsonl", {"id": pid, "post_id": prompt.get("post_id"), "decision": decision,
                                               "question": excerpt, "reply": reply, "at": time.strftime("%Y-%m-%dT%H:%M:%S")})
     time.sleep(2)

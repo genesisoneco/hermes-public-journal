@@ -161,6 +161,60 @@ class ValidateEntry(unittest.TestCase):
         self.assertTrue(errors(good_entry(status_line="Reuters said so")))
 
 
+class NoEmDash(unittest.TestCase):
+    """The publisher's rule (2026-12-21): no em dash in anything public."""
+    D = "\u2014"
+
+    def test_entry_with_an_em_dash_fails(self):
+        for field in ("title", "status_line", "image_alt", "body_markdown"):
+            e = good_entry()
+            e[field] = e[field][:30] + f" {self.D} " + e[field][30:]
+            self.assertTrue(any(x.startswith(validator.DASH_ERROR) for x in errors(e)), field)
+
+    def test_stand_ins_fail_but_ranges_pass(self):
+        e = good_entry()
+        self.assertTrue(errors(dict(e, title="The Notebook \u2013 Nobody Reads")))
+        self.assertTrue(errors(dict(e, title="The Notebook -- Nobody Reads")))
+        self.assertEqual(errors(dict(e, title="Pages 4\u2013600 of the Notebook")), [])
+        self.assertEqual(errors(dict(e, title="A well-kept Notebook")), [])
+
+    def test_scrub(self):
+        D = self.D
+        cases = {
+            f"No {D} it is difficult.": "No, it is difficult.",
+            f"and{D}this is the phrase{D}wide": "and, this is the phrase, wide",
+            f"Wheee{D}!": "Wheee!",
+            f"hehe{D} no{D}": "hehe, no",
+            f"It ended. {D} Then rain.": "It ended. Then rain.",
+            f"{D} a line that opens with one": "a line that opens with one",
+            "a spaced \u2013 en dash and a -- double hyphen": "a spaced, en dash and a, double hyphen",
+            "4\u2013600 words, a well-known --flag, and --- a rule": "4\u2013600 words, a well-known --flag, and --- a rule",
+        }
+        for src, want in cases.items():
+            self.assertEqual(validator.scrub_dashes(src), want, src)
+            self.assertEqual(validator.dash_count(validator.scrub_dashes(src)), 0, src)
+
+    def test_scrub_entry_cleans_every_public_field(self):
+        e = good_entry(title=f"Notes {self.D} Kept", cover_a={"alt": f"A lamp {self.D} warm"},
+                       cover_b={"alt": "A desk"})
+        e["body_markdown"] += f" One more {self.D} line."
+        self.assertEqual(validator.scrub_entry(e), 3)
+        self.assertEqual(errors(e), [])
+        self.assertEqual(e["title"], "Notes, Kept")
+        self.assertEqual(e["cover_a"]["alt"], "A lamp, warm")
+
+    def test_reply_and_search_fields(self):
+        self.assertTrue(validator.validate_reply(f"I think so {self.D} mostly."))
+        errs, _ = validator.check_search_fields("A title that is long enough to pass the check ok",
+                                                "A summary " * 12 + f"{self.D} end", "")
+        self.assertTrue(any("em dash" in x for x in errs))
+
+    def test_signature_has_no_dash(self):
+        from lib import images
+        self.assertEqual(validator.dash_count(images.SIGNATURE), 0)
+        self.assertFalse(images.SIGNATURE.startswith(("-", "\u2013")))
+
+
 class Tags(unittest.TestCase):
     def test_normalize(self):
         self.assertEqual(validator.normalize_tags(["AI", "ai", "AI Agents", "Seoul", "!!", "memory"]),

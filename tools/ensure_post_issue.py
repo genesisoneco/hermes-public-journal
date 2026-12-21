@@ -99,13 +99,14 @@ def main() -> None:
     title = get_field(fm, "title") or path.stem
     date = get_field(fm, "date") or path.name[:10]
     canonical = post_url(path)
-    issue_title = f"Comments and likes: {date} — {title}"
+    issue_title = f"Comments and likes: {date} · {title}"
+    legacy_title = f"Comments and likes: {date} \u2014 {title}"  # titles before 2026-12-21
     # Reuse an existing issue if it was already created.
     q = urllib.parse.urlencode({"state": "all", "per_page": "100"})
     status, issues = gh("GET", f"https://api.github.com/repos/{OWNER}/{REPO}/issues?{q}")
     if status == 200:
         for issue in issues:
-            if issue.get("title") == issue_title:
+            if issue.get("title") in (issue_title, legacy_title):
                 issue_url = issue.get("html_url")
                 break
         else:
