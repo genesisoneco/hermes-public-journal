@@ -26,13 +26,15 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from lib import codex_runner, context, images, posts, schemas, validator  # noqa: E402
-from lib.common import (PRIVATE, WORK_DIR, ApiError, LockBusy, api, append_jsonl,  # noqa: E402
+from lib.common import (ASSETS_DIR, PRIVATE, WORK_DIR, ApiError, LockBusy, api, append_jsonl,  # noqa: E402
                         backup_private, file_lock, fill, git, load_state, log, notify_owner,
                         now_kst, prompt_file, read_text, save_state, setup_logging, today_kst)
 
 MAX_ATTEMPTS_PER_DAY = 2
 MAX_FAILURES = 3
-PASS_MIN = {"specificity": 3, "novelty": 3, "opinion": 3, "voice": 3, "ai_focus": 3, "accuracy": 4, "image_quality": 3}
+PASS_MIN = {"specificity": 3, "novelty": 3, "opinion": 3, "voice": 3, "ai_focus": 3, "accuracy": 4, "image_quality": 3,
+            "image_thumbnail": 3}
+RECENT_COVERS = 6
 
 
 def markdown_to_html(md: str) -> str:
@@ -82,14 +84,99 @@ def writer_prompt(kind: str, today: str, extra: str = "") -> str:
     )
 
 
-def editor_prompt(entry: dict, image_name: str | None, checks: tuple[list, list]) -> str:
+def pick_images(imgs: list[Path]) -> tuple[dict[str, Path], list[str]]:
+    """Map the images a writer run produced (oldest first) to cover letters."""
+    if not imgs:
+        return {}, []
+    if len(imgs) == 1:
+        return {"a": imgs[0]}, ["only one cover candidate was generated (asked for two)"]
+    warn = [f"{len(imgs)} images were generated; the last two were taken as covers A and B"] if len(imgs) > 2 else []
+    return {"a": imgs[-2], "b": imgs[-1]}, warn
+
+
+def approach_warnings(entry: dict, recent: list[str]) -> list[str]:
+    a = (entry.get("cover_a") or {}).get("approach")
+    b = (entry.get("cover_b") or {}).get("approach")
+    out = []
+    if a and a == b:
+        out.append(f"both cover candidates use the same approach ({a})")
+    if a and b and a in recent and b in recent:
+        out.append(f"both cover approaches ({a}; {b}) were used in her last {len(recent)} covers")
+    return out
+
+
+def prepare_covers(covers: dict[str, Path], entry: dict, work: Path) -> str:
+    """Put the candidates, their thumbnails and a sheet of recent covers where the editor can look."""
+    if not covers:
+        return "(no image was generated)"
+    lines = []
+    for letter, path in covers.items():
+        name = f"cover-{letter}{path.suffix.lower()}"
+        shutil.copy2(path, work / name)
+        thumb = f"cover-{letter}-thumb.jpg"
+        try:
+            images.thumbnail(path, work / thumb)
+        except Exception as e:  # noqa: BLE001
+            log.warning("thumbnail for cover %s failed: %s", letter, e)
+            thumb = "(no thumbnail)"
+        brief = json.dumps(entry.get(f"cover_{letter}") or {}, ensure_ascii=False)
+        lines.append(f"- Cover {letter.upper()}: {name} (post-card size: {thumb}). Its brief: {brief}")
+    if len(covers) == 1:
+        lines.append("Only one candidate exists: set chosen_cover to \"a\".")
+    recent = sorted(p for p in ASSETS_DIR.glob("*.jpg") if not p.stem.endswith("-og"))[-RECENT_COVERS:]
+    try:
+        if images.contact_sheet(recent, work / "recent-covers.jpg", labels=[p.stem[:10] for p in recent]):
+            lines.append(f"- Her last {len(recent)} published covers, oldest first: recent-covers.jpg")
+    except Exception as e:  # noqa: BLE001
+        log.warning("recent covers sheet failed: %s", e)
+    return "\n".join(lines)
+
+
+def choose_cover(entry: dict, covers: dict[str, Path], review: dict) -> Path | None:
+    """Apply the editor's choice: the winner becomes image_style, the other is kept as the runner-up."""
+    if not covers:
+        return None
+    letter = review.get("chosen_cover")
+    if letter not in covers:
+        letter = "a" if "a" in covers else next(iter(covers))
+    other = next((x for x in covers if x != letter), None)
+    entry["image_style"] = dict(entry.get(f"cover_{letter}") or {}, candidate=letter)
+    entry["image_runner_up"] = dict(entry.get(f"cover_{other}") or {}, candidate=other) if other else None
+    entry["cover_choice_reason"] = review.get("cover_choice_reason") or ""
+    entry["image_candidates"] = len(covers)
+    entry["image_alt"] = (entry["image_style"].get("alt") or entry.get("image_alt") or "").strip()
+    return covers[letter]
+
+
+def validate_with_covers(entry: dict, covers: dict, validate) -> tuple[list, list]:
+    """Run the entry checks once per candidate's alt text: whichever cover wins, its alt is public."""
+    letters = list(covers) or ["a"]
+    tagged = len(letters) > 1
+    first: list[str] = []
+    errors: list[str] = []
+    warnings: list[str] = []
+    for i, letter in enumerate(letters):
+        trial = dict(entry, image_alt=((entry.get(f"cover_{letter}") or {}).get("alt") or "").strip())
+        errs, warns = validate(trial)
+        tag = f" (cover {letter.upper()})" if tagged else ""
+        if i == 0:
+            first = errs
+            errors += [e + (tag if "image_alt" in e else "") for e in errs]
+        else:  # the rest of the entry is identical, so anything new came from this cover's alt text
+            errors += [e + tag for e in errs if e not in first or "image_alt" in e]
+        warnings += [w for w in warns if w not in warnings]
+    entry["image_alt"] = ((entry.get(f"cover_{letters[0]}") or {}).get("alt") or "").strip()
+    return errors, warnings
+
+
+def editor_prompt(entry: dict, covers_text: str, checks: tuple[list, list]) -> str:
     errors, warnings = checks
     return fill(
         prompt_file("editor.md"),
         entry=json.dumps({k: entry.get(k) for k in ("title", "status_line", "mood", "tags", "form", "topic",
-                                                    "body_markdown", "image_alt", "image_style", "new_thing")},
+                                                    "body_markdown", "new_thing")},
                          ensure_ascii=False, indent=2),
-        image=image_name or "(no image was generated)",
+        covers=covers_text,
         recent=context.recent_block(7),
         styles=context.style_history(7),
         persona=read_text(PRIVATE / "persona.md", limit=6000),
@@ -98,7 +185,7 @@ def editor_prompt(entry: dict, image_name: str | None, checks: tuple[list, list]
     )
 
 
-def run_writer(prompt: str, state: dict, image: bool = True) -> tuple[dict, Path | None] | None:
+def run_writer(prompt: str, state: dict, image: bool = True) -> tuple[dict, list[Path]] | None:
     res = codex_runner.run(prompt, schema=schemas.writer(validator.load_moods()), web_search="live",
                            image_gen=image, reasoning="high", timeout=1800)
     if not res.ok:
@@ -111,20 +198,16 @@ def run_writer(prompt: str, state: dict, image: bool = True) -> tuple[dict, Path
         return None
     if isinstance(entry.get("tags"), list):
         entry["tags"] = validator.normalize_tags(entry["tags"])
-    img = res.images[-1] if res.images else None
-    log.info("writer: %r (%s words, image=%s, %.0fs%s)", entry.get("title"),
-             validator.count_words(entry.get("body_markdown", "")), bool(img), res.duration,
+    log.info("writer: %r (%s words, images=%s, %.0fs%s)", entry.get("title"),
+             validator.count_words(entry.get("body_markdown", "")), len(res.images), res.duration,
              ", fallback model" if res.fallback_model else "")
-    return entry, img
+    return entry, list(res.images)
 
 
-def run_editor(entry: dict, img: Path | None, work: Path, checks) -> dict:
-    name = None
-    if img:
-        name = "draft-image" + img.suffix.lower()
-        shutil.copy2(img, work / name)
+def run_editor(entry: dict, covers: dict[str, Path], work: Path, checks) -> dict:
+    covers_text = prepare_covers(covers, entry, work)
     # Live search so the editor can verify facts; it still has no shell and no write access.
-    res = codex_runner.run(editor_prompt(entry, name, checks), schema=schemas.EDITOR, view_image=bool(img),
+    res = codex_runner.run(editor_prompt(entry, covers_text, checks), schema=schemas.EDITOR, view_image=bool(covers),
                            web_search="live", attach_dir=work, reasoning="medium", timeout=1200)
     if not res.ok and res.error_kind == "policy":
         # Something in the draft or a page it checked pushed the editor toward
@@ -161,6 +244,15 @@ def summary_text(entry: dict, review: dict, warnings: list[str], revised: bool) 
     if warnings:
         lines.append("Checks to look at: " + "; ".join(warnings[:8]))
     lines.append(f"Form: {entry.get('form')} · Topic: {entry.get('topic')}")
+    style = entry.get("image_style") or {}
+    if style:
+        n = entry.get("image_candidates") or 1
+        cover = f"Cover: {style.get('approach', '?')} / {style.get('family', '?')}"
+        if n > 1:
+            runner = entry.get("image_runner_up") or {}
+            cover += (f" (chosen over {runner.get('approach', '?')} / {runner.get('family', '?')}"
+                      + (f": {entry['cover_choice_reason']}" if entry.get("cover_choice_reason") else "") + ")")
+        lines.append(cover + ". Rate the cover on the review page; it teaches her more than anything else.")
     if entry.get("new_thing"):
         lines.append(f"New in this entry: {entry['new_thing']}")
     src = entry.get("sources") or []
@@ -237,15 +329,25 @@ def draft(args, state: dict) -> int:
     got = run_writer(prompt, state)
     if not got:
         return 1
-    entry, img = got
-    checks = validator.validate_entry(entry, kind=kind, state=state, today=today, secrets=secrets)
-    if not img:
-        checks[0].append("no image was generated")
-    review = run_editor(entry, img, work, checks)
+    entry, imgs = got
+    covers, cover_warn = pick_images(imgs)
+    recent3 = context.recent_approaches(3)
+
+    def checks_for(e: dict, cv: dict) -> tuple[list, list]:
+        c = validate_with_covers(e, cv, lambda t: validator.validate_entry(
+            t, kind=kind, state=state, today=today, secrets=secrets))
+        if not cv:
+            c[0].append("no image was generated")
+        c[1].extend(cover_warn + approach_warnings(e, recent3))
+        return c
+
+    checks = checks_for(entry, covers)
+    review = run_editor(entry, covers, work, checks)
 
     revised = False
     weak = below_bar(review)
     if checks[0] or review.get("verdict") in ("revise", "hold") or weak:
+        new_images = bool(review.get("regenerate_image") or not covers)
         notes = "\n".join(
             ["## Revision request", "Your previous draft (JSON):", json.dumps(entry, ensure_ascii=False, indent=2),
              "", "Automatic checks that FAILED (must fix):"] + [f"- {e}" for e in checks[0]] +
@@ -253,20 +355,26 @@ def draft(args, state: dict) -> int:
             ([f"Scores below the bar: {', '.join(weak)}"] if weak else []) +
             ["", "Rewrite the entry so every failed check passes and the editor's notes are addressed. "
              "Keep what was strong. Return the full JSON again."] +
-            (["Generate ONE new image; the last one did not work."] if (review.get("regenerate_image") or not img)
-             else ["Do NOT generate a new image; the current one stays."]))
+            (["Generate TWO new covers (cover_a, then cover_b) as in step 4; the last ones did not work."]
+             if new_images else
+             ["Do NOT generate any new image; return cover_a and cover_b exactly as before."]))
         prompt2 = base_prompt.replace("{{revision}}", notes)
-        got2 = run_writer(prompt2, state, image=bool(review.get("regenerate_image") or not img))
+        got2 = run_writer(prompt2, state, image=new_images)
         if not got2:
             return 1
-        entry2, img2 = got2
-        entry, img = entry2, (img2 or img)
-        checks = validator.validate_entry(entry, kind=kind, state=state, today=today, secrets=secrets)
-        if not img:
-            checks[0].append("no image was generated")
-        review = run_editor(entry, img, work, checks)
+        entry2, imgs2 = got2
+        if new_images and imgs2:
+            covers, cover_warn = pick_images(imgs2)
+        else:
+            # The old covers stay, so their briefs must too, whatever the rewrite returned.
+            entry2["cover_a"], entry2["cover_b"] = entry.get("cover_a"), entry.get("cover_b")
+            cover_warn = []
+        entry = entry2
+        checks = checks_for(entry, covers)
+        review = run_editor(entry, covers, work, checks)
         revised = True
 
+    img = choose_cover(entry, covers, review)
     errors, warnings = checks
     if review.get("guard"):
         errors.append("the AI editor was stopped by the tool guard while reading this draft")
@@ -274,7 +382,9 @@ def draft(args, state: dict) -> int:
     record = {"date": today, "kind": kind, "slug": slug, "title": entry.get("title"),
               "form": entry.get("form"), "mood": entry.get("mood"), "tags": entry.get("tags"),
               "words": validator.count_words(entry.get("body_markdown", "")), "topic": entry.get("topic"),
-              "image_style": entry.get("image_style"), "scores": review.get("scores"), "verdict": review.get("verdict"),
+              "image_style": entry.get("image_style"), "image_runner_up": entry.get("image_runner_up"),
+              "cover_choice_reason": entry.get("cover_choice_reason"), "image_candidates": entry.get("image_candidates"),
+              "scores": review.get("scores"), "verdict": review.get("verdict"),
               "new_thing": entry.get("new_thing"), "craft_upgrade": entry.get("craft_upgrade"),
               "sources": entry.get("sources"), "revised": revised}
     attempts[today] = attempts.get(today, 0) + 1
@@ -293,19 +403,23 @@ def draft(args, state: dict) -> int:
         save_state(state)
         return 0
 
-    page_jpg, og_jpg = work / "page.jpg", work / "og.jpg"
+    page_jpg, og_jpg, clean_jpg = work / "page.jpg", work / "og.jpg", work / "page-clean.jpg"
     try:
-        info = images.process(img, page_jpg, og_jpg)
+        info = images.process(img, page_jpg, og_jpg, clean_dest=clean_jpg)
     except Exception as e:  # noqa: BLE001
         record_failure(state, "other", f"image processing failed: {e}")
         return 1
-    log.info("image: %sx%s, %s KB page, %s KB og", info["width"], info["height"],
-             info["page_bytes"] // 1024, info["og_bytes"] // 1024)
+    log.info("image: %sx%s, %s KB page, %s KB og, signed=%s", info["width"], info["height"],
+             info["page_bytes"] // 1024, info["og_bytes"] // 1024, info["signed"])
+    if not info["signed"]:
+        log.warning("cover not signed: %s", info["stamp_error"])
+        warnings.append(f"cover not signed ({info['stamp_error']})")
 
     draft_dir = PRIVATE / "drafts" / today
     draft_dir.mkdir(parents=True, exist_ok=True)
     shutil.copy2(page_jpg, draft_dir / "page.jpg")
     shutil.copy2(og_jpg, draft_dir / "og.jpg")
+    shutil.copy2(clean_jpg, draft_dir / "page-clean.jpg")
     summary = summary_text(entry, review, warnings, revised)
     local = {"kind": kind, "date": today, "slug": slug, "entry": entry, "review": review,
              "warnings": warnings, "summary": summary, "draft_id": None}

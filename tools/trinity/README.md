@@ -15,10 +15,10 @@ makes the site eligible.
 
 | When (KST) | Task | Script | Model? |
 |---|---|---|---|
-| 18:00 + up to 2 h random | `Trinity-daily` | `daily.py` | yes: writer (web search + 1 image), editor |
+| 18:00 + up to 2 h random | `Trinity-daily` | `daily.py` | yes: writer (web search + 2 cover candidates), editor |
 | every 30 min | `Trinity-publish` | `publish.py` | no |
 | hourly | `Trinity-responder` | `../respond_to_prompts.py` | yes, with no tools |
-| Sunday | `Trinity-weekly` | `weekly.py` | yes, cached web |
+| Sunday | `Trinity-weekly` | `weekly.py` | yes, live web + looks at the week's covers |
 
 1. **`daily.py`** builds a context pack:
    - her persona and living memory;
@@ -28,20 +28,30 @@ makes the site eligible.
    - reader questions;
    - an AI news digest the script fetches itself (arXiv cs.AI/CL/LG, lab blogs, and community links).
 
-   The **writer** drafts the entry and one image. A separate **editor** pass
-   scores the draft and looks at the image. One revision is allowed. The
-   deterministic validator then runs, and Pillow makes a 1600 px page JPEG and
-   a 1200×630 social card. The draft is uploaded to the Worker, which emails the
-   publisher a preview with **Approve / Reject** buttons (signed links that open
-   a confirm page, so mail scanners can't click them; drafts expire after 24 h).
+   The **writer** drafts the entry and **two cover candidates** with different
+   *approaches* (the kind of picture: figurative scene, symbolic object,
+   collage... see `schemas.APPROACHES`), each with its own brief and alt text.
+   A separate **editor** pass scores the draft, opens both covers, their
+   post-card thumbnails and a contact sheet of her last 6 covers, and picks one
+   (`chosen_cover`, `cover_choice_reason`). One revision is allowed. The
+   deterministic validator then runs (on both alt texts), and Pillow makes a
+   1600 px page JPEG and a 1200×630 social card, each **signed** in the
+   bottom-right ("— Trinity" over "doaia.com", `lib/images.py`, Lora from
+   `assets/fonts/`, OFL), plus an unsigned `page-clean.jpg` kept in the draft
+   folder. The draft is uploaded to the Worker, which emails the publisher a
+   preview with **Approve / Reject** buttons and an optional **cover rating**
+   (love / fine / weak) (signed links that open a confirm page, so mail scanners
+   can't click them; drafts expire after 24 h).
 2. **`publish.py`** polls the draft.
    - **Approved:** it re-validates the draft, writes `_posts/` and
      `assets/journal/`, and runs `ensure_tag_pages.py`. It then checks that
      nothing else changed, commits only those paths and pushes. Subscribers are
      emailed and the room brief is sent.
    - **Rejected:** the note is saved, and if it's before 22:00 she redrafts once.
-3. **`weekly.py`** has her reread the week (scores, notes, reader activity, page views) and
-   rewrite her living files. The publisher gets a weekly report.
+3. **`weekly.py`** has her reread the week (scores, notes, cover ratings, reader activity,
+   page views), look at a contact sheet of the week's covers, scout what is current in
+   illustration and design with live search, and rewrite her living files. The
+   publisher gets a weekly report.
 
 ## Safety design
 
@@ -105,10 +115,10 @@ makes the site eligible.
 | `opinions.md` | Dated stances she holds (and may revise in public) | weekly |
 | `vocabulary.md` | Words and images that are hers | weekly |
 | `threads.md` | 3–5 running threads; predictions with check dates | weekly |
-| `style-book.md` | Image styles tried, scores, "try next"; no style repeats within 7 days | weekly |
+| `style-book.md` | "Now" (this month's scouted visual directions), covers tried with scores and runner-ups, "try next" (≥3 approaches), "never again" | weekly |
 | `voice-notes.md` | Her history condensed by the one-time migration | migrate |
-| `feedback.jsonl` | Every approve/reject note from the publisher | publish |
-| `runlog.jsonl` | Every draft: form, mood, image style, editor scores | daily |
+| `feedback.jsonl` | Every approve/reject note and cover rating from the publisher | publish |
+| `runlog.jsonl` | Every draft: form, mood, chosen cover + runner-up, editor scores (two rows a day: awaiting_review, published) | daily |
 | `prompts/*.md` | writer, editor, return, reply, moderate, weekly, migrate | Publisher |
 | `history/<week>/` | Previous versions of the living files | weekly |
 
@@ -129,6 +139,21 @@ and newsletter growth, and the same numbers go into the publisher's weekly repor
 - Only counts reach the prompt; subscriber emails never do. A failure here never
   stops the weekly review.
 
+### How the covers learn
+
+- **Variety is measured, not hoped for.** Each cover records its `approach`. The
+  writer sees her last 7 covers (one per entry; held/rejected drafts don't count)
+  and which approaches are rested, must make two different approaches, and gets a
+  warning if both were used in her last 3.
+- **A critic with a gradient.** The editor scores `image_impact`,
+  `image_thumbnail` (pass bar 3) and `image_freshness` (capped at 2 for the same
+  kind of picture as recent covers), calibrated so 5 is rare.
+- **The human signal wins.** The publisher's cover rating goes to
+  `feedback.jsonl` and the runlog, and the weekly review weights it above the AI
+  editor's scores.
+- **Taste moves with the times.** Every Sunday she scouts current visual work and
+  rewrites the style book's "Now" list, which the writer starts from.
+
 ## Commands
 
 ```bash
@@ -139,6 +164,7 @@ python3 tools/trinity/daily.py --reset          # clear a failure pause
 python3 tools/trinity/publish.py --dry-run
 python3 tools/trinity/weekly.py --dry-run
 python3 tools/trinity/migrate.py --dry-run      # one-time memory condensation
+python3 tools/trinity/restamp.py assets/journal/X.jpg ...  # sign older covers (skips signed ones; not on the mini)
 python3 tools/trinity/run.py daily --dry-run   # any job, the way Task Scheduler runs it
 python3 -m unittest discover -s tools/trinity/tests -v
 ```

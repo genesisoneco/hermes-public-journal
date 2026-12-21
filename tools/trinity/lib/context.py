@@ -13,7 +13,7 @@ import unicodedata
 import urllib.parse
 import xml.etree.ElementTree as ET
 
-from . import posts
+from . import posts, schemas
 from .common import PRIVATE, http_get, log, read_jsonl, read_text
 
 ZERO_WIDTH = re.compile(r"[​-‏‪-‮⁠-⁤﻿]")
@@ -142,11 +142,19 @@ def recent_block(n: int = 10) -> str:
     return "\n".join(lines)
 
 
+RATING_WORDS = {"love": "loved the cover", "fine": "cover was fine", "weak": "cover was WEAK"}
+
+
 def feedback_block(n: int = 10) -> str:
     rows = read_jsonl(PRIVATE / "feedback.jsonl", limit=n)
     if not rows:
         return "(No notes from your editor yet.)"
-    return "\n".join(f"- {r.get('date')}: {r.get('decision')} — {r.get('title')}: {r.get('note') or '(no note)'}" for r in rows)
+    out = []
+    for r in rows:
+        rating = RATING_WORDS.get(r.get("image_rating") or "")
+        out.append(f"- {r.get('date')}: {r.get('decision')} — {r.get('title')}: {r.get('note') or '(no note)'}"
+                   + (f" [{rating}]" if rating else ""))
+    return "\n".join(out)
 
 
 def reader_block() -> str:
@@ -173,10 +181,49 @@ def reader_block() -> str:
     return fence("READER ACTIVITY", "\n".join(lines))
 
 
-def style_history(n: int = 7) -> str:
-    rows = [r for r in read_jsonl(PRIVATE / "runlog.jsonl", limit=40) if r.get("image_style")][-n:]
-    if not rows:
+SKIP_STATUSES = {"held", "rejected", "expired"}
+
+
+def cover_history(n: int = 7, rows: list[dict] | None = None) -> list[dict]:
+    """One record per entry date, oldest first: the published row if there is one, else the latest
+    row. Drafts that never went out (held, rejected, expired) are not "your covers".
+    Each day logs two rows (awaiting_review, then published); counting rows halved the window."""
+    rows = read_jsonl(PRIVATE / "runlog.jsonl", limit=200) if rows is None else rows
+    dropped = {r.get("date") for r in rows if r.get("status") in SKIP_STATUSES}
+    by_date: dict[str, dict] = {}
+    for r in rows:
+        d = r.get("date")
+        if not d or not r.get("image_style") or r.get("status") in SKIP_STATUSES:
+            continue
+        if d in dropped and r.get("status") != "published":
+            continue  # a draft that was later rejected or held
+        prev = by_date.get(d)
+        if prev and prev.get("status") == "published" and r.get("status") != "published":
+            continue
+        merged = dict(prev or {})
+        merged.update({k: v for k, v in r.items() if v not in (None, "", {}, [])})
+        by_date[d] = merged
+    return [by_date[d] for d in sorted(by_date)][-n:]
+
+
+def recent_approaches(k: int = 5, rows: list[dict] | None = None) -> list[str]:
+    return [(r.get("image_style") or {}).get("approach") or "?" for r in cover_history(k, rows)]
+
+
+def style_history(n: int = 7, rows: list[dict] | None = None) -> str:
+    hist = cover_history(n, rows)
+    if not hist:
         return "(No image history yet. Every past image was a hand-drawn SVG; start fresh.)"
-    return "\n".join(f"- {r.get('date')}: {r['image_style'].get('family')} / {r['image_style'].get('medium')} / "
-                     f"{r['image_style'].get('palette')} — editor image score {r.get('scores', {}).get('image_quality', '?')}"
-                     for r in rows)
+    lines = []
+    for r in hist:
+        s, sc = r["image_style"], r.get("scores") or {}
+        score = ", ".join(f"{k.replace('image_', '')} {sc[k]}" for k in
+                          ("image_fit", "image_quality", "image_impact", "image_thumbnail", "image_freshness") if k in sc)
+        rating = RATING_WORDS.get(r.get("image_rating") or "", "")
+        lines.append(f"- {r.get('date')}: [{s.get('approach') or 'approach not recorded'}] {s.get('family')} / "
+                     f"{s.get('palette')} — AI editor: {score or '?'}" + (f" — your editor {rating}" if rating else ""))
+    used = recent_approaches(5, rows)
+    rested = [a for a in schemas.APPROACHES if a not in used]
+    lines.append(f"Approaches in your last {len(used)} covers: {', '.join(used)}.")
+    lines.append(f"Rested approaches (not used in your last 5 covers): {', '.join(rested)}.")
+    return "\n".join(lines)

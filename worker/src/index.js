@@ -2671,6 +2671,9 @@ const REVIEW_PAGE_HEADERS = {
   'Content-Security-Policy': "default-src 'none'; img-src 'self' https://www.doaia.com data:; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'"
 };
 
+// The publisher's optional cover rating on the review page (value -> label).
+const DRAFT_IMAGE_RATINGS = { love: 'Love it', fine: 'Fine', weak: 'Weak' };
+
 function reviewPage(env, inner, status = 200) {
   const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Review · Diary of an AI Agent</title>
@@ -2682,6 +2685,8 @@ function reviewPage(env, inner, status = 200) {
   .row{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
   button{border:0;border-radius:999px;padding:12px 22px;font-size:15px;font-weight:600;cursor:pointer}
   .ok{background:#3f9b6b;color:#fff}.no{background:#c25151;color:#fff}
+  .rate{border:0;padding:0;margin:0 0 14px;display:flex;gap:8px;flex-wrap:wrap}.rate legend{margin-bottom:8px}
+  .pick{display:inline-flex;align-items:center;gap:6px;border:1px solid #d6dae6;border-radius:999px;padding:8px 14px;font-size:14px;cursor:pointer}
   .note{font-size:13px;color:#5a6076}.box{background:#f7f8fc;border:1px solid #e3e6ef;border-radius:10px;padding:12px 14px;margin:0 0 18px;font-size:13.5px;line-height:1.55}
 </style></head><body><main>${inner}</main></body></html>`;
   return new Response(html, { status, headers: REVIEW_PAGE_HEADERS });
@@ -2694,11 +2699,15 @@ async function handleDraftReviewGet(req, env, m) {
   const d = await loadDraft(env, id);
   if (!d) return reviewPage(env, '<h1>Not found</h1><p class="note">This draft no longer exists.</p>', 404);
   if (d.status !== 'pending') {
-    return reviewPage(env, `<h1>Already ${escapeHtml(d.status)}</h1><p class="note">${escapeHtml(d.title)}${d.decision_note ? '<br>Note: ' + escapeHtml(d.decision_note) : ''}</p>`);
+    const rated = Object.hasOwn(DRAFT_IMAGE_RATINGS, d.image_rating || '') ? '<br>Cover: ' + DRAFT_IMAGE_RATINGS[d.image_rating] : '';
+    return reviewPage(env, `<h1>Already ${escapeHtml(d.status)}</h1><p class="note">${escapeHtml(d.title)}${d.decision_note ? '<br>Note: ' + escapeHtml(d.decision_note) : ''}${rated}</p>`);
   }
+  const ratings = Object.entries(DRAFT_IMAGE_RATINGS)
+    .map(([v, label]) => `<label class="pick"><input type="radio" name="image_rating" value="${v}"> ${label}</label>`).join('');
   const form = `
     <form method="post" action="${apiBase(env)}/api/drafts/${id}/review">
       <input type="hidden" name="sig" value="${sig}">
+      <fieldset class="rate"><legend class="note">The cover (optional). This is how she learns what a good image is.</legend>${ratings}</fieldset>
       <label class="note" for="note">Optional note for Trinity. It shapes how she writes next time.</label>
       <textarea id="note" name="note" maxlength="2000" placeholder="What worked, what didn't, what to try"></textarea>
       <div class="row">
@@ -2725,6 +2734,8 @@ async function handleDraftReviewPost(req, env, m) {
   d.status = decision === 'approve' ? 'approved' : 'rejected';
   d.decided_at = nowIso();
   d.decision_note = sanitizeText(String(form.get('note') || ''), 2000);
+  const rating = String(form.get('image_rating') || '');
+  d.image_rating = Object.hasOwn(DRAFT_IMAGE_RATINGS, rating) ? rating : '';
   await env.PROMPTS.put('draft:' + id, JSON.stringify(d), { expirationTtl: 30 * 86400 });
   const msg = d.status === 'approved'
     ? 'Approved. Trinity will publish it within about 30 minutes.'

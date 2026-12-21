@@ -15,14 +15,16 @@ from __future__ import annotations
 
 import argparse
 import json
+import shutil
 import sys
+import tempfile
 from datetime import timedelta
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from lib import codex_runner, context, posts, schemas, signals, validator  # noqa: E402
-from lib.common import (PRIVATE, LockBusy, backup_private, file_lock, fill, load_state, log,  # noqa: E402
+from lib import codex_runner, context, images, posts, schemas, signals, validator  # noqa: E402
+from lib.common import (ASSETS_DIR, PRIVATE, LockBusy, backup_private, file_lock, fill, load_state, log,  # noqa: E402
                         notify_owner, now_kst, prompt_file, read_jsonl, read_text, save_state,
                         setup_logging, write_atomic)
 
@@ -44,6 +46,22 @@ def week_entries(days: int = 7) -> str:
         front, body = posts.parse_front(p.read_text(encoding="utf-8", errors="replace"))
         out.append(f"## {p.name[:10]} — {front.get('title')} (mood {front.get('mood')}, tags {', '.join(front.get('tags', []))})\n{body.strip()[:3500]}")
     return "\n\n".join(out) or "(No entries were published this week.)"
+
+
+def week_covers(since: str, work: Path) -> str:
+    """A contact sheet of this week's published covers, for her to look at side by side."""
+    paths = sorted(p for p in ASSETS_DIR.glob("*.jpg") if p.name[:10] >= since and not p.stem.endswith("-og"))
+    if not paths:
+        return "(No covers were published this week.)"
+    try:
+        sheet = images.contact_sheet(paths, work / "week-covers.jpg", labels=[p.stem[:10] for p in paths])
+    except Exception as e:  # noqa: BLE001 — the review still works without it
+        log.warning("week covers sheet failed: %s", e)
+        sheet = None
+    if not sheet:
+        return "(The contact sheet of this week's covers could not be made.)"
+    return (f"File in your working directory: week-covers.jpg, your {len(paths)} published covers this week, "
+            f"oldest first, labelled by date. Open it with your image viewing tool before you write the style book.")
 
 
 def check_files(result: dict, secrets: set[str]) -> list[str]:
@@ -81,6 +99,8 @@ def review(args, state: dict) -> int:
     notes = [r for r in read_jsonl(PRIVATE / "feedback.jsonl", limit=60) if str(r.get("date", "")) >= since]
     current = {key: read_text(PRIVATE / name) for key, (name, _, _) in FILES.items()}
     signals_prompt, signals_owner = signals.build()
+    work = Path(tempfile.mkdtemp(prefix="trinity-weekly-"))
+    covers_text = week_covers(since, work)
     prompt = fill(
         prompt_file("weekly.md"),
         today=now_kst().strftime("%Y-%m-%d"),
@@ -95,8 +115,15 @@ def review(args, state: dict) -> int:
         vocabulary=current["vocabulary_md"] or "(empty)",
         threads=current["threads_md"] or "(empty)",
         style_book=current["style_book_md"] or "(empty)",
+        covers=covers_text,
     )
-    res = codex_runner.run(prompt, schema=schemas.WEEKLY, web_search="cached", reasoning="high", timeout=1800)
+    # Live search: the visual scouting needs this month's work, not a cached index.
+    # The image viewer is only for the contact sheet of her own covers.
+    try:
+        res = codex_runner.run(prompt, schema=schemas.WEEKLY, web_search="live", view_image=covers_text.startswith("File"),
+                               attach_dir=work, reasoning="high", timeout=1800)
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
     if not res.ok:
         notify_owner(f"Weekly review failed ({res.error_kind})", res.error[-1500:], kind="weekly", state=state)
         save_state(state)

@@ -97,6 +97,7 @@ describe('draft approval', () => {
     const html = await page.text();
     expect(html).toContain('The Long Blink');
     expect(html).toContain('name="decision" value="approve"');
+    expect(html).toContain('name="image_rating" value="love"');
     const img = await call(`/api/drafts/${id}/image?sig=${sig}`);
     expect(img.status).toBe(200);
     expect(new TextDecoder().decode(await img.arrayBuffer())).toBe('fakejpegbytes');
@@ -109,10 +110,12 @@ describe('draft approval', () => {
 
     const bad = await call(`/api/drafts/${id}/review`, { method: 'POST', body: form({ sig: 'nope', decision: 'approve' }) });
     expect(bad.status).toBe(403);
-    const ok = await call(`/api/drafts/${id}/review`, { method: 'POST', body: form({ sig, decision: 'approve', note: 'More jokes.' }) });
+    const ok = await call(`/api/drafts/${id}/review`, { method: 'POST', body: form({ sig, decision: 'approve', note: 'More jokes.', image_rating: 'love' }) });
     expect(ok.status).toBe(200);
     const cur = (await (await call('/api/admin/drafts/current', { headers: AUTH })).json()).draft;
-    expect(cur).toMatchObject({ status: 'approved', decision_note: 'More jokes.' });
+    expect(cur).toMatchObject({ status: 'approved', decision_note: 'More jokes.', image_rating: 'love' });
+    const decided = await (await call(`/api/drafts/${id}/review?sig=${sig}`)).text();
+    expect(decided).toContain('Cover: Love it');
     const twice = await call(`/api/drafts/${id}/review`, { method: 'POST', body: form({ sig, decision: 'reject' }) });
     expect(twice.status).toBe(409);
   });
@@ -136,6 +139,15 @@ describe('draft approval', () => {
     const late = await call(`/api/drafts/${r.id}/review`, { method: 'POST', body: form({ sig, decision: 'approve' }) });
     expect(late.status).toBe(409);
     expect((await post('/api/admin/drafts', draftBody({ title: 'Fresh' }))).status).toBe(200);
+  });
+
+  it('keeps only a known cover rating', async () => {
+    const cur = (await (await call('/api/admin/drafts/current', { headers: AUTH })).json()).draft;
+    const sig = await sigFor(cur.id);
+    const r = await call(`/api/drafts/${cur.id}/review`, { method: 'POST', body: form({ sig, decision: 'reject', image_rating: 'constructor' }) });
+    expect(r.status).toBe(200);
+    const after = (await (await call('/api/admin/drafts/current', { headers: AUTH })).json()).draft;
+    expect(after).toMatchObject({ status: 'rejected', image_rating: '' });
   });
 });
 

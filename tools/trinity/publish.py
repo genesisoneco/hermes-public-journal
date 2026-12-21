@@ -45,10 +45,21 @@ def close(draft_id: str, action: str, **body) -> None:
         log.warning("could not close draft %s: %s", draft_id, e)
 
 
-def feedback(local: dict, decision: str, note: str) -> None:
+IMAGE_RATINGS = {"love", "fine", "weak"}
+
+
+def image_rating(cur: dict) -> str:
+    """The publisher's optional cover rating from the review page ('' when not given)."""
+    r = str(cur.get("image_rating") or "").strip().lower()
+    return r if r in IMAGE_RATINGS else ""
+
+
+def feedback(local: dict, decision: str, note: str, rating: str = "") -> None:
+    entry = local.get("entry", {})
     append_jsonl(PRIVATE / "feedback.jsonl", {
-        "date": local.get("date"), "decision": decision, "title": local.get("entry", {}).get("title"),
-        "note": note, "scores": local.get("review", {}).get("scores"), "recorded_at": now_kst().isoformat(),
+        "date": local.get("date"), "decision": decision, "title": entry.get("title"),
+        "note": note, "image_rating": rating, "image_style": entry.get("image_style"),
+        "scores": local.get("review", {}).get("scores"), "recorded_at": now_kst().isoformat(),
     })
 
 
@@ -170,10 +181,14 @@ def publish(cur: dict, local_dir: Path, local: dict, state: dict, dry_run: bool)
     run_tool(["tools/habitat_brief.py", "--post", post_rel], post=post_rel)
 
     note = cur.get("decision_note") or ""
-    feedback(local, "approved", note)
+    rating = image_rating(cur)
+    feedback(local, "approved", note, rating)
     append_jsonl(PRIVATE / "runlog.jsonl", {"date": date, "slug": slug, "status": "published", "url": url,
                                             "title": title, "form": entry.get("form"),
                                             "image_style": entry.get("image_style"),
+                                            "image_runner_up": entry.get("image_runner_up"),
+                                            "cover_choice_reason": entry.get("cover_choice_reason"),
+                                            "image_rating": rating,
                                             "scores": local.get("review", {}).get("scores"),
                                             "owner_note": note, "kind": kind})
     words = validator.count_words(entry["body_markdown"])
@@ -220,9 +235,10 @@ def main() -> int:
             if args.dry_run:
                 log.info("dry run: draft is %s", status)
                 return 0
-            feedback(local, status, cur.get("decision_note") or "")
+            feedback(local, status, cur.get("decision_note") or "", image_rating(cur))
             append_jsonl(PRIVATE / "runlog.jsonl", {"date": local.get("date"), "slug": local.get("slug"),
-                                                    "status": status, "owner_note": cur.get("decision_note") or ""})
+                                                    "status": status, "owner_note": cur.get("decision_note") or "",
+                                                    "image_rating": image_rating(cur)})
             close(cur["id"], "cancel", reason=status)
             backup_private(f"draft {status}: {local.get('entry', {}).get('title')}")
             redraft = status == "rejected" and now_kst().hour < 22

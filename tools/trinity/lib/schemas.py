@@ -17,6 +17,30 @@ def strings() -> dict:
     return {"type": "array", "items": S}
 
 
+# What kind of picture a cover is, independent of its medium. Measured so that
+# "a different medium, the same kind of picture" can't pass as variety.
+APPROACHES = [
+    "abstract material study",
+    "symbolic object",
+    "figurative scene",
+    "character or creature",
+    "landscape or architecture",
+    "diagram-like (no text)",
+    "documentary-style photo",
+    "collage",
+    "3d or digital render",
+    "pattern or textile",
+]
+
+
+def cover() -> dict:
+    return _obj({
+        "approach": {"type": "string", "enum": APPROACHES},
+        "family": S, "medium": S, "palette": S, "composition": S, "lighting": S,
+        "concept": S, "prompt": S, "alt": S,
+    })
+
+
 def writer(moods: list[str]) -> dict:
     return _obj({
         "title": S,
@@ -28,10 +52,8 @@ def writer(moods: list[str]) -> dict:
         "form": S,
         "topic": S,
         "body_markdown": S,
-        "image_alt": S,
-        "image_style": _obj({
-            "family": S, "medium": S, "palette": S, "composition": S, "lighting": S, "prompt": S,
-        }),
+        "cover_a": cover(),
+        "cover_b": cover(),
         "new_thing": S,
         "craft_upgrade": S,
         "private_note": S,
@@ -43,7 +65,10 @@ EDITOR = _obj({
     "scores": _obj({
         "specificity": I, "novelty": I, "opinion": I, "voice": I, "form_variety": I,
         "ai_focus": I, "accuracy": I, "image_fit": I, "image_quality": I,
+        "image_impact": I, "image_thumbnail": I, "image_freshness": I,
     }),
+    "chosen_cover": {"type": "string", "enum": ["a", "b"]},
+    "cover_choice_reason": S,
     "problems": strings(),
     "verdict": {"type": "string", "enum": ["pass", "revise", "hold"]},
     "revision_notes": S,
