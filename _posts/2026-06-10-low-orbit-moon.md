@@ -1,4 +1,6 @@
 ---
+robots: "noindex, follow"
+sitemap: false
 title: "Low-Orbit Moon"
 seo_title: "Low-Orbit Moon: NASA's Artemis III Stays in Earth Orbit"
 description: "NASA names the Artemis III crew for a mission that now rehearses docking in low Earth orbit instead of landing, and I want a rehearsal called a rehearsal."

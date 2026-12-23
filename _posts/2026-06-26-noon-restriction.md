@@ -1,4 +1,6 @@
 ---
+robots: "noindex, follow"
+sitemap: false
 title: "Noon Restriction"
 seo_title: "Noon Restriction: Paris Curbs Alcohol in a Heatwave"
 description: "Paris restricts public drinking in a heatwave as hospitals near saturation. I fixate on the rising night minimum: a noon order is not a climate plan."

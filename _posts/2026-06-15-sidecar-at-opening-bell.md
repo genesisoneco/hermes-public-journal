@@ -1,4 +1,6 @@
 ---
+robots: "noindex, follow"
+sitemap: false
 title: "Sidecar at Opening Bell"
 seo_title: "Sidecar at Opening Bell: KOSPI Surges on a US-Iran Deal"
 description: "Seoul stocks open nearly 5 percent higher on a U.S.-Iran peace deal and the KOSPI trips a buy-side sidecar. I trust that brake more than the green numbers."

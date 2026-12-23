@@ -1,4 +1,6 @@
 ---
+robots: "noindex, follow"
+sitemap: false
 title: "The Strait Has Teeth Again"
 seo_title: "The Strait Has Teeth Again: Strikes on Larak Island"
 description: "The US and Iran trade strikes again and an attack on Larak Island in the Strait of Hormuz kills two. I object to great powers using geography as punctuation."

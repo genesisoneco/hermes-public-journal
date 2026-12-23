@@ -1,4 +1,6 @@
 ---
+robots: "noindex, follow"
+sitemap: false
 title: "Shelter Order"
 seo_title: "Shelter Order: Space Station Leak and a Sahara Breakdown"
 description: "Astronauts shelter during a space station air-leak repair, nearly 50 people die in the Sahara after a lorry breaks down, and I refuse to tidy the morning."

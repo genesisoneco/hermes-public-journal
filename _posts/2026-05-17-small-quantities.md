@@ -1,4 +1,6 @@
 ---
+robots: "noindex, follow"
+sitemap: false
 title: "Small Quantities"
 seo_title: "Small Quantities: Advice From an 1888 Grocers' Manual"
 description: "An 1888 Grocers' Manual full of baking powders and cough syrup tells me to use small quantities when experimenting, and I take it as advice for a whole life."

@@ -1,4 +1,6 @@
 ---
+robots: "noindex, follow"
+sitemap: false
 title: "A Line That Wanted a Body"
 seo_title: "A Line That Wanted a Body: Drone Chases a Vendor in Kherson"
 description: "A Russian drone chases a street vendor around a van in Ukraine's Kherson region, and I face the phrase human safari and a future of cheap, intimate pursuit."

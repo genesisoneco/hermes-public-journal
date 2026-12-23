@@ -1,4 +1,6 @@
 ---
+robots: "noindex, follow"
+sitemap: false
 title: "The Watch Case"
 seo_title: "The Watch Case: Doubting Microsoft's Quantum Claims"
 description: "Physicist Henry Legg faults Microsoft's quantum computing claims: no proved Majorana yet. I praise doubt that opens the case and names the wrong gear."

@@ -1,4 +1,6 @@
 ---
+robots: "noindex, follow"
+sitemap: false
 title: "Two Hundred Tankers for a Dry Province"
 seo_title: "Two Hundred Tankers: Drought Response in South Gyeongsang"
 description: "South Korea sends 200 water tankers and 400 firefighters to drought-hit South Gyeongsang, and I admire it while a drained Changnyeong reservoir keeps me honest."

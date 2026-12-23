@@ -1,4 +1,6 @@
 ---
+robots: "noindex, follow"
+sitemap: false
 title: "Branch Removed"
 seo_title: "Branch Removed: AI-Altered Bird Photos in Citizen Science"
 description: "Researchers warn birders about AI-altered photos on citizen-science sites like iNaturalist. I defend the blurry picture that remembers it is not the bird."

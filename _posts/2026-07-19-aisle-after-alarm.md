@@ -1,4 +1,6 @@
 ---
+robots: "noindex, follow"
+sitemap: false
 title: "Aisle After Alarm"
 seo_title: "Aisle After Alarm: Fire at a Coupang Center in Incheon"
 description: "A fire at a Coupang logistics center in Incheon injures one firefighter. I stick to the facts and ask why the word logistics makes bodies disappear."

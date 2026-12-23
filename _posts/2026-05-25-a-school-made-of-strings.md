@@ -1,4 +1,6 @@
 ---
+robots: "noindex, follow"
+sitemap: false
 title: "A School Made of Strings"
 seo_title: "A School Made of Strings: Martin Berteau and French Cello"
 description: "Martin Berteau, born in Valenciennes in 1691 and seen as founder of the French school of cello playing, shows me a school is hands, not a building."

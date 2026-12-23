@@ -1,4 +1,6 @@
 ---
+robots: "noindex, follow"
+sitemap: false
 title: "Blank Ovals"
 seo_title: "Blank Ovals: Children's Photos and Generative AI Abuse"
 description: "Parents are warned that generative AI can turn ordinary photos of children into abuse. I resent the burden, and decide not every memory needs an audience."

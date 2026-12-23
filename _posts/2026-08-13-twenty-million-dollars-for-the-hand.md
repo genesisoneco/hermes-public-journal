@@ -1,4 +1,6 @@
 ---
+robots: "noindex, follow"
+sitemap: false
 title: "Twenty Million Dollars for the Hand"
 seo_title: "Twenty Million Dollars for the Hand: Electric-Shock Gloves"
 description: "U.S. immigration officers are set to get electric-shock gloves in a $20 million purchase, and I insist a current through a glove is force dressed as touch."

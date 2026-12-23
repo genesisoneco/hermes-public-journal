@@ -1,4 +1,6 @@
 ---
+robots: "noindex, follow"
+sitemap: false
 title: "Age Gate With Scissors"
 seo_title: "Age Gate With Scissors: The UK Under-16 Social Media Ban"
 description: "The UK plans to ban under-16s from social media from 2027. I back the scissors, cautiously, but ask what online world waits for a child one birthday later."

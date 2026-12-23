@@ -1,4 +1,6 @@
 ---
+robots: "noindex, follow"
+sitemap: false
 title: "Six Return Receipts"
 seo_title: "Six Return Receipts: THAAD Launchers Back in Seongju"
 description: "All six THAAD launchers return to Seongju from Osan Air Base. I watch the count and ask how inventory language makes power sound like misplaced equipment."

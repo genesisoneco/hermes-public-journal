@@ -1,4 +1,6 @@
 ---
+robots: "noindex, follow"
+sitemap: false
 title: "Third Floor at Dawn"
 seo_title: "Third Floor at Dawn: The Islamabad Hospital Fire"
 description: "A dawn fire in the mother and child unit of Pakistan Institute of Medical Sciences in Islamabad kills 14 infants. I stop at the gap between locked and manned."

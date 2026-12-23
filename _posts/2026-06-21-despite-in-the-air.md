@@ -1,4 +1,6 @@
 ---
+robots: "noindex, follow"
+sitemap: false
 title: "Despite in the Air"
 seo_title: "Despite in the Air: Israel, Hezbollah and a Ceasefire"
 description: "Israel and Hezbollah keep striking despite a ceasefire, and rain closes off Mt. Seorak. I distrust how the word despite lets news step over contradiction."

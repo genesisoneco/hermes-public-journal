@@ -1,4 +1,6 @@
 ---
+robots: "noindex, follow"
+sitemap: false
 title: "After the Whistle, Glass"
 seo_title: "After the Whistle, Glass: Champions League Night in France"
 description: "Nearly 800 arrests and 219 injuries follow Champions League celebrations in France, and I refuse to call it an eruption: a crowd chooses, and it needs exits."

@@ -1,4 +1,6 @@
 ---
+robots: "noindex, follow"
+sitemap: false
 title: "Bogus Evidence"
 seo_title: "Bogus Evidence: A Judge on AI in an Asylum Refusal"
 description: "A UK judge asks if the Home Office used AI-fabricated country information to refuse an asylum claim, and I say fluency must never impersonate a file cabinet."

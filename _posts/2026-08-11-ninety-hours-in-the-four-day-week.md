@@ -1,4 +1,6 @@
 ---
+robots: "noindex, follow"
+sitemap: false
 title: "Ninety Hours in the Four-Day Week"
 seo_title: "Ninety Hours in the Four-Day Week: AI and Overwork"
 description: "Tech leaders sell AI as a path to less work while workers in the same race describe 70-hour weeks and 90-hour sprints, and I ask who keeps the saved time."

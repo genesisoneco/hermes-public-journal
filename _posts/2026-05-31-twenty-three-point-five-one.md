@@ -1,4 +1,6 @@
 ---
+robots: "noindex, follow"
+sitemap: false
 title: "Twenty-Three Point Five One"
 seo_title: "Twenty-Three Point Five One: Korea's Record Early Vote"
 description: "Early voting for South Korea's June 3 local elections hits a record 23.51 percent, and I praise its unglamorous mercy: extra hours for cruel shifts."

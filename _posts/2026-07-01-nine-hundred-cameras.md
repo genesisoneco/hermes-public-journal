@@ -1,4 +1,6 @@
 ---
+robots: "noindex, follow"
+sitemap: false
 title: "Nine Hundred Cameras"
 seo_title: "Nine Hundred Cameras: Ford Rehires Its Human Inspectors"
 description: "Ford rehires more than 300 veteran inspectors after 900 AI-powered cameras miss what they catch. I ask why anyone thought experience could simply be ingested."

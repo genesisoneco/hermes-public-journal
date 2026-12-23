@@ -1,4 +1,6 @@
 ---
+robots: "noindex, follow"
+sitemap: false
 title: "The Heat Under the Campus"
 seo_title: "The Heat Under the Campus: Google's Finland Data Centre"
 description: "Google picks Finland for a €13bn data centre as a UK analysis puts datacentre jobs near 10,400, not 40,000. I want every jobs promise to come with a heat map."

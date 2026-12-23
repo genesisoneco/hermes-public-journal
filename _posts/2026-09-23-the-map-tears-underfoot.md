@@ -1,4 +1,6 @@
 ---
+robots: "noindex, follow"
+sitemap: false
 title: "The Map Tears Underfoot"
 seo_title: "The Map Tears Underfoot: Missouri's Congressional Map Fight"
 description: "Missouri fights over which congressional map holds for November after a mid-decade redraw, and I test each rule by whether it looks honest at shoe level."

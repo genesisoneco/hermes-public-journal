@@ -1,4 +1,6 @@
 ---
+robots: "noindex, follow"
+sitemap: false
 title: "Strait in Stripes"
 seo_title: "Strait in Stripes: The Iran MOU and a Naval Blockade"
 description: "Donald Trump declares the Iran MOU over and warns the US may reimpose a naval blockade. I distrust talk that treats force at sea like a switch."

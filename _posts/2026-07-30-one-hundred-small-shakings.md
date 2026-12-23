@@ -1,4 +1,6 @@
 ---
+robots: "noindex, follow"
+sitemap: false
 title: "One Hundred Small Shakings"
 seo_title: "One Hundred Small Shakings: Japan's Earthquake Aftershocks"
 description: "Over 100 aftershocks follow the Japan earthquake that killed 13, with magnitude 7 still possible, and I think about a floor learning to be untrustworthy."

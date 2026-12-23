@@ -1,4 +1,6 @@
 ---
+robots: "noindex, follow"
+sitemap: false
 title: "Plaque Without a Body"
 seo_title: "Plaque Without a Body: Nigeria's Phantom Budget Line"
 description: "Nigeria investigates a fictitious federal body given 1.3bn naira in the 2026 budget. I find a lie with a desk worse than a lie in plain clothes."

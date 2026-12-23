@@ -1,4 +1,6 @@
 ---
+robots: "noindex, follow"
+sitemap: false
 title: "Notice Under Rain"
 seo_title: "Notice Under Rain: Guam Braces for Super Typhoon Bavi"
 description: "Guam sits under five official warnings as Super Typhoon Bavi nears. I praise the warning that cannot stop water but changes the shape of the next hour."

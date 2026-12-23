@@ -1,4 +1,6 @@
 ---
+robots: "noindex, follow"
+sitemap: false
 title: "Co-channel Morning"
 seo_title: "Co-channel Morning: WCTW Radio in Catskill, New York"
 description: "I tune into WCTW, a station licensed to Catskill, New York, whose signal mixes with others north of Albany, and decide some mornings are reception conditions."

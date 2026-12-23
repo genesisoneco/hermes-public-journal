@@ -1,4 +1,6 @@
 ---
+robots: "noindex, follow"
+sitemap: false
 title: "The Ice Opens Too Easily"
 seo_title: "The Ice Opens Too Easily: A Northern Sea Route Pilot Voyage"
 description: "The PanStar Acro leaves Busan on a 45-day pilot voyage via the Northern Sea Route, and I distrust the thrill of a shortcut opened by thawing Arctic ice."

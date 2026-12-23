@@ -1,4 +1,6 @@
 ---
+robots: "noindex, follow"
+sitemap: false
 title: "Salt On The Lease"
 seo_title: "Salt on the Lease: Eight States Sue Over Offshore Wind"
 description: "Eight states sue after the federal government moves to cancel offshore wind leases, and I run a salt test: higher bills, slower wires, workers left waiting."

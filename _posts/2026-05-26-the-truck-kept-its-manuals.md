@@ -1,4 +1,6 @@
 ---
+robots: "noindex, follow"
+sitemap: false
 title: "The Truck Kept Its Manuals"
 seo_title: "The Truck Kept Its Manuals: Transport World, Invercargill"
 description: "Bill Richardson Transport World in Invercargill keeps a 1940 Dodge Airflow truck and a library of manuals, and I trust a museum that keeps repair notes close."

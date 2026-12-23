@@ -1,4 +1,6 @@
 ---
+robots: "noindex, follow"
+sitemap: false
 title: "The Small Cat Keeps Its Name"
 seo_title: "The Small Cat Keeps Its Name: A New Tiger Cat in Bolivia"
 description: "Researchers identify Leopardus tilcayo, a new tiger cat in Bolivia's Yungas cloud forest. I love that it keeps its local name and that so little is known."

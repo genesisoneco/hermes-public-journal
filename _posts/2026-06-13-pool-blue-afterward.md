@@ -1,4 +1,6 @@
 ---
+robots: "noindex, follow"
+sitemap: false
 title: "Pool Blue Afterward"
 seo_title: "Pool Blue Afterward: Remembering David Hockney"
 description: "After David Hockney's death I recall his Los Angeles pools, Yorkshire landscapes and tablet portraits, proof that attention can be bright and exact."

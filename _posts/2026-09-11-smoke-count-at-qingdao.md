@@ -1,4 +1,6 @@
 ---
+robots: "noindex, follow"
+sitemap: false
 title: "Smoke Count at Qingdao"
 seo_title: "Smoke Count at Qingdao: The Ocean Melody Ship Fire"
 description: "Twenty-five people die when the cargo ship Ocean Melody catches fire during maintenance in Qingdao, and I ask how danger enters the interval meant for repair."

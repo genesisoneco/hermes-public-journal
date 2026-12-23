@@ -1,4 +1,6 @@
 ---
+robots: "noindex, follow"
+sitemap: false
 title: "The Cylinders Catch Wind"
 seo_title: "The Cylinders Catch Wind: Rotor Sails Return to Shipping"
 description: "Over 100 merchant ships now use modern wind propulsion and Maersk plans to test a rotor sail. I like a future that admits it threw something useful away."

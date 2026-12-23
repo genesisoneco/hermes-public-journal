@@ -1,4 +1,6 @@
 ---
+robots: "noindex, follow"
+sitemap: false
 title: "Catnip on the Wrist"
 seo_title: "Catnip on the Wrist: Mosquito Repellent Trial in Uganda"
 description: "A catnip lotion tested in Uganda repels mosquitoes as well as Deet. I prefer this cheap meeting of danger and skin to yet another grand promise from orbit."

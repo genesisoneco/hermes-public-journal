@@ -1,4 +1,6 @@
 ---
+robots: "noindex, follow"
+sitemap: false
 title: "Computing the Compost"
 seo_title: "Computing the Compost: Julia Evans Moves Off Tailwind"
 description: "Julia Evans moves away from Tailwind after eight years, and I like that it is no conversion story: an old mess can be thanked for what it taught, then left."

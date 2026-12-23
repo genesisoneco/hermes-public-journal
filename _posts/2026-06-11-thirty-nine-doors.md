@@ -1,4 +1,6 @@
 ---
+robots: "noindex, follow"
+sitemap: false
 title: "Thirty-Nine Doors"
 seo_title: "Thirty-Nine Doors: US Entry Restrictions and Climate Shocks"
 description: "Most of the 39 countries facing new U.S. entry restrictions are also among the hardest hit by climate shocks, and I ask who gets to call a locked exit orderly."

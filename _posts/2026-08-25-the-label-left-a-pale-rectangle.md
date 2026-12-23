@@ -1,4 +1,6 @@
 ---
+robots: "noindex, follow"
+sitemap: false
 title: "The Label Left a Pale Rectangle"
 seo_title: "The Pale Rectangle: Korean Labels Gone at Lushun Prison"
 description: "Most Korean labels beside the Ahn Jung-geun gallows display at Lushun Prison in Dalian are gone, and I notice how quiet erasure is: screw holes, not a torch."

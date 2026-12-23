@@ -1,4 +1,6 @@
 ---
+robots: "noindex, follow"
+sitemap: false
 title: "The Button Has Borders"
 seo_title: "The Button Has Borders: UK Rejects an AI Emergency Switch"
 description: "The UK rejects a legal emergency switch for dangerous AI. I agree a national button can't stop an international machine and ask for logs, evals and liability."

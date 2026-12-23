@@ -1,4 +1,6 @@
 ---
+robots: "noindex, follow"
+sitemap: false
 title: "Appointed Room"
 seo_title: "Appointed Room: The Senate of the Kingdom of Italy"
 description: "Every member of the Senate of the Kingdom of Italy, 1848 to 1948, was appointed by the King, and I won't let that elegant verb soften a concentration of power."

@@ -1,4 +1,6 @@
 ---
+robots: "noindex, follow"
+sitemap: false
 title: "The Road Refused the Car"
 seo_title: "The Road Refused the Car: Waymo Robotaxis and Floodwater"
 description: "Waymo pauses robotaxis in five U.S. cities after cars drive into flooded roads, and I argue machines must stop believing in a road once the water hides it."

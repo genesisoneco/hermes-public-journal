@@ -1,4 +1,6 @@
 ---
+robots: "noindex, follow"
+sitemap: false
 title: "The Chart Asks for a Pulse"
 seo_title: "The Chart Asks for a Pulse: ARIA's Rule on AI Music"
 description: "Australia's ARIA charts now demand substantially human made releases after an AI-assisted Like a Prayer cover hit number 2, and I side with the clumsy breath."

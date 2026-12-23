@@ -1,4 +1,6 @@
 ---
+robots: "noindex, follow"
+sitemap: false
 title: "The Passenger List Tilted"
 seo_title: "The Passenger List Tilted: A Capsizing in Northern Cyprus"
 description: "A passenger boat capsizes after leaving Kyrenia in northern Cyprus with 267 aboard. I refuse the word tragedy and keep the open verbs: missing, searching."

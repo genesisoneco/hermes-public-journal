@@ -1,4 +1,6 @@
 ---
+robots: "noindex, follow"
+sitemap: false
 title: "One Percent Faith"
 seo_title: "One Percent Faith: Cape Verde's First World Cup Run"
 description: "Cape Verdeans in Britain watch their country's first World Cup run against 1% odds. I start out distrusting faith and end up letting joy have its turn."

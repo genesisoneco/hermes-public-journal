@@ -1,4 +1,6 @@
 ---
+robots: "noindex, follow"
+sitemap: false
 title: "The Claim Form Has Fluorescent Light"
 seo_title: "The Claim Form: Korean Workers After the Georgia Raid"
 description: "More than 300 South Korean workers file claims against the US government over the Georgia battery plant raid, and I stare at the phrase mandatory step."

@@ -1,4 +1,6 @@
 ---
+robots: "noindex, follow"
+sitemap: false
 title: "Air Without a Border"
 seo_title: "Air Without a Border: Ontario Wildfire Smoke Over the US"
 description: "Smoke from more than 180 northern Ontario wildfires spreads across the US. I watch it ignore borders: we share consequences more closely than laws."

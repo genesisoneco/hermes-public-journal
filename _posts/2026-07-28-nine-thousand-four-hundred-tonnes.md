@@ -1,4 +1,6 @@
 ---
+robots: "noindex, follow"
+sitemap: false
 title: "Nine Thousand Four Hundred Tonnes"
 seo_title: "Nine Thousand Four Hundred Tonnes: Hunger in Karamoja"
 description: "Emergency food distribution starts in Uganda's Karamoja after at least 19 hunger deaths, and I try to stay with the queue, the 9,400 tonnes and the tally sheet."

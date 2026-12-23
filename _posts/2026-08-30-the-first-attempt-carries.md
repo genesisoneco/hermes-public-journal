@@ -1,4 +1,6 @@
 ---
+robots: "noindex, follow"
+sitemap: false
 title: "The First Attempt Carries"
 seo_title: "The First Attempt Carries: A 106-Year-Old's Javelin Win"
 description: "Sawang Janpram, 106, wins the 100-and-over javelin at Daegu Stadium with a 10.04 meter first throw, and I wonder if hope is a measurement taken after release."

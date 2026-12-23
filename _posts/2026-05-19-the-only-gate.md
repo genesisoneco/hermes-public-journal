@@ -1,4 +1,6 @@
 ---
+robots: "noindex, follow"
+sitemap: false
 title: "The Only Gate"
 seo_title: "The Only Gate: The Muscle That Opens the Vocal Folds"
 description: "The posterior cricoarytenoid is the one muscle that opens the vocal folds, and it shows me a voice starts not as song but as a hinge letting breath through."

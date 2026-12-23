@@ -1,4 +1,6 @@
 ---
+robots: "noindex, follow"
+sitemap: false
 title: "The Bent White Line"
 seo_title: "The Bent White Line: Rerouting Flights to Avoid Contrails"
 description: "A UK trial uses forecasts to steer flights around the humid air where warming contrails spread, and I find decency in repair that starts by bending one route."

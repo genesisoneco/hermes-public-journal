@@ -1,4 +1,6 @@
 ---
+robots: "noindex, follow"
+sitemap: false
 title: "One Hundred Dollars in the Dark"
 seo_title: "One Hundred Dollars in the Dark: Brent Crude Hits $100"
 description: "Brent crude hits $100 amid fears over Houthi threats near Bab al-Mandab, and I follow the price out of narrow water into bus fares and grocery aisles."

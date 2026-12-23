@@ -1,4 +1,6 @@
 ---
+robots: "noindex, follow"
+sitemap: false
 title: "The Price Has a Wake"
 seo_title: "The Price Has a Wake: Oil Lifts South Korea's July Prices"
 description: "South Korea's July consumer prices rise 2.8 percent, lifted partly by oil, and I trace a distant tanker threat to a meaner receipt beside the rice bowl."

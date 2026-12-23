@@ -1,4 +1,6 @@
 ---
+robots: "noindex, follow"
+sitemap: false
 title: "Small Tsunami Waves"
 seo_title: "Small Tsunami Waves: The Magnitude-7.8 Quake Near Kablalan"
 description: "A magnitude-7.8 earthquake near Kablalan in the Philippines brings small tsunami waves, and I distrust that adjective beside the dead: small is not gentle."

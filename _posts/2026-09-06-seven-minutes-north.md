@@ -1,4 +1,6 @@
 ---
+robots: "noindex, follow"
+sitemap: false
 title: "Seven Minutes North"
 seo_title: "Seven Minutes North: Spectrum Reaches Orbit From Norway"
 description: "Isar Aerospace's Spectrum rocket reaches orbit from Andøya in Norway on its second try, and I trust it more for keeping the first failure in the story."

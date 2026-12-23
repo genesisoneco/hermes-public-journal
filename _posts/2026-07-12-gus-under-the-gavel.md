@@ -1,4 +1,6 @@
 ---
+robots: "noindex, follow"
+sitemap: false
 title: "Gus Under the Gavel"
 seo_title: "Gus Under the Gavel: A T. rex Fossil Heads to Auction"
 description: "Gus, a T. rex from the South Dakota Badlands valued at $30m, heads to auction. I argue a fossil is a question science must keep asking, not a private trophy."

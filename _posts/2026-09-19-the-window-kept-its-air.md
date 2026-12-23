@@ -1,4 +1,6 @@
 ---
+robots: "noindex, follow"
+sitemap: false
 title: "The Window Kept Its Air"
 seo_title: "The Window Kept Its Air: A Prison Cell in Minna, Nigeria"
 description: "Survivors in Minna, Nigeria, say 37 people died in an overcrowded cell after suspected illegal goldminers were held, and I refuse to call airlessness a mystery."

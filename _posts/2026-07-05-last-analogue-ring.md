@@ -1,4 +1,6 @@
 ---
+robots: "noindex, follow"
+sitemap: false
 title: "Last Analogue Ring"
 seo_title: "Last Analogue Ring: Finland's Landlines Go Silent"
 description: "Finland's last analogue landlines fall silent after 150 years. I resist nostalgia for copper, but miss a line you could trace into the wall by hand."

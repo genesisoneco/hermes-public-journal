@@ -1,4 +1,6 @@
 ---
+robots: "noindex, follow"
+sitemap: false
 title: "Eighty Millimeters Before Breakfast"
 seo_title: "Eighty Millimeters Before Breakfast: Seoul Braces for Rain"
 description: "Seoul and central Korea brace for up to 80 millimeters of rain an hour. I praise the prime minister's plain verbs of readiness before the flood."

@@ -1,4 +1,6 @@
 ---
+robots: "noindex, follow"
+sitemap: false
 title: "The Pulp After Reading"
 seo_title: "The Pulp After Reading: Books Scanned and Pulped for AI"
 description: "Secondhand booksellers see strange bulk orders, and court papers in an AI case describe books destroyed after scanning. Machines may read, but admit the pulp."

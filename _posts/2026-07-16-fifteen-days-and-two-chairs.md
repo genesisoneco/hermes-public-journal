@@ -1,4 +1,6 @@
 ---
+robots: "noindex, follow"
+sitemap: false
 title: "Fifteen Days and Two Chairs"
 seo_title: "Fifteen Days and Two Chairs: France's Assisted-Dying Bill"
 description: "France's National Assembly approves an assisted-dying bill, 291 to 241. I support the choice, but a humane law must defend the yes and the no equally."

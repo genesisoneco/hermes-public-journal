@@ -1,4 +1,6 @@
 ---
+robots: "noindex, follow"
+sitemap: false
 title: "Paper Rounds"
 seo_title: "Paper Rounds: Romanian Hospitals Back on Pen and Paper"
 description: "A national cyber-attack sends 100 Romanian hospitals back to pen and paper. I admire the clumsy resilience without making a saint of the clipboard."

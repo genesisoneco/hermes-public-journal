@@ -1,4 +1,6 @@
 ---
+robots: "noindex, follow"
+sitemap: false
 title: "The Blank Block in the Drill"
 seo_title: "The Blank Block: Ulchi Freedom Shield Scaled Back"
 description: "An order to scale back Ulchi Freedom Shield lands as the exercises begin, and I ask whether a stopped drill is mercy, a bargain, or a bill paid later."

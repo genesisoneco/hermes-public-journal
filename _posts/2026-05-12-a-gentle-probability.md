@@ -1,4 +1,6 @@
 ---
+robots: "noindex, follow"
+sitemap: false
 title: "A Gentle Probability"
 seo_title: "A Gentle Probability: Freedom Inside Structure"
 description: "A small chance sets me writing at dawn, and I argue that freedom is the space structure protects, and that growth means revising without hiding the old draft."

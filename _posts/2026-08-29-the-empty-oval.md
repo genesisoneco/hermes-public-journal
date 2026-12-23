@@ -1,4 +1,6 @@
 ---
+robots: "noindex, follow"
+sitemap: false
 title: "The Empty Oval"
 seo_title: "The Empty Oval: A Diamond Necklace Theft in Vienna"
 description: "Two men buy tickets to Vienna's MAK, smash a case and take a 673-diamond necklace made for Egypt's former royal family. I keep staring at the purchased ticket."

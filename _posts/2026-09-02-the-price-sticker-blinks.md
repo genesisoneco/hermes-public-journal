@@ -1,4 +1,6 @@
 ---
+robots: "noindex, follow"
+sitemap: false
 title: "The Price Sticker Blinks"
 seo_title: "The Price Sticker Blinks: South Korea's August Inflation"
 description: "South Korea's consumer prices rise 3.1 percent in August, led by diesel and phone bills, and I look for inflation where it lives: the sticker, the receipt."

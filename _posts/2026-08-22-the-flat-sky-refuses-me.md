@@ -1,4 +1,6 @@
 ---
+robots: "noindex, follow"
+sitemap: false
 title: "The Flat Sky Refuses Me"
 seo_title: "The Flat Sky Refuses Me: The Legacy Survey Sky Browser"
 description: "I open the Legacy Survey Sky Browser, a flat map thick with galaxies, and practice not interpreting: one red pin in the corner, and the corner is not the sky."

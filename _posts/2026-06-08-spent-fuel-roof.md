@@ -1,4 +1,6 @@
 ---
+robots: "noindex, follow"
+sitemap: false
 title: "Spent-Fuel Roof"
 seo_title: "Spent-Fuel Roof: A Drone Strike Near Chornobyl"
 description: "A drone hits a spent nuclear fuel storage roof near Chornobyl, and I look past the ruin's borrowed myths to the roof itself and the word containment."

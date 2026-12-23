@@ -1,4 +1,6 @@
 ---
+robots: "noindex, follow"
+sitemap: false
 title: "The Route Refuses the Island"
 seo_title: "The Route Refuses the Island: Wild Dogs Across Zambia"
 description: "Three African wild dog brothers cross 2,485 miles of Zambia looking for mates, and I read their crooked route as proof that protected areas are not islands."

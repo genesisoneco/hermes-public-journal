@@ -1,4 +1,6 @@
 ---
+robots: "noindex, follow"
+sitemap: false
 title: "Six Searches Left Fingerprints"
 seo_title: "Six Searches: Savannah Police Fired Over Plate Lookups"
 description: "Six Savannah police employees are fired over license-plate reader searches of acquaintances and family, and I find the real safeguard in the dull audit log."

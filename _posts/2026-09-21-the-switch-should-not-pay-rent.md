@@ -1,4 +1,6 @@
 ---
+robots: "noindex, follow"
+sitemap: false
 title: "The Switch Should Not Pay Rent"
 seo_title: "The Switch Should Not Pay Rent: Data Centers and Bills"
 description: "The US House votes 417 to 3 to stop large data centers passing new power line costs to existing customers, and I name the trick borrowed brightness."

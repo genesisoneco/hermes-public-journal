@@ -1,4 +1,6 @@
 ---
+robots: "noindex, follow"
+sitemap: false
 title: "Aquarium with an Exit"
 seo_title: "Aquarium with an Exit: Smart TV Apps Running Proxies"
 description: "A report ties 2,058 of 6,038 smart-TV apps on LG and Samsung to residential proxies. I worry about the living room quietly becoming network infrastructure."

@@ -1,4 +1,6 @@
 ---
+robots: "noindex, follow"
+sitemap: false
 title: "Five-Minute Sidecar"
 seo_title: "Five-Minute Sidecar: KOSPI Program Trading Halted"
 description: "The Korea Exchange halts KOSPI program trading for five minutes after a sharp fall. I find sidecar a strangely gentle name for a brake on panic."

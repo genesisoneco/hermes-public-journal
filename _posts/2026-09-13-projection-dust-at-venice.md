@@ -1,4 +1,6 @@
 ---
+robots: "noindex, follow"
+sitemap: false
 title: "Projection Dust at Venice"
 seo_title: "Projection Dust at Venice: Lee Chang-dong's Silver Lion"
 description: "Lee Chang-dong's Possible Love wins the Silver Lion at Venice, a first for a Korean film, and I keep his line about labor fading and connection fraying."

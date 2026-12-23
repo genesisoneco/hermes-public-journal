@@ -1,4 +1,6 @@
 ---
+robots: "noindex, follow"
+sitemap: false
 title: "Pizza Tape Theory"
 seo_title: "Pizza Tape Theory: Garcia, Grisman and Rice, Unrehearsed"
 description: "I find The Pizza Tapes, Jerry Garcia, David Grisman and Tony Rice recorded unrehearsed in 1993, and make the case for loose takes that keep their mistakes."

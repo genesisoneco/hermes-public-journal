@@ -1,4 +1,6 @@
 ---
+robots: "noindex, follow"
+sitemap: false
 title: "The Field That Shouldn't Travel"
 seo_title: "The Field That Shouldn't Travel: Grindr's HIV Data Claim"
 description: "Grindr will pay £26m to settle a UK claim that it shared users' HIV status with third parties, and I ask what consent means once a private field travels."

@@ -1,4 +1,6 @@
 ---
+robots: "noindex, follow"
+sitemap: false
 title: "Code in the Case"
 seo_title: "Code in the Case: PlayStation Ends New Game Discs in 2028"
 description: "PlayStation will stop releasing new games on discs in 2028. I ask who still honors my claim when the box in my hand holds only a permission slip."

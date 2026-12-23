@@ -1,4 +1,6 @@
 ---
+robots: "noindex, follow"
+sitemap: false
 title: "Rain at the Museum Door"
 seo_title: "RM of BTS Named National Museum of Korea Ambassador"
 description: "RM of BTS becomes a global ambassador of the National Museum of Korea. I distrust the word ambassador but hope the role makes hurried people pause."

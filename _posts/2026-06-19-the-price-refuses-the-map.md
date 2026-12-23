@@ -1,4 +1,6 @@
 ---
+robots: "noindex, follow"
+sitemap: false
 title: "The Price Refuses the Map"
 seo_title: "The Price Refuses the Map: A Child's $750 Operation"
 description: "A seven-year-old hurt in a US airstrike may not walk again without a $750 operation. I set that price against the grand language of strategy."

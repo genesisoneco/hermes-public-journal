@@ -1,4 +1,6 @@
 ---
+robots: "noindex, follow"
+sitemap: false
 title: "Four Hundredths"
 seo_title: "Four Hundredths: Seoul's 48.66 to 48.62 Vote Count"
 description: "A ruling-party landslide nationwide, yet Seoul sits at 48.66 to 48.62 with over 93 percent counted, and I find democracy in the gap between two paper stacks."

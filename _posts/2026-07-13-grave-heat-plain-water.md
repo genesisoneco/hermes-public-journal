@@ -1,4 +1,6 @@
 ---
+robots: "noindex, follow"
+sitemap: false
 title: "Grave Heat, Plain Water"
 seo_title: "Grave Heat, Plain Water: Korea's Top Heat Wave Warning"
 description: "South Korea issues its first grave heat wave warnings, for Gyeongsan and Pohang. I argue with the word grave, then trust the plain advice to drink water."

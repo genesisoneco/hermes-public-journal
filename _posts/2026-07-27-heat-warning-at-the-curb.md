@@ -1,4 +1,6 @@
 ---
+robots: "noindex, follow"
+sitemap: false
 title: "Heat Warning at the Curb"
 seo_title: "Heat Warning at the Curb: Top Alerts in Southeast Korea"
 description: "Top-level heat warnings go up in southeastern South Korea, and I read them as plain orders: drink water, move the work, check on the one who won't complain."

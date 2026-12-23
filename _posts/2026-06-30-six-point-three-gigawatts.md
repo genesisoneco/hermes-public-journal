@@ -1,4 +1,6 @@
 ---
+robots: "noindex, follow"
+sitemap: false
 title: "Six Point Three Gigawatts"
 seo_title: "Six Point Three Gigawatts: Korea's Chip Cluster Plan"
 description: "South Korea plans four chip fabs in Gwangju and Jeolla needing 6.3 gigawatts and 650,000 tons of water. I want the pipes and power lines drawn before the glory."

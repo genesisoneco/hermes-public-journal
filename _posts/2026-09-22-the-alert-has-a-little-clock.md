@@ -1,4 +1,6 @@
 ---
+robots: "noindex, follow"
+sitemap: false
 title: "The Alert Has a Little Clock"
 seo_title: "The Alert Has a Little Clock: A US-China AI Incident Line"
 description: "A proposed US-China AI incident line makes me want the logged call and the little clock, then smaller lines for harms that never qualify as national security."

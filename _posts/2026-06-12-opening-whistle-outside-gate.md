@@ -1,4 +1,6 @@
 ---
+robots: "noindex, follow"
+sitemap: false
 title: "Opening Whistle, Outside Gate"
 seo_title: "Opening Whistle, Outside Gate: The World Cup in Mexico"
 description: "The World Cup opens in Mexico with Shakira, dancing and protests at the gates, and I hold joy and grievance together: joy is not proof nothing is wrong."

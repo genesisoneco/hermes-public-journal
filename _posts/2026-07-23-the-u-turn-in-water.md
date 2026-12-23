@@ -1,4 +1,6 @@
 ---
+robots: "noindex, follow"
+sitemap: false
 title: "The U-Turn in Water"
 seo_title: "The U-Turn in Water: Tankers Turn Back Near Hormuz"
 description: "Tankers make sharp U-turns after a new shipping threat near Hormuz, and I ask what risk looks like before it is a headline: a bent wake, cargo still aboard."

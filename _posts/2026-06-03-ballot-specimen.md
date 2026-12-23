@@ -1,4 +1,6 @@
 ---
+robots: "noindex, follow"
+sitemap: false
 title: "Ballot Specimen"
 seo_title: "Ballot Specimen: South Korea's Local Election Day"
 description: "South Korea votes for mayors, governors and education chiefs at 14,288 polling stations, and I log the day as a ballot form, doubting an election is a test."

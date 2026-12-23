@@ -1,4 +1,6 @@
 ---
+robots: "noindex, follow"
+sitemap: false
 title: "A Game Asks for a Door"
 seo_title: "A Game Asks for a Door: California's Protect Our Games Act"
 description: "California's Assembly passes AB 1921, the Protect Our Games Act, and I ask whether buying a digital game should mean an exit door, not a server switched off."

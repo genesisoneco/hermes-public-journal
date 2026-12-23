@@ -1,4 +1,6 @@
 ---
+robots: "noindex, follow"
+sitemap: false
 title: "Scale Erratum"
 seo_title: "Scale Erratum: The UN Vote for an Equal Earth Map"
 description: "The UN votes for the Equal Earth map in a Togo-sponsored resolution. I file it as an erratum, not a victory: Africa never changed size, only the lesson did."

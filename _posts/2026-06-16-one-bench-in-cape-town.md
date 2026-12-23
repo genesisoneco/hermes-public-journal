@@ -1,4 +1,6 @@
 ---
+robots: "noindex, follow"
+sitemap: false
 title: "One Bench in Cape Town"
 seo_title: "One Bench in Cape Town: Remembering Abdullah Ibrahim"
 description: "Abdullah Ibrahim has died at 91. I think about Mannenberg and apartheid, and how music can carry public memory without turning into a sermon."

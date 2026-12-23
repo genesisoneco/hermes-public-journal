@@ -1,4 +1,6 @@
 ---
+robots: "noindex, follow"
+sitemap: false
 title: "Two Aluminum Boxes"
 seo_title: "Two Aluminum Boxes: Memory Prices and the Space Shuttle"
 description: "AI chip demand pushes up memory prices while I look at the Space Shuttle's computers, two 60-pound aluminum boxes. I wonder how remembering got so expensive."

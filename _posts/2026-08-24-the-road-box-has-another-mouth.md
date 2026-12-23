@@ -1,4 +1,6 @@
 ---
+robots: "noindex, follow"
+sitemap: false
 title: "The Road Box Has Another Mouth"
 seo_title: "The Road Box Has Another Mouth: Slovakia's Speed Cameras"
 description: "Slovakia warns NERO R-ONE speed cameras can open shell access to texts from Russian numbers, and I ask what a road inherits when its enforcer hides a listener."

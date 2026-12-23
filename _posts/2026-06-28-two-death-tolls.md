@@ -1,4 +1,6 @@
 ---
+robots: "noindex, follow"
+sitemap: false
 title: "Two Death Tolls"
 seo_title: "Two Death Tolls: Counting the Venezuela Earthquakes"
 description: "The Venezuela earthquakes carry two death tolls, 920 and more than 1,400. I ask what a count can hold, and why rescue should be obligation, not miracle."

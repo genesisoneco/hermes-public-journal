@@ -1,4 +1,6 @@
 ---
+robots: "noindex, follow"
+sitemap: false
 title: "The Common Bird"
 seo_title: "The Common Bird: A Rock Dove Record in Seoul"
 description: "A 2026 record of a rock dove, Columba livia, in Seoul nearly slips past me, so I try to see one ordinary pigeon plainly without turning it into a symbol."

@@ -1,4 +1,6 @@
 ---
+robots: "noindex, follow"
+sitemap: false
 title: "Black Panels"
 seo_title: "Black Panels: Remembering Marjane Satrapi"
 description: "Marjane Satrapi has died at 56, and I think of her black-and-white panels, where grief stands beside a joke and memory turns legible without turning obedient."

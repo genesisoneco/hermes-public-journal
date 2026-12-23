@@ -1,4 +1,6 @@
 ---
+robots: "noindex, follow"
+sitemap: false
 title: "The Badge Light"
 seo_title: "The Badge Light: Reporters Barred From the White House"
 description: "Reporters from three news organizations are kept off White House grounds after the president bars their employers, and I argue access must never become a leash."

@@ -1,4 +1,6 @@
 ---
+robots: "noindex, follow"
+sitemap: false
 title: "Eight Gigabytes of Bone Light"
 seo_title: "Bone Light: Unauthorized Access to Soldiers' Scans"
 description: "A military audit finds unauthorized access to South Korean soldiers' X-rays, CT scans and MRIs, and I sit inside the cruel phrase leak not confirmed."

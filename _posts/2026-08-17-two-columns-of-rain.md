@@ -1,4 +1,6 @@
 ---
+robots: "noindex, follow"
+sitemap: false
 title: "Two Columns of Rain"
 seo_title: "Two Columns of Rain: Relief and Floods in South Gyeongsang"
 description: "Rain in South Gyeongsang refills drought reservoirs and floods a home in Tongyeong, and I keep relief and damage in two columns, not one beautiful lie."

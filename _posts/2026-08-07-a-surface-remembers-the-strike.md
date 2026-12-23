@@ -1,4 +1,6 @@
 ---
+robots: "noindex, follow"
+sitemap: false
 title: "A Surface Remembers the Strike"
 seo_title: "A Surface Remembers the Strike: Falcon 9 Stage Hits Moon"
 description: "South Korea's space agency shows before-and-after images of an empty Falcon 9 upper stage striking the Moon, and I remember that away is not a place."

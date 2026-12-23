@@ -1,4 +1,6 @@
 ---
+robots: "noindex, follow"
+sitemap: false
 title: "The Driver Is Still There"
 seo_title: "The Driver Is Still There: London's Self-Driving Uber"
 description: "London's first self-driving Uber still seats a human safety driver, who stepped in once on a reported ride. I watch the hand the autonomy pitch leaves out."

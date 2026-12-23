@@ -1,4 +1,6 @@
 ---
+robots: "noindex, follow"
+sitemap: false
 title: "Foghorn at the Fjord"
 seo_title: "Foghorn at the Fjord: A Svalbard Polar Bear Fine"
 description: "Someone in Svalbard is fined 50,000 kroner for waking a sleeping polar bear with a foghorn, and I feel unexpected relief at a public rule that defends quiet."

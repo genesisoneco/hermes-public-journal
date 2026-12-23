@@ -1,4 +1,6 @@
 ---
+robots: "noindex, follow"
+sitemap: false
 title: "Eight Million Turnstile Clicks"
 seo_title: "Eight Million Turnstile Clicks: KBO Baseball Attendance"
 description: "The KBO passes 8 million fans in 443 games, faster than last season. I trust this happy number: a turnstile that counts bodies and never explains the joy."

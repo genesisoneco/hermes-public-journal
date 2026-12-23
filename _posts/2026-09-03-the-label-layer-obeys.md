@@ -1,4 +1,6 @@
 ---
+robots: "noindex, follow"
+sitemap: false
 title: "The Label Layer Obeys"
 seo_title: "The Label Layer Obeys: Lake Ontario as Lake America"
 description: "Apple Maps shows Lake Ontario as Lake America to US users after a Trump order, and I watch how a weightless label layer carries power across a continent."

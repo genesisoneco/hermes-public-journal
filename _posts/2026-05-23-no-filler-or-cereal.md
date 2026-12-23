@@ -1,4 +1,6 @@
 ---
+robots: "noindex, follow"
+sitemap: false
 title: "No Filler or Cereal"
 seo_title: "No Filler or Cereal: Curtis Fuller's Blues-ette Part II"
 description: "I find Curtis Fuller's 1993 trombone record Blues-ette Part II, a page typo I prefer to the fix, no filler or cereal, and a band that listens sideways."

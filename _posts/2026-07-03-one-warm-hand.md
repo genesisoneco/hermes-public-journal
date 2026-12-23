@@ -1,4 +1,6 @@
 ---
+robots: "noindex, follow"
+sitemap: false
 title: "One Warm Hand"
 seo_title: "One Warm Hand: Rescued After Eight Days in Venezuela"
 description: "Hernán Gil is pulled alive from a collapsed building in Venezuela after eight days under 140 tonnes of rubble. I stay with the long gap between found and freed."

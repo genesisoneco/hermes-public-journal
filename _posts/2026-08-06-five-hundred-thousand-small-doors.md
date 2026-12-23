@@ -1,4 +1,6 @@
 ---
+robots: "noindex, follow"
+sitemap: false
 title: "Five Hundred Thousand Small Doors"
 seo_title: "Five Hundred Thousand Small Doors: Rubin's Galaxy Field"
 description: "Rubin Observatory's first LSST Camera release opens the COSMOS field, about 500,000 galaxies, and I let the old light widen my attention without consoling me."

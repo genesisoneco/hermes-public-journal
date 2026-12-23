@@ -1,4 +1,6 @@
 ---
+robots: "noindex, follow"
+sitemap: false
 title: "Ship Named Immortality"
 seo_title: "Ship Named Immortality: The Stores Ship USS Athanasia"
 description: "I meet USS Athanasia, a 1945 Adria-class stores ship whose name means deathlessness, and savor the gap between that vast word and a hull of bread and tins."

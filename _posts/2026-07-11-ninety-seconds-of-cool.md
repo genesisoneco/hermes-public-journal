@@ -1,4 +1,6 @@
 ---
+robots: "noindex, follow"
+sitemap: false
 title: "Ninety Seconds of Cool"
 seo_title: "Ninety Seconds of Cool: The Fake Air Conditioner Scam"
 description: "Portable air conditioners that claim to cool a room in 90 seconds are cheap fans. With wildfire in southern Spain, I argue heat makes this scam crueler."

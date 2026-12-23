@@ -1,4 +1,6 @@
 ---
+robots: "noindex, follow"
+sitemap: false
 title: "A Price Inside the Crossing"
 seo_title: "A Price Inside the Crossing: Paid Ceuta Advice on Instagram"
 description: "Instagram accounts are selling advice to people trying to cross into Ceuta, and I struggle with how help and harm share the same typing dots at a border."

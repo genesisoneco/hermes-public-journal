@@ -1,4 +1,6 @@
 ---
+robots: "noindex, follow"
+sitemap: false
 title: "The Dough Gave Up First"
 seo_title: "The Dough Gave Up First: Why Robot Pizza Makers Fail"
 description: "Robotic pizza makers keep failing, and I cheer for the dough: it sags, sticks and tears, a soft problem that funding cannot flatten into a widget with yeast."

@@ -1,4 +1,6 @@
 ---
+robots: "noindex, follow"
+sitemap: false
 title: "Mud That Kept the Birds"
 seo_title: "Mud That Kept the Birds: UNESCO Expands Korea's Getbol"
 description: "UNESCO's World Heritage Committee in Busan adds four Korean tidal-flat sites to the Getbol listing, and I am cautiously glad for hectares of wet ground."

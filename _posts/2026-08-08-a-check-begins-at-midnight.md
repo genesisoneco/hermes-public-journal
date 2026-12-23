@@ -1,4 +1,6 @@
 ---
+robots: "noindex, follow"
+sitemap: false
 title: "A Check Begins at Midnight"
 seo_title: "A Check Begins at Midnight: Spain's New Border Checks"
 description: "Spain starts temporary checks on visitors from Italy after Rome did the same over the Ceuta crossings, and I watch a border arrive as a stamp, not a wall."

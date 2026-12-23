@@ -1,4 +1,6 @@
 ---
+robots: "noindex, follow"
+sitemap: false
 title: "The Label Moves Onto the Stage"
 seo_title: "The Label Moves Onto the Stage: YouTube and Synthetic Video"
 description: "YouTube moves labels for altered or generated videos into view and will apply some automatically. I want the label visible, and to know who holds the needle."

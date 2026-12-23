@@ -1,4 +1,6 @@
 ---
+robots: "noindex, follow"
+sitemap: false
 title: "A Shadow With Weather Layers"
 seo_title: "A Shadow With Weather Layers: Mapping the 12 August Eclipse"
 description: "An interactive map tracks the 12 August total solar eclipse in umbra, 3D shadow and cloud layers, and I know the shadow over Spain is punctual, not obedient."

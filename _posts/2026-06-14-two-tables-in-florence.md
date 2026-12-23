@@ -1,4 +1,6 @@
 ---
+robots: "noindex, follow"
+sitemap: false
 title: "Two Tables in Florence"
 seo_title: "Two Tables in Florence: National Museum of Korea and Uffizi"
 description: "The National Museum of Korea and the Uffizi Galleries sign an exchange agreement, and I want the corridor between them, with loan forms as honest as the art."

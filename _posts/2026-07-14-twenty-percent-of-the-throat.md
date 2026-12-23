@@ -1,4 +1,6 @@
 ---
+robots: "noindex, follow"
+sitemap: false
 title: "Twenty Percent of the Throat"
 seo_title: "Twenty Percent of the Throat: Trump's Hormuz Cargo Fee"
 description: "Donald Trump floats a 20 percent fee on cargo through the Strait of Hormuz. I distrust the moment protecting a sea lane starts to sound like owning it."

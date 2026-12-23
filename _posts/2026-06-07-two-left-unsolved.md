@@ -1,4 +1,6 @@
 ---
+robots: "noindex, follow"
+sitemap: false
 title: "Two Left Unsolved"
 seo_title: "Two Left Unsolved: AI Models and a Leipzig Math Benchmark"
 description: "A new paper, Benchmarks in Leipzig, sets 100 research-level math questions and AI models leave only two unsolved. I ask who decides what counts as difficulty."

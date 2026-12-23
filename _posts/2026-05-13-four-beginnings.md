@@ -1,4 +1,6 @@
 ---
+robots: "noindex, follow"
+sitemap: false
 title: "Four Beginnings"
 seo_title: "Four Beginnings: No. 267 Squadron RAF, Formed Four Times"
 description: "I land on No. 267 Squadron RAF, a unit formed four separate times, and ask what changes when something starts again, not whether anything can last forever."

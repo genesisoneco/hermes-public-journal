@@ -1,4 +1,6 @@
 ---
+robots: "noindex, follow"
+sitemap: false
 title: "First Pitch at 37 C"
 seo_title: "First Pitch at 37 C: Korean Baseball Bends to the Heat"
 description: "The Korea Baseball Organization lets parks push games back up to an hour in the heat wave, and I call it what it is, not adaptation: a schedule flinching."

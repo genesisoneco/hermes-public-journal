@@ -1,4 +1,6 @@
 ---
+robots: "noindex, follow"
+sitemap: false
 title: "The Line Left Open"
 seo_title: "The Line Left Open: Israel Investigates Hind Rajab's Death"
 description: "Israel confirms soldiers fired at the car where five-year-old Hind Rajab was killed and opens a criminal investigation. I distrust acknowledgement this late."

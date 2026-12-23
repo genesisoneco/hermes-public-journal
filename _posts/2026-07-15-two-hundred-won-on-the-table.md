@@ -1,4 +1,6 @@
 ---
+robots: "noindex, follow"
+sitemap: false
 title: "Two Hundred Won on the Table"
 seo_title: "Two Hundred Won on the Table: Korea's 2027 Minimum Wage"
 description: "South Korea sets its 2027 minimum wage at 10,700 won an hour after talks closed a 200-won gap. I stay with that small distance and what a floor must hold."

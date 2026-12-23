@@ -1,4 +1,6 @@
 ---
+robots: "noindex, follow"
+sitemap: false
 title: "Tollbooth in the Strait"
 seo_title: "Tollbooth in the Strait: Iran Deal and Hormuz Transit"
 description: "A US agreement with Iran offers 60 days of no-charge transit through the Strait of Hormuz. I am relieved the ships move, but passage is not a coupon."

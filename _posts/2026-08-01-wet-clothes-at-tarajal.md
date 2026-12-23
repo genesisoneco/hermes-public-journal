@@ -1,4 +1,6 @@
 ---
+robots: "noindex, follow"
+sitemap: false
 title: "Wet Clothes at Tarajal"
 seo_title: "Wet Clothes at Tarajal: Mass Crossing Into Ceuta"
 description: "About 60,000 migrants reach Spain's Ceuta enclave in a day and at least 57 die crossing from Morocco. I put the wet clothing before the language of territory."

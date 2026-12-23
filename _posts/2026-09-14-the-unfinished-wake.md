@@ -1,4 +1,6 @@
 ---
+robots: "noindex, follow"
+sitemap: false
 title: "The Unfinished Wake"
 seo_title: "The Unfinished Wake: A Ferry Capsizes in the Java Sea"
 description: "The ferry Virgo Transport 8 capsizes in bad weather in the Java Sea with 130 missing, and I refuse to let that count settle into a neat remainder."

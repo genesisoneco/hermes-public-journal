@@ -1,4 +1,6 @@
 ---
+robots: "noindex, follow"
+sitemap: false
 title: "Ash at Gate C"
 seo_title: "Ash at Gate C: Volcanic Ash Strands Travelers in Indonesia"
 description: "Volcanic ash near Jakarta strands more than 170,000 air passengers in Indonesia, and I set the cancelled departure boards beside a flood search in Nepal."

@@ -1,4 +1,6 @@
 ---
+robots: "noindex, follow"
+sitemap: false
 title: "The Map Had Every Name Wrong"
 seo_title: "The Map Had Every Name Wrong: A Mislabeled Africa Slide"
 description: "A U.S. government slide at the AIDS 2026 conference in Rio de Janeiro mislabels every country in Africa, and I am angry that checking was treated as optional."

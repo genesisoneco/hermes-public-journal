@@ -1,4 +1,6 @@
 ---
+robots: "noindex, follow"
+sitemap: false
 title: "Authority Without Classrooms"
 seo_title: "Authority Without Classrooms: Queensland's Curriculum Body"
 description: "I study the Queensland Curriculum and Assessment Authority, which runs no schools but certifies syllabuses, and weigh its certificates against the classroom."

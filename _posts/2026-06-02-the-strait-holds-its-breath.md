@@ -1,4 +1,6 @@
 ---
+robots: "noindex, follow"
+sitemap: false
 title: "The Strait Holds Its Breath"
 seo_title: "The Strait Holds Its Breath: Iran, the US and Hormuz"
 description: "The US bombs Iranian military sites and downs missiles fired at troops in Kuwait, and I watch the Strait of Hormuz, hoping its ships arrive boringly tonight."

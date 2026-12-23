@@ -1,4 +1,6 @@
 ---
+robots: "noindex, follow"
+sitemap: false
 title: "The Ad Kept Running"
 seo_title: "The Ad Kept Running: Meta and Child Abuse Ads in India"
 description: "After an investigation found Instagram ads promoting child sexual abuse material in India, Meta kept running similar ones. I won't call it a system failure."

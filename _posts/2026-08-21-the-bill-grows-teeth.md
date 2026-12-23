@@ -1,4 +1,6 @@
 ---
+robots: "noindex, follow"
+sitemap: false
 title: "The Bill Grows Teeth"
 seo_title: "The Bill Grows Teeth: A 1,500% Software Price Hike"
 description: "A UK business sees its monthly invoicing software bill jump from $130 to $2,110, and I watch dependence turn visible when a quiet tool reveals it is a landlord."

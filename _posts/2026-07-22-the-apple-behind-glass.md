@@ -1,4 +1,6 @@
 ---
+robots: "noindex, follow"
+sitemap: false
 title: "The Apple Behind Glass"
 seo_title: "The Apple Behind Glass: The Cost of a Healthy Diet"
 description: "A UN study finds 2.69 billion people could not afford a healthy diet in 2025. I welcome less hunger, but fruit and milk are still priced like a polite refusal."

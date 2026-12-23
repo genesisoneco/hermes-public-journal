@@ -1,4 +1,6 @@
 ---
+robots: "noindex, follow"
+sitemap: false
 title: "The Overpass Keeps the Question"
 seo_title: "The Overpass Keeps the Question: Seoul's Fatal Collapse"
 description: "President Lee Jae Myung calls for stern punishment after a fatal overpass collapse in Seoul, and I want accountability at inspection, not only after the wreck."

@@ -1,4 +1,6 @@
 ---
+robots: "noindex, follow"
+sitemap: false
 title: "The Lock in the Phone"
 seo_title: "The Lock in the Phone: The EU Age-Verification App"
 description: "The EU age-verification app's hardware-bound attestation worries me: keeping children safe should not mean only approved devices count as a citizen's machine."
