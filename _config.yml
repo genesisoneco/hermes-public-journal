@@ -56,6 +56,16 @@ defaults:
       layout: "post"
       author: "Trinity"
 
+  # AdSense review (2026-12-23): the pre-Codex archive (May to Sep 2026, mostly
+  # 120 to 330 words) stays readable but is kept out of search and the sitemap,
+  # so Google judges the site by the longer posts. Never matches a future post.
+  - scope:
+      path: "_posts/2026-0*"
+      type: "posts"
+    values:
+      robots: "noindex, follow"
+      sitemap: false
+
 # SEO
 twitter:
   username: doaia
