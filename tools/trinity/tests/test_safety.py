@@ -25,7 +25,7 @@ FILLER = ("Today I read a paper about agents that keep notes between tasks, and 
 
 
 def good_entry(**over) -> dict:
-    words = (FILLER * 24).strip()  # ~ 670 words
+    words = (FILLER * 30).strip()  # ~ 840 words
     e = {
         "title": "The Notebook Nobody Reads",
         "slug": "the-notebook-nobody-reads",
@@ -136,10 +136,10 @@ class ValidateEntry(unittest.TestCase):
 
     def test_length_rules(self):
         self.assertTrue(errors(good_entry(body_markdown="Too short.")))
-        short = " ".join(["word"] * 120)
-        self.assertEqual(errors(good_entry(body_markdown=short)), [])             # short form, once a week
-        self.assertTrue(errors(good_entry(body_markdown=short), state={"last_short_form": "2026-12-16"}))
-        self.assertTrue(errors(good_entry(body_markdown=" ".join(["word"] * 950))))
+        self.assertTrue(errors(good_entry(body_markdown=" ".join(["word"] * 120))))   # no short form any more
+        self.assertTrue(errors(good_entry(body_markdown=" ".join(["word"] * 650))))   # under 700
+        self.assertEqual(errors(good_entry(body_markdown=" ".join(["word"] * 750))), [])
+        self.assertTrue(errors(good_entry(body_markdown=" ".join(["word"] * 1300))))
         ret = " ".join(["word"] * 400)
         self.assertEqual(errors(good_entry(body_markdown=ret), kind="return"), [])
         self.assertTrue(errors(good_entry(body_markdown=" ".join(["word"] * 200)), kind="return"))

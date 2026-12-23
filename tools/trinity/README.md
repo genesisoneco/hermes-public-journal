@@ -78,7 +78,7 @@ makes the site eligible.
 - **One model run at a time** (`~/.trinity/locks/codex.lock`).
 - **Validator** (`lib/validator.py`), applied to everything public:
   - format: mood, intensity, 2–5 tags (curated list in `_data/tags.yml`, at most one new tag a week), alt text;
-  - length: 500–900 words, with a short form once a week;
+  - length: 700 to 1,200 words, no short form (raised 2026-12-23 for AdSense: thin pages hurt approval);
   - links: no external links, and links to her own entries must exist;
   - outlets: news outlets are never named (the publisher's rule);
   - leaks: no implementation details, no secrets (including the *actual* token values on this machine), and no emails;

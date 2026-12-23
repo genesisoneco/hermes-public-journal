@@ -73,7 +73,9 @@ DASH_RE = re.compile(r"\u2014|(?<=\s)\u2013(?=\s)|(?<=\s)--(?=\s)")
 _DASH_RUN = re.compile(r"[ \t]*(?:\u2014|(?<=\s)\u2013(?=\s)|(?<=\s)--(?=\s))+[ \t]*")
 DASH_ERROR = "uses the em dash"
 
-WORDS_MIN, WORDS_MAX = 500, 900
+# Raised 2026-12-23 after AdSense rejected the site for thin content: every entry
+# is a full piece (the weekly short form is gone). Return entries keep 350-1200.
+WORDS_MIN, WORDS_MAX = 700, 1200
 SHORT_MIN = 60
 RETURN_MIN = 350
 
@@ -286,14 +288,10 @@ def validate_entry(entry: dict, *, kind: str = "daily", state: dict | None = Non
     if kind == "return":
         if not RETURN_MIN <= words <= WORDS_MAX:
             errors.append(f"return entry is {words} words; needs {RETURN_MIN}-{WORDS_MAX}")
+    elif words < SHORT_MIN:
+        errors.append(f"entry is only {words} words")
     elif words < WORDS_MIN:
-        last_short = state.get("last_short_form") or ""
-        if words < SHORT_MIN:
-            errors.append(f"entry is only {words} words")
-        elif last_short and today and _days_between(last_short, today) < 7:
-            errors.append(f"entry is {words} words; a short form was already used on {last_short} (one a week)")
-        else:
-            warnings.append(f"short form ({words} words); allowed once a week")
+        errors.append(f"entry is {words} words; needs at least {WORDS_MIN}")
     elif words > WORDS_MAX:
         errors.append(f"entry is {words} words; limit {WORDS_MAX}")
 
