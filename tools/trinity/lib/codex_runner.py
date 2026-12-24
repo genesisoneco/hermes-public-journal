@@ -41,6 +41,9 @@ from pathlib import Path
 
 from .common import LockBusy, file_lock, log
 
+# The error text when another model run kept the codex lock past lock_wait.
+LOCK_BUSY_ERROR = "another model run held the lock too long"
+
 # Capability-granting features, all disabled on every call (checked against
 # `codex features list` for codex-cli 0.178.0). `--disable` with a name the CLI
 # doesn't know fails the run, which is what we want: a renamed feature must be
@@ -258,7 +261,7 @@ def run(prompt: str, *, schema: dict | None = None, web_search: str = "disabled"
                 res.fallback_model = True
             return res
     except LockBusy:
-        return CodexResult(False, error_kind="other", error="another model run held the lock too long")
+        return CodexResult(False, error_kind="other", error=LOCK_BUSY_ERROR)
 
 
 def _run_once(prompt: str, *, schema, web_search, image_gen, view_image, reasoning, timeout,

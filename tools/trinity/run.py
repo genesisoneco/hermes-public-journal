@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Launcher for Trinity's scheduled jobs, with crash alerts.
 
-    python3 tools/trinity/run.py daily|publish|responder|weekly [job args...]
+    python3 tools/trinity/run.py daily|publish|responder|weekly|tick [job args...]
 
 Task Scheduler runs every job through this file. It runs the job script just
 as `python3 <script>` would. If the job dies with an error it did not handle
@@ -40,6 +40,7 @@ JOBS = {
     "publish": REPO / "tools" / "trinity" / "publish.py",
     "responder": REPO / "tools" / "respond_to_prompts.py",
     "weekly": REPO / "tools" / "trinity" / "weekly.py",
+    "tick": REPO / "tools" / "trinity" / "tick.py",
 }
 IMPACT = {
     "daily": "Today's draft may not have been sent to you. The job runs again at its next scheduled time "
@@ -48,6 +49,7 @@ IMPACT = {
                "so if this keeps happening it will not go out until the problem is fixed.",
     "responder": "Questions and comments stay pending; nothing was skipped. It tries again next hour.",
     "weekly": "This week's review and report did not happen. It runs again next Sunday.",
+    "tick": "A wake-up was missed. During the shadow week nothing depends on it; the next one is in 2 hours.",
 }
 STATE_DIR = Path(os.environ.get("TRINITY_STATE", str(Path.home() / ".trinity")))
 COOLDOWN_FILE = STATE_DIR / "crash-alerts.json"

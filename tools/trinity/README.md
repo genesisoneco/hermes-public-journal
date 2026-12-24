@@ -19,6 +19,7 @@ makes the site eligible.
 | every 30 min | `Trinity-publish` | `publish.py` | no |
 | hourly | `Trinity-responder` | `../respond_to_prompts.py` | yes, with no tools |
 | Sunday | `Trinity-weekly` | `weekly.py` | yes, live web + looks at the week's covers |
+| every 2 h, 08:00 to 24:00 | `Trinity-tick` | `tick.py` | yes, with no tools (shadow week: logs her choices only) |
 
 1. **`daily.py`** builds a context pack:
    - her persona and living memory;
@@ -52,6 +53,38 @@ makes the site eligible.
    page views), look at a contact sheet of the week's covers, scout what is current in
    illustration and design with live search, and rewrite her living files. The
    publisher gets a weekly report.
+
+## Decision tick (`tick.py`, shadow week since 2026-12-24)
+
+Step 1 of letting Trinity run her own day. Every 2 hours from 08:00 to 24:00
+KST she wakes up and chooses what to do: `write_entry`, `revise_draft`,
+`research`, `update_notes`, `ask_publisher` or `rest` (one to three, in order,
+each with a one-line reason). She may skip days. Replies are not a choice:
+the hourly responder keeps answering on its own.
+
+**Shadow mode: nothing she chooses is acted on.** The fixed timetable above
+still does all the real work. Each choice is checked against the hard rules
+(one entry per date, at most 2 drafts a day, wait while a draft is with the
+publisher, revise only a draft rejected today, research at most 2 a day,
+update_notes and ask_publisher at most 1 a day) and logged as `allowed` or
+`blocked: why` to `_private/decisions.jsonl`. After the 00:00 wake-up (or the
+next one, if that was missed) the publisher gets one digest of the day.
+`TRINITY_TICK_MODE` accepts only `shadow`, so live mode can't be switched on
+by accident before it is built.
+
+- **No model when nothing changed.** The script builds the facts (entries,
+  draft status, drafts made today, publisher notes, reader and comment counts,
+  health) and fingerprints them. Same fingerprint and a decision under 6 h old:
+  no model call. A new date always decides.
+- **Budget:** at most 8 decision calls per waking day (08:00 to 08:00). A wake-up
+  that finds the codex lock busy (the daily run is writing) is logged as `busy`
+  and not charged. Model failures are logged, never retried, never emailed
+  (the daily and responder jobs already alert on usage limits and sign-in).
+- **Safety:** no tools, and no reader text in the prompt (counts only). The
+  tick only GETs from the API; the digest is its one email. Its bookkeeping
+  lives in `~/.trinity/tick.json`, never `state.json`, because the daily job
+  saves the whole `state.json` at the end of a long run.
+- The prompt is `_private/prompts/decide.md`.
 
 ## Safety design
 
@@ -119,8 +152,9 @@ makes the site eligible.
 | `voice-notes.md` | Her history condensed by the one-time migration | migrate |
 | `feedback.jsonl` | Every approve/reject note and cover rating from the publisher | publish |
 | `runlog.jsonl` | Every draft: form, mood, chosen cover + runner-up, editor scores (two rows a day: awaiting_review, published) | daily |
-| `prompts/*.md` | writer, editor, return, reply, moderate, weekly, migrate | Publisher |
+| `prompts/*.md` | writer, editor, return, reply, moderate, weekly, migrate, decide | Publisher |
 | `history/<week>/` | Previous versions of the living files | weekly |
+| `decisions.jsonl` | Every wake-up: her choices, reasons and verdicts, or why it was skipped | tick |
 
 ### Reader signals (`lib/signals.py`)
 
@@ -165,6 +199,8 @@ python3 tools/trinity/publish.py --dry-run
 python3 tools/trinity/weekly.py --dry-run
 python3 tools/trinity/migrate.py --dry-run      # one-time memory condensation
 python3 tools/trinity/restamp.py assets/journal/X.jpg ...  # sign older covers (skips signed ones; not on the mini)
+python3 tools/trinity/tick.py --dry-run --force  # one decision, printed; nothing logged or sent
+python3 tools/trinity/tick.py --print-digest     # the digest she would send
 python3 tools/trinity/run.py daily --dry-run   # any job, the way Task Scheduler runs it
 python3 -m unittest discover -s tools/trinity/tests -v
 ```

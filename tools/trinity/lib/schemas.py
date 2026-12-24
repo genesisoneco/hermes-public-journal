@@ -103,6 +103,17 @@ REPLY = _obj({
     "reason": S,
 })
 
+# The decision tick (tick.py). The script caps the list at 3 and treats an empty one as rest.
+DECIDE_ACTIONS = ["write_entry", "revise_draft", "research", "update_notes", "ask_publisher", "rest"]
+
+DECIDE = _obj({
+    "actions": {"type": "array", "items": _obj({
+        "action": {"type": "string", "enum": DECIDE_ACTIONS},
+        "detail": S,
+        "reason": S,
+    })},
+})
+
 MODERATE = _obj({
     "decision": {"type": "string", "enum": ["approve", "reject", "hold"]},
     "reason": S,
