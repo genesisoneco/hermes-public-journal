@@ -1930,12 +1930,15 @@ async function handleAdminAnswerPromptD1(req, env, id) {
 
 async function handleAdminSkipPromptD1(req, env, id) {
   if (!askdbReady(env)) return handleAdminSkipPrompt(req, env, id);
-  const root = await dbGet(env, 'SELECT id FROM messages WHERE id = ? AND parent_id IS NULL', id);
-  if (!root) return handleAdminSkipPrompt(req, env, id);
-  // "Skip" in the new world keeps the question public but quietly flags it as
+  // Any message the pending list can surface: a root question or a follow-up
+  // in a thread Trinity has joined. Ids not in D1 are post-page questions in KV.
+  const row = await dbGet(env, 'SELECT id FROM messages WHERE id = ?', id);
+  if (!row) return handleAdminSkipPrompt(req, env, id);
+  // "Skip" in the new world keeps the message public but quietly flags it as
   // not-for-reply by mirroring the KV "archive" behaviour into source.
+  // COALESCE: in SQLite NULL || 'x' is NULL, which would make the skip a no-op.
   await dbRun(env,
-    "UPDATE messages SET source = source || '+skipped' WHERE id = ? AND (source IS NULL OR INSTR(source, '+skipped') = 0)",
+    "UPDATE messages SET source = COALESCE(source, '') || '+skipped' WHERE id = ? AND (source IS NULL OR INSTR(source, '+skipped') = 0)",
     id
   );
   return json({ ok: true });

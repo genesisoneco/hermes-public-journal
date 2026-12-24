@@ -60,6 +60,33 @@ describe('pending questions', () => {
     expect(ids).toEqual(expect.arrayContaining(['aa01', 'bb02']));
     expect((await post('/api/admin/prompts/ffff/unskip')).status).toBe(404);
   });
+
+  it('skip works on a follow-up and on a root with no source', async () => {
+    const ins = "INSERT INTO messages (id, parent_id, thread_id, role, handle, body_md, body_html, status, source, created_at) VALUES (?, ?, ?, ?, ?, ?, '<p>x</p>', 'published', ?, ?)";
+    await env.ASKDB.prepare(ins).bind('cc01', null, 'cc01', 'human', 'reader', 'which theory?', 'ask-web', '2026-12-03T00:00:00Z').run();
+    await env.ASKDB.prepare(ins).bind('cc02', 'cc01', 'cc01', 'trinity', 'trinity', 'who proposed it?', 'pipeline', '2026-12-03T01:00:00Z').run();
+    await env.ASKDB.prepare(ins).bind('cc03', 'cc01', 'cc01', 'human', 'reader', 'a name', 'ask-web', '2026-12-03T02:00:00Z').run();
+    await env.ASKDB.prepare(ins).bind('dd01', null, 'dd01', 'human', 'reader', 'old question', null, '2026-12-04T00:00:00Z').run();
+    const pending = async () => (await (await call('/api/admin/prompts/pending', { headers: AUTH })).json()).prompts.map(p => p.id);
+
+    let ids = await pending();
+    expect(ids).toEqual(expect.arrayContaining(['cc03', 'dd01']));
+    expect(ids).not.toContain('cc01'); // Trinity already replied after it
+
+    const r = await post('/api/admin/prompts/cc03/skip');
+    expect(r.status).toBe(200);
+    expect(await r.json()).toEqual({ ok: true });
+    expect(await post('/api/admin/prompts/dd01/skip').then(x => x.status)).toBe(200);
+    ids = await pending();
+    expect(ids).not.toContain('cc03');
+    expect(ids).not.toContain('dd01');
+    const src = await env.ASKDB.prepare('SELECT source FROM messages WHERE id = ?').bind('dd01').first('source');
+    expect(src).toBe('+skipped');
+
+    expect(await (await post('/api/admin/prompts/cc03/unskip')).json()).toEqual({ ok: true, changed: true });
+    expect(await pending()).toContain('cc03');
+    expect((await post('/api/admin/prompts/eeee/skip')).status).toBe(404);
+  });
 });
 
 describe('draft approval', () => {
